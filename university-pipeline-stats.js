@@ -42,7 +42,7 @@
       <div class="up-grid">
         <div class="up-kpi"><strong>${pct(rd.activated || 0, rd.accounts || 0)}%</strong><span>Cards activated</span><small>${rd.activated || 0} of ${rd.accounts || 0} student accounts</small></div>
         <div class="up-kpi"><strong>${rd.completeness ?? 0}%</strong><span>Average profile completeness</span><small>Bio, photo, experience, skills and résumé</small></div>
-        <div class="up-kpi"><strong>${pct(rd.with_resume || 0, rd.accounts || 0)}%</strong><span>Résumé uploaded</span><small>${rd.with_resume || 0} students</small></div>
+        <div class="up-kpi"><strong>${pct(rd.with_resume || 0, rd.accounts || 0)}%</strong><span>Résumé uploaded</span><small>${rd.with_resume || 0} ${(rd.with_resume||0)===1?'student':'students'}</small></div>
         <div class="up-kpi"><strong>${f.offers ? pct(f.hires_verified || 0, f.offers) : 0}%</strong><span>Offer acceptance</span><small>Verified acceptances out of offers extended</small></div>
       </div>
       <p class="up-note">Updated ${e(new Date(s.generated_at).toLocaleString())}. "Verified" means the student confirmed the outcome in TapID.</p>`;
