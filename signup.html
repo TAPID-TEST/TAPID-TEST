@@ -39,7 +39,7 @@
 
         <div class="field">
           <label for="email">University email</label>
-          <input id="email" type="email" autocomplete="email" placeholder="you@calpoly.edu" required>
+          <input id="email" type="email" autocomplete="email" placeholder="you@calpoly.edu" pattern=".+@[Cc][Aa][Ll][Pp][Oo][Ll][Yy]\.[Ee][Dd][Uu]" title="Use your @calpoly.edu email" required>
         </div>
 
         <div class="field">
@@ -92,6 +92,11 @@
         tapid.setMessage(message, 'Complete every field and use a password of at least 8 characters.', 'error');
         return;
       }
+      if (!/@calpoly\.edu$/i.test(email)) {
+        tapid.setMessage(message, 'Use your @calpoly.edu email. TapID student accounts are for Cal Poly students.', 'error');
+        document.getElementById('email').focus();
+        return;
+      }
       if (username.length < 3) {
         tapid.setMessage(message, 'Your username must be at least 3 characters.', 'error');
         return;
@@ -123,7 +128,7 @@
 
         window.location.replace('onboarding.html');
       } catch (error) {
-        tapid.setMessage(message, tapid.friendlyAuthError(error), 'error');
+        tapid.setMessage(message, /database error saving new user|TAPID_STUDENT_EMAIL/i.test(error?.message||'') ? 'Use your @calpoly.edu email. TapID student accounts are for Cal Poly students.' : tapid.friendlyAuthError(error), 'error');
       } finally {
         tapid.setBusy(button, false);
       }
