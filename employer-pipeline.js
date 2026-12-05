@@ -33,7 +33,7 @@
   .pipe-chip{display:inline-block;font-size:.68rem;font-weight:900;border-radius:999px;padding:2px 7px;margin-left:6px;vertical-align:1px}
   .pipe-chip.strong{background:#e7f4ec;color:#1d5c37}.pipe-chip.maybe{background:#fff6df;color:#7a5600}.pipe-chip.not_fit{background:#f6eded;color:#7a3434}
   .pipe-board{display:grid;grid-template-columns:repeat(7,minmax(150px,1fr));gap:10px;overflow-x:auto}
-  .pipe-col{background:#f6f8f5;border-radius:14px;padding:10px;min-height:180px;display:flex;flex-direction:column;gap:8px}@media(max-width:760px){.pipe-board{display:flex;flex-direction:column;overflow:visible}.pipe-col{min-height:0}.pipe-col:not(:has(.pipe-card)){flex-direction:row;justify-content:space-between;padding:10px 12px;opacity:.7}.pipe-col:not(:has(.pipe-card))>small{display:none}.pipe-col-head{width:100%}}.pipe-col.over{outline:2px dashed var(--green,#0a5a43)}
+  .pipe-start{padding:20px}.pipe-start h2{margin:0 0 4px;font-size:1.25rem}.pipe-start ol{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}.pipe-start li{display:flex;gap:12px;align-items:center;padding:12px;border:1px solid #e3e8e0;border-radius:12px;background:#fbfcfa}.pipe-start li b{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#15533a;color:#fff}.pipe-start li span{flex:1;display:grid;gap:2px}.pipe-start li small{color:#5d6f65;line-height:1.45}.pipe-start-alt{margin:12px 0 0}.linkish{border:0;background:none;padding:0;color:#15533a;font-weight:800;text-decoration:underline;cursor:pointer}.employer-attention-grid .attention-card i{color:#15533a!important}.dashboard-sidebar .dashboard-section-nav{justify-content:flex-start!important}.pipe-col{background:#f6f8f5;border-radius:14px;padding:10px;min-height:180px;display:flex;flex-direction:column;gap:8px}@media(max-width:760px){.pipe-board{display:flex;flex-direction:column;overflow:visible}.pipe-col{min-height:0}.pipe-col:not(:has(.pipe-card)){flex-direction:row;justify-content:space-between;padding:10px 12px;opacity:.7}.pipe-col:not(:has(.pipe-card))>small{display:none}.pipe-col-head{width:100%}}.pipe-col.over{outline:2px dashed var(--green,#0a5a43)}
   .pipe-col-head{display:flex;justify-content:space-between;font-weight:900;font-size:.82rem}.pipe-col-head span{color:var(--muted,#667)}
   .pipe-card{background:#fff;border:1px solid var(--line,#e2e7e2);border-radius:12px;padding:9px 10px;text-align:left;cursor:grab;display:grid;gap:2px}.pipe-card strong{font-size:.86rem}.pipe-card small{color:var(--muted,#667);font-size:.74rem}
   .pipe-nudges{display:grid;gap:8px;margin:0 0 16px}.pipe-nudge{display:flex;justify-content:space-between;gap:12px;align-items:center;border:1px solid #f0d9a0;background:#fffaf0;border-radius:12px;padding:10px 12px}
@@ -218,6 +218,16 @@
     const list = nudges();
     box.innerHTML = list.length ? list.slice(0, 6).map((n, i) => `<div class="pipe-nudge"><span><strong>${esc(n.t)}</strong><small>${esc(n.b)}</small></span><button class="btn btn-secondary" data-nudge="${i}">${esc(n.btn)}</button></div>`).join('') : '';
     box.querySelectorAll('[data-nudge]').forEach(b => b.onclick = () => { const n = list[Number(b.dataset.nudge)]; if (n.jump) show(n.jump); else openCandidate(n.c); });
+
+    let start = $('pipeStart');
+    if (!connections.length) {
+      if (!start) { start = document.createElement('section'); start.id = 'pipeStart'; start.className = 'card pipe-start'; box.after(start); }
+      start.innerHTML = `<h2>How to add students</h2><p class="subtle">Students only show up here when you save them. Here's the flow.</p>
+        <ol><li><b>1</b><span><strong>Finish your company profile</strong><small>Students see it when you connect.</small></span><button type="button" class="btn btn-secondary" data-jump="company">Open</button></li>
+        <li><b>2</b><span><strong>At the fair, tap a student's TapID card</strong><small>Hold your phone near their card, or scan the QR code. Their profile opens. Press <em>Save to Employer Portal</em>.</small></span></li>
+        <li><b>3</b><span><strong>Track them in Candidates</strong><small>Rate them, message them, and move them from Contacted to Interview to Offer.</small></span><button type="button" class="btn btn-secondary" data-jump="pipeline">Candidates</button></li></ol>
+        <p class="subtle pipe-start-alt">Not at a fair? Use <button type="button" class="linkish" data-jump="match">Candidate search</button> to find students by major and skills.</p>`;
+    } else if (start) start.remove();
   };
 
   /* ---------- rating chip in the student list ---------- */
