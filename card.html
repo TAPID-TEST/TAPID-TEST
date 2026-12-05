@@ -13,7 +13,7 @@
   <main class="shell card-management">
     <section class="card card-activation-hero">
       <div>
-        <div class="eyebrow">Step 2 of 2 · Your card</div>
+        <div class="eyebrow" id="cardEyebrow">Step 2 of 2 · Your card</div>
         <h1 id="cardHeading">Activate your card.</h1>
         <p id="cardIntro" class="subtle">Your card and QR code open the same profile. Edit your profile any time and your card always shows the latest version.</p>
       </div>
@@ -71,7 +71,7 @@
       if (profile.card_activated) {
         status.textContent = profile.profile_active ? 'CARD ACTIVE · PROFILE LIVE' : 'CARD ACTIVE · PROFILE PAUSED';
         status.className = profile.profile_active ? 'badge' : 'badge off';
-        document.getElementById('cardHeading').textContent = 'Your TapID is activated.';
+        document.getElementById('cardHeading').textContent = 'Your TapID is activated.'; document.getElementById('cardEyebrow').textContent = 'Your card';
         document.getElementById('cardIntro').textContent = profile.profile_active
           ? 'Your permanent NFC and QR link is live. You can change the profile behind it whenever you want.'
           : 'Your card is activated, but the public profile is currently paused. The permanent URL has not changed.';
