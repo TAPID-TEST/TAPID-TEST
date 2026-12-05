@@ -28,16 +28,45 @@
     @keyframes tapidNotificationEightSeconds{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:none}}
     @media(prefers-reduced-motion:reduce){.landing-page .assembly-scene.is-playing .assembly-layer{animation-duration:.01s;animation-delay:0s}}
   </style>
+
+  <style id="lp-ux">
+    @media(min-width:1001px){body.landing-page{height:auto!important;overflow:visible!important}.landing-page .landing-main{min-height:calc(100vh - 90px)}}
+    .landing-page .landing-nav{display:flex;align-items:center;justify-content:space-between}
+    .lp-nav{display:flex;align-items:center;gap:26px}.lp-nav a{color:#cfe0d8;text-decoration:none;font-weight:700;font-size:.95rem}.lp-nav a:hover{color:#fff}
+    .lp-nav .lp-login{color:#fff;border:1.5px solid rgba(255,255,255,.35);padding:9px 18px;border-radius:12px}.lp-nav .lp-login:hover{background:rgba(255,255,255,.08)}
+    .lp-sub{margin:22px 0 0;max-width:540px;color:#cfe0d8;font-size:1.12rem;line-height:1.6}
+    .lp-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+    .lp-ghost{display:inline-flex;align-items:center;min-height:58px;padding:0 24px;border-radius:15px;border:1.5px solid rgba(255,255,255,.35);color:#fff;text-decoration:none;font-weight:800}.lp-ghost:hover{background:rgba(255,255,255,.08)}
+    .landing-primary{text-decoration:none}
+    .lp-band{background:#062b22;color:#fff;padding:88px 0;border-top:1px solid rgba(255,255,255,.08)}
+    .lp-band-light{background:#f7f4ec;color:#0b2d24}
+    .lp-eyebrow{margin:0;color:#dfa91d;font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:.78rem}
+    .lp-band h2,.lp-cta h2{margin:10px 0 0;font-size:clamp(1.9rem,3.6vw,2.8rem);line-height:1.08;letter-spacing:-.03em;max-width:720px}
+    .lp-steps{list-style:none;padding:0;margin:44px 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+    .lp-steps li{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:26px}
+    .lp-steps span{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#dfa91d;color:#062b22;font-weight:900}
+    .lp-steps h3,.lp-cards h3{margin:18px 0 8px;}.lp-cards h3{margin-top:0;font-size:1.2rem}.lp-steps p{margin:0;color:#cfe0d8;line-height:1.6}
+    .lp-cards{margin-top:44px;display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+    .lp-cards article{border-top:4px solid #dfa91d!important;background:#fff;border:1px solid #e3e6df;border-radius:20px;padding:28px;display:flex;flex-direction:column;box-shadow:0 10px 30px rgba(14,45,33,.06)}
+    .lp-cards p{margin:0 0 18px;color:#4a5c55;line-height:1.6;flex:1}.lp-ico{font-style:normal;font-size:1.7rem}
+    .lp-link{color:#0b6343;font-weight:800;text-decoration:none}.lp-link:hover{text-decoration:underline}
+    .lp-cta{background:#0b3d2f;color:#fff;padding:70px 0;text-align:center}.lp-cta h2{margin:0 auto 26px}
+    .lp-foot{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:28px 0;color:#9fb6ac}
+    .lp-foot span{font-weight:900;color:#fff;font-size:1.2rem}.lp-foot b{color:#dfa91d}.lp-foot nav{display:flex;gap:22px;flex-wrap:wrap}.lp-foot a{color:#9fb6ac;text-decoration:none;font-size:.92rem}.lp-foot a:hover{color:#fff}
+    @media(max-width:800px){.lp-nav a:not(.lp-login){display:none}.lp-steps,.lp-cards{grid-template-columns:1fr}.lp-band{padding:60px 0}.lp-actions a{flex:1;justify-content:center}.lp-sub{font-size:1.02rem}}
+  </style>
 </head>
 <body class="landing-page">
   <header class="landing-nav shell">
     <a class="brand landing-brand" href="index.html" aria-label="TapID home">Tap<span>ID</span></a>
+    <nav class="lp-nav"><a href="#how">How it works</a><a href="#who">Who it's for</a><a class="lp-login" href="login.html">Log in</a></nav>
   </header>
 
   <main class="landing-main landing-split shell">
     <section class="landing-story" aria-labelledby="landing-title">
       <h1 id="landing-title">Your résumé shows what you’ve done.<br><em>TapID shows who you are.</em></h1>
-      <div class="landing-actions"><a class="landing-primary" href="login.html">Get Started</a></div>
+      <p class="lp-sub">One tap on your card opens a live profile with your résumé, projects and experience. Recruiters save you in seconds, and you both pick up the conversation after the fair.</p>
+      <div class="landing-actions lp-actions"><a class="landing-primary" href="signup.html">Create your TapID</a><a class="lp-ghost" href="employer-login.html">I'm a recruiter</a></div>
     </section>
 
     <section class="landing-card-stage assembly-stage" aria-label="TapID card assembling and engraving">
@@ -77,6 +106,36 @@
       </div>
     </section>
   </main>
+
+  <section class="lp-band" id="how" aria-labelledby="howTitle">
+    <div class="shell">
+      <p class="lp-eyebrow">How it works</p>
+      <h2 id="howTitle">From handshake to follow-up in one tap.</h2>
+      <ol class="lp-steps">
+        <li><span>1</span><h3>Tap the card</h3><p>A recruiter taps your TapID card with their phone, or scans the QR code. No app to install.</p></li>
+        <li><span>2</span><h3>See the whole story</h3><p>Your profile opens instantly: résumé, experience, projects, skills and how to reach you.</p></li>
+        <li><span>3</span><h3>Stay connected</h3><p>Recruiters save you to their portal, message you and track next steps. You see every update.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="lp-band lp-band-light" id="who" aria-labelledby="whoTitle">
+    <div class="shell">
+      <p class="lp-eyebrow">Who it's for</p>
+      <h2 id="whoTitle">One card. Three sides of the career fair.</h2>
+      <div class="lp-cards">
+        <article><h3>Students</h3><p>Stand out with more than a sheet of paper. Update your profile any time, and your card always shows the latest version.</p><a class="lp-link" href="signup.html">Create your TapID →</a></article>
+        <article><h3>Recruiters</h3><p>Skip the stack of résumés. Save students with a tap, rate them, and move them from first contact to offer in one place.</p><a class="lp-link" href="employer-signup.html">Request recruiter access →</a></article>
+        <article><h3>Career services</h3><p>Run fairs, approve employers and see real outcomes: who connected, who interviewed and who got hired.</p><a class="lp-link" href="university-login.html">Career services log in →</a></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="lp-cta">
+    <div class="shell"><h2>Ready for your next career fair?</h2><a class="landing-primary" href="signup.html">Create your TapID</a></div>
+  </section>
+
+  <footer class="lp-foot shell"><span>Tap<b>ID</b></span><nav><a href="login.html">Student log in</a><a href="employer-login.html">Recruiter log in</a><a href="university-login.html">Career services</a></nav></footer>
 
   <script>
     const scene = document.getElementById('assemblyScene');

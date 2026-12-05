@@ -11,6 +11,30 @@
   #employerSaveDialog{max-width:460px}.es-rating{display:flex;gap:8px;margin:14px 0}.es-rating button{flex:1;padding:12px 8px;border:1px solid var(--line,#dfe5df);border-radius:12px;background:#fff;font-weight:800;cursor:pointer}
   .es-rating button[data-r=strong].on{background:#e7f4ec;border-color:#2f7d4f;color:#1d5c37}.es-rating button[data-r=maybe].on{background:#fff6df;border-color:#c69214;color:#7a5600}.es-rating button[data-r=not_fit].on{background:#f6eded;border-color:#a65b5b;color:#7a3434}
   .es-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.es-done{display:flex;gap:12px;align-items:center;padding:14px;border-radius:12px;background:#eef6f1}.es-done i{font-size:1.6rem;color:#2f7d4f}.es-done div{display:grid;gap:2px}.es-done small{color:var(--muted,#667)}</style>
+
+  <style id="pp-ux">
+  .public-profile-page .public-hero h1{font-size:clamp(2.1rem,6vw,3.2rem);line-height:1.02;letter-spacing:-.03em;margin:6px 0 10px}
+  .public-profile-page .public-identity-row{display:flex;gap:18px;align-items:flex-start;justify-content:space-between}
+  .pp-initials{flex:none;width:96px;height:96px;border-radius:18px;display:grid;place-items:center;background:linear-gradient(140deg,#15533a,#267348);color:#fff;font-weight:900;font-size:2rem;letter-spacing:.02em;box-shadow:0 7px 20px #19342614}
+  .public-profile-page .public-bio{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;line-height:1.6;margin-bottom:4px}
+  .public-profile-page .public-bio.pp-open{display:block;-webkit-line-clamp:unset}
+  .pp-more{background:none;border:0;padding:4px 0 12px;color:#15533a;font-weight:800;cursor:pointer}
+  .public-profile-page .primary-action-grid{display:grid;grid-template-columns:1fr;gap:10px}
+  .public-profile-page .primary-action-grid .action-tile-gold{grid-column:1/-1}
+  .public-profile-page .primary-action-grid.pp-three{grid-template-columns:1fr 1fr}
+  .public-profile-page a.action-tile{text-decoration:none}
+  #resumeSection.pp-moved{display:none!important}
+  .public-profile-page .public-section h2{font-size:clamp(1.35rem,3.6vw,1.75rem);line-height:1.15;letter-spacing:-.02em}
+  .public-profile-page .public-section{padding:22px}
+  .public-profile-footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+  .pp-own{color:#15533a;font-weight:800;text-decoration:none}
+  .pp-sticky{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-top:1px solid #e0e7dc;box-shadow:0 -6px 20px rgba(20,50,35,.08)}
+  .pp-sticky[hidden]{display:none}
+  .pp-s-btn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:12px;border:0;background:#15533a;color:#fff;font-weight:800;font-size:1rem;text-decoration:none;cursor:pointer}
+  .pp-s-alt{background:#eef4ec;color:#15533a}
+  @media(min-width:900px){.pp-sticky{display:none!important}}
+  @media(max-width:520px){.pp-initials,.public-profile-page .public-avatar{width:76px!important;height:76px!important;font-size:1.6rem}.public-profile-page .action-tile small{display:none}.public-profile-page .action-tile{min-height:58px}.public-profile-page{padding-bottom:76px}}
+  </style>
 </head>
 <body class="public-profile-page">
   <header class="shell topbar"><a class="brand" href="index.html">Tap<span>ID</span></a></header>
@@ -24,6 +48,7 @@
         <p id="bio" class="public-bio"></p>
         <div class="hero-connect-panel">
         <div class="primary-action-grid">
+          <a id="heroResumeBtn" class="action-tile" href="#" target="_blank" rel="noopener" hidden><i class="fa-solid fa-file-lines"></i><span><strong>Résumé</strong><small>Open PDF</small></span></a>
           <button id="saveContactBtn" class="action-tile" type="button"><i class="fa-solid fa-address-card"></i><span><strong>Save Contact</strong><small>Add this person to your contacts</small></span></button>
           <button id="connectBtn" class="action-tile action-tile-gold" type="button"><i class="fa-solid fa-user-plus"></i><span><strong>Save to Employer Portal</strong><small>For approved recruiters</small></span></button>
         </div>
@@ -88,7 +113,7 @@
       </section>
       </aside></div>
 
-      <footer class="public-profile-footer"><span>TapID</span><span id="lastUpdated"></span></footer>
+      <footer class="public-profile-footer"><span id="lastUpdated"></span><a class="pp-own" href="signup.html">Get your own TapID →</a></footer>
     </div>
   </main>
 
@@ -173,7 +198,7 @@
     }
 
     function projectMarkup(item, featured = false) {
-      const subtitle = [item.course_or_org, formatDateRange(item.start_date, item.end_date), item.team_size ? `Team of ${item.team_size}` : null].filter(Boolean).join(' · ');
+      const subtitle = [item.course_or_org, formatDateRange(item.start_date, item.end_date), item.team_size > 1 ? `Team of ${item.team_size}` : null].filter(Boolean).join(' · ');
       const media = mediaData.filter(m => m.project_id === item.id);
       const lead = item.result || item.problem || item.role_description || '';
       const external = item.external_url ? `<div class="project-external"><a class="btn btn-secondary" href="${escapeHtml(item.external_url)}" target="_blank" rel="noopener">Open Project Link ↗</a></div>` : '';
@@ -431,7 +456,7 @@
         const contactSection = document.getElementById('contactSection');
         const location = profile.show_location === false ? '' : [contactData?.city, contactData?.state].filter(Boolean).join(', ');
         addContactRow('Email', contactData?.email, contactData?.email ? `mailto:${contactData.email}` : null);
-        addContactRow('Phone', contactData?.phone, contactData?.phone ? `tel:${contactData.phone}` : null);
+        addContactRow('Phone', (p=>{const d=String(p||'').replace(/\D/g,'');const t=d.length===11&&d[0]==='1'?d.slice(1):d;return t.length===10?`(${t.slice(0,3)}) ${t.slice(3,6)}-${t.slice(6)}`:p;})(contactData?.phone), contactData?.phone ? `tel:${contactData.phone}` : null);
         addContactRow('Website', contactData?.website, contactData?.website || null);
         addContactRow('Location', location, null);
         if (contactData && (contactData.email || contactData.phone || contactData.website || location)) contactSection.hidden = false;
@@ -477,7 +502,7 @@
             contactSection.hidden = false;
           }
         }
-        { const src = new URLSearchParams(location.search).get('src'); tapid.client.rpc('log_profile_view', { p_username: profileData.username, p_source: ['tap','qr'].includes(src) ? src : 'link' }).then(() => {}, () => {}); }
+        { const src = new URLSearchParams(window.location.search).get('src'); tapid.client.rpc('log_profile_view', { p_username: profileData.username, p_source: ['tap','qr'].includes(src) ? src : 'link' }).then(() => {}, () => {}); }
         loading.hidden = true;
         document.getElementById('publicContent').hidden = false;
         if (new URLSearchParams(location.search).get('save') === '1' && employerRecruiterData?.verification_status === 'verified') openEmployerSave();
@@ -580,6 +605,29 @@
     });
 
     init();
+  </script>
+
+  <div id="ppSticky" class="pp-sticky" hidden><button type="button" id="ppStickySave" class="pp-s-btn"><i class="fa-solid fa-address-card"></i> Save contact</button><a id="ppStickyResume" class="pp-s-btn pp-s-alt" target="_blank" rel="noopener" hidden><i class="fa-solid fa-file-lines"></i> Résumé</a></div>
+  <script>
+  (function(){
+    function initials(){const n=(document.getElementById('name').textContent||'').trim().split(/\s+/);return ((n[0]||'')[0]||'')+((n[n.length-1]||'')[0]||'');}
+    function enhance(){
+      const content=document.getElementById('publicContent'); if(content.hidden) return setTimeout(enhance,150);
+      const av=document.getElementById('publicAvatar');
+      if(av.hidden && !document.getElementById('ppInitials')){const d=document.createElement('div');d.id='ppInitials';d.className='pp-initials';d.textContent=initials().toUpperCase();av.after(d);}
+      const r=document.getElementById('resumeBtn'),hr=document.getElementById('heroResumeBtn'),sr=document.getElementById('ppStickyResume');
+      const hasResume=!document.getElementById('resumeSection').hidden && r.getAttribute('href') && r.getAttribute('href')!=='#';
+      if(hasResume){hr.href=r.href;hr.hidden=false;sr.href=r.href;sr.hidden=false;document.getElementById('resumeSection').classList.add('pp-moved');}
+      document.querySelector('.primary-action-grid').classList.toggle('pp-three',hasResume);
+      const bio=document.getElementById('bio');
+      if(!bio.hidden && bio.scrollHeight>bio.clientHeight+4 && !document.getElementById('ppMore')){const b=document.createElement('button');b.id='ppMore';b.type='button';b.className='pp-more';b.textContent='Read more';b.onclick=()=>{const o=bio.classList.toggle('pp-open');b.textContent=o?'Show less':'Read more';};bio.after(b);}
+      document.querySelectorAll('.featured-entry').forEach(d=>d.open=true);
+      document.getElementById('ppStickySave').onclick=()=>document.getElementById('saveContactBtn').click();
+      const sticky=document.getElementById('ppSticky'),grid=document.querySelector('.primary-action-grid');
+      if('IntersectionObserver' in window){new IntersectionObserver(([e])=>{sticky.hidden=e.isIntersecting||e.boundingClientRect.top>0;}).observe(grid);}
+    }
+    enhance();
+  })();
   </script>
 </body>
 </html>
