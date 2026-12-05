@@ -52,8 +52,10 @@
     async requireUser() {
       const user = await this.getUser();
       if (!user) {
-        const next = encodeURIComponent(window.location.pathname + window.location.search);
-        window.location.replace(`login.html?next=${next}`);
+        const page = window.location.pathname.split('/').pop() || '';
+        const next = encodeURIComponent(page + window.location.search);
+        const portal = page.startsWith('employer') ? 'employer-login.html' : page.startsWith('university') ? 'university-login.html' : 'login.html';
+        window.location.replace(`${portal}?next=${next}`);
         return null;
       }
       return user;
