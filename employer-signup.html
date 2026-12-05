@@ -34,7 +34,7 @@
             <input id="name" autocomplete="name" placeholder="Full name" required>
           </div>
         </div>
-        <div class="form-grid"><div class="field"><label for="university">University</label><select id="university" required><option value="Cal Poly">Cal Poly</option></select></div><div class="field"><label for="website">Company website</label><input id="website" type="url" placeholder="https://company.com" required></div></div>
+        <div class="form-grid"><div class="field"><label for="university">University</label><select id="university" required><option value="Cal Poly">Cal Poly</option></select></div><div class="field"><label for="website">Company website <span class="subtle">(optional)</span></label><input id="website" type="url" placeholder="https://company.com"></div></div>
         <div class="field">
           <label for="email">Work email</label>
           <input id="email" type="email" autocomplete="email" placeholder="you@company.com" required>
@@ -68,7 +68,7 @@
     form.addEventListener('submit', async e=>{
       e.preventDefault(); if(button.disabled)return; tapid.setMessage(message,'');
       const company=document.getElementById('company').value.trim(), name=document.getElementById('name').value.trim(), email=document.getElementById('email').value.trim(), password=document.getElementById('password').value;
-      if(!company||!name||!email||password.length<8||!form.checkValidity()){tapid.setMessage(message,'Complete every field and use a password of at least 8 characters.','error');return;}
+      if(!company||!name||!email||password.length<8||!form.checkValidity()){tapid.setMessage(message,'Add your company, name and work email, and use a password of at least 8 characters.','error');return;}
       tapid.setBusy(button,true,'Creating account…');
       try{
         const emailRedirectTo=tapid.siteUrl('employer-login.html?confirmed=1');
