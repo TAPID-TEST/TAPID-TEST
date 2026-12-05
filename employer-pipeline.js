@@ -201,7 +201,12 @@
     });
     const byFair = new Map();
     connections.forEach(c => { if (!c.career_fair_id) return; const g = byFair.get(c.career_fair_id) || { name: c.event_name, total: 0, waiting: 0 }; g.total++; if (!c.first_contacted_at && ['connected', 'follow_up'].includes(c.candidate_status)) g.waiting++; byFair.set(c.career_fair_id, g); });
-    (employerFairs || []).forEach(fr => { const g = byFair.get(fr.id); const end = fr.ends_at || fr.starts_at; if (g && g.waiting && end && new Date(end) < now) out.unshift({ t: `${g.waiting} of the ${g.total} students you met at ${g.name} haven't heard from you`, b: 'Students remember who follows up first', jump: 'students', btn: 'View' }); });
+    const upcoming = new Map((employerFairs || []).map(fr => [fr.id, fr]));
+    byFair.forEach((g, id) => {
+      const fr = upcoming.get(id), end = fr && (fr.ends_at || fr.starts_at);
+      const over = fr ? end && new Date(end) < now : connections.filter(c => c.career_fair_id === id).every(c => daysSince(c.connected_at) >= 1);
+      if (g.waiting && over) out.unshift({ t: `${g.waiting} of the ${g.total} students you met at ${g.name} haven't heard from you`, b: 'Students remember who follows up first', jump: 'students', btn: 'View' });
+    });
     return out;
   }
   const baseHome = renderHome;
