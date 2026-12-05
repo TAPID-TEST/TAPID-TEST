@@ -1125,21 +1125,21 @@
       document.getElementById('homeDeclinedBar').style.width = width(declinedRequests);
 
       const readinessItems = [
-        {label:'Professional bio',complete:Boolean(currentProfile.bio),target:'profile'},
-        {label:'Profile photo',complete:Boolean(currentProfile.avatar_path),target:'profile'},
-        {label:'Résumé',complete:Boolean(currentResume?.file_url),target:'resume'},
-        {label:'Contact information',complete:contactValues>0,target:'contact'},
-        {label:'Professional link',complete:publicLinks>0,target:'links'},
-        {label:'Public project or experience',complete:publicPortfolio>0,target:'projects'},
-        {label:'Public skills',complete:currentSkills.some(x=>x.is_public),target:'skills'},
-        {label:'Career interests',complete:Boolean(TapIDCareerInterests.fromStored(currentOpportunityPreferences).work),target:'opportunities'}
+        {label:'Professional bio',hint:'2–4 sentences about who you are and what you want',complete:Boolean(currentProfile.bio),target:'profile'},
+        {label:'Profile photo',hint:'A clear headshot helps recruiters remember you',complete:Boolean(currentProfile.avatar_path),target:'profile'},
+        {label:'Résumé',hint:'Upload a PDF recruiters can open in one tap',complete:Boolean(currentResume?.file_url),target:'resume'},
+        {label:'Contact information',hint:'How recruiters should reach you',complete:contactValues>0,target:'contact'},
+        {label:'Professional link',hint:'Add LinkedIn or a portfolio',complete:publicLinks>0,target:'links'},
+        {label:'Public project or experience',hint:'Show one internship, job or project',complete:publicPortfolio>0,target:'projects'},
+        {label:'Public skills',hint:'List the tools and skills you use',complete:currentSkills.some(x=>x.is_public),target:'skills'},
+        {label:'Career interests',hint:'Tell recruiters what roles you want',complete:Boolean(TapIDCareerInterests.fromStored(currentOpportunityPreferences).work),target:'opportunities'}
       ];
       const progress = Math.round(readinessItems.filter(item=>item.complete).length / readinessItems.length * 100);
       set('homeProfileProgressValue', `${progress}%`);
       document.getElementById('homeProfileProgressBar').style.width = `${progress}%`;
       const homeReadiness=document.getElementById('homeReadinessRows'),incompleteItems=readinessItems.filter(item=>!item.complete);
       homeReadiness.innerHTML='';
-      if(!incompleteItems.length){homeReadiness.innerHTML='<div class="profile-ready-state"><span><i class="fa-solid fa-circle-check"></i></span><div><strong>Profile ready to share</strong><small>Your setup checklist is complete. Review your public preview before sharing.</small></div></div>';}else{incompleteItems.slice(0,3).forEach(item=>{const button=document.createElement('button');button.className='readiness-row';button.type='button';button.dataset.jump=item.target;button.innerHTML=`<span class="readiness-row-icon"><i class="fa-solid fa-circle-plus"></i></span><span><strong>${escapeHtml(item.label)}</strong><small>Complete this section</small></span><i class="fa-solid fa-chevron-right"></i>`;homeReadiness.appendChild(button);});}
+      if(!incompleteItems.length){homeReadiness.innerHTML='<div class="profile-ready-state"><span><i class="fa-solid fa-circle-check"></i></span><div><strong>Profile ready to share</strong><small>Your setup checklist is complete. Review your public preview before sharing.</small></div></div>';}else{incompleteItems.slice(0,3).forEach(item=>{const button=document.createElement('button');button.className='readiness-row';button.type='button';button.dataset.jump=item.target;button.innerHTML=`<span class="readiness-row-icon"><i class="fa-solid fa-circle-plus"></i></span><span><strong>${escapeHtml(item.label)}</strong><small>${escapeHtml(item.hint||'Complete this section')}</small></span><i class="fa-solid fa-chevron-right"></i>`;homeReadiness.appendChild(button);});}
       const checklist=document.getElementById('readinessChecklist');checklist.innerHTML='';readinessItems.forEach(item=>{const button=document.createElement('button');button.type='button';button.className='readiness-check '+(item.complete?'complete':'');button.dataset.jump=item.target;button.innerHTML=`<span>${item.complete?'✓':'○'}</span><strong>${escapeHtml(item.label)}</strong><small>${item.complete?'Complete':'Needs attention'}</small>`;button.addEventListener('click',()=>document.getElementById('readinessDialog').close());checklist.appendChild(button);});
 
       const fairRoot = document.getElementById('homeUpcomingFairs');
