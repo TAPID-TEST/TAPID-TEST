@@ -458,7 +458,6 @@
         renderPublicOpportunities();
 
         document.getElementById('saveContactBtn').addEventListener('click', () => tapid.downloadVCard(profileData, contactData, linksData));
-        document.getElementById('connectFirstName').textContent = profile.first_name || 'Me';
         const updated = profile.updated_at ? new Date(profile.updated_at).toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' }) : '';
         document.getElementById('lastUpdated').textContent = updated ? `Profile last updated ${updated}` : '';
         document.getElementById('connectBtn').addEventListener('click', openEmployerSave);
