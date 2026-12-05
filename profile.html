@@ -477,6 +477,7 @@
             contactSection.hidden = false;
           }
         }
+        { const src = new URLSearchParams(location.search).get('src'); tapid.client.rpc('log_profile_view', { p_username: profileData.username, p_source: ['tap','qr'].includes(src) ? src : 'link' }).then(() => {}, () => {}); }
         loading.hidden = true;
         document.getElementById('publicContent').hidden = false;
         if (new URLSearchParams(location.search).get('save') === '1' && employerRecruiterData?.verification_status === 'verified') openEmployerSave();

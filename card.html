@@ -99,7 +99,7 @@
       const holder = document.getElementById('qrCode');
       holder.innerHTML = '';
       if (!currentUrl || typeof QRCode === 'undefined') return;
-      new QRCode(holder, { text: currentUrl, width: 220, height: 220, correctLevel: QRCode.CorrectLevel.H });
+      new QRCode(holder, { text: currentUrl + (currentUrl.includes('?') ? '&' : '?') + 'src=qr', width: 220, height: 220, correctLevel: QRCode.CorrectLevel.H });
     }
 
     function readinessItem(label, complete, note) {
