@@ -6,6 +6,7 @@
   const query=(search?.value||'').trim().toLowerCase();node.replaceChildren();
   const blank=document.createElement('option');blank.value='';blank.textContent='Select an official major';node.append(blank);
   for(const row of list.filter(r=>r.name===chosen||!query||r.name.toLowerCase().includes(query))){const o=document.createElement('option');o.value=row.name;o.textContent=row.name;node.append(o);}
+  if(query){const hits=list.filter(r=>r.name.toLowerCase().includes(query));const exact=hits.find(r=>r.name.toLowerCase()===query);if(exact||hits.length===1)chosen=(exact||hits[0]).name;}
   node.value=chosen;const match=list.find(r=>r.name===chosen);if(college)college.value=match?.college_name||'';
  }
  window.TapIDMajors={async populate(school,previous=''){

@@ -6,6 +6,7 @@
   <title>Set Up Your TapID</title>
   <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="major-selector.css?v=20261009-v21"><link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>.ob-link{display:flex;align-items:center;border:1px solid #d9e0d6;border-radius:12px;background:#fff;overflow:hidden}.ob-link span{padding:0 4px 0 12px;color:#6b7c72;font-size:.85rem;white-space:nowrap}.ob-link input{border:0!important;box-shadow:none!important;padding-left:0!important;min-width:0;flex:1}#school[readonly]{background:#f3f6f1;color:#3b4d44}@media(max-width:480px){.ob-link span{font-size:.75rem}}</style>
 </head>
 <body class="onboarding-page">
   <header class="shell topbar"><a class="brand" href="index.html">Tap<span>ID</span></a><button id="logoutBtn" class="btn btn-secondary" type="button">Log Out</button></header>
@@ -20,8 +21,8 @@
           <div class="field"><label for="firstName">First name</label><input id="firstName" required></div>
           <div class="field"><label for="lastName">Last name</label><input id="lastName" required></div>
         </div>
-        <div class="field"><label for="username">TapID username</label><input id="username" autocapitalize="none" spellcheck="false" required></div>
-        <div class="field"><label for="school">University</label><input id="school" placeholder="Cal Poly" required></div>
+        <div class="field"><label for="username">Your profile link</label><div class="ob-link"><span>tapidcard.com/profile.html?u=</span><input id="username" autocapitalize="none" spellcheck="false" required></div><small class="help">This is the link on your card. Letters, numbers and dashes.</small></div>
+        <div class="field"><label for="school">University</label><input id="school" value="Cal Poly" readonly required></div>
         <div class="field"><label for="major">Major</label><input id="majorSearch" type="search" placeholder="Search Cal Poly majors" aria-label="Search majors" autocomplete="off"><select id="major" required><option value="">Choose your major</option></select><label for="majorCollege">College · automatically assigned</label><input id="majorCollege" readonly placeholder="Select a major to see your college" aria-label="Assigned college"><small class="subtle">Select your official program. If your previous entry is not recognized, confirm it here.</small></div>
         <div class="form-grid">
           <div class="field"><label for="schoolYear">Year in school</label><select id="schoolYear" required><option value="">Select…</option><option>Freshman</option><option>Sophomore</option><option>Junior</option><option>Senior</option><option>Graduate Student</option><option>Alumni</option></select></div>
@@ -54,7 +55,8 @@
         document.getElementById('firstName').value = profile.first_name || '';
         document.getElementById('lastName').value = profile.last_name || '';
         usernameInput.value = profile.username || '';
-        document.getElementById('school').value = profile.school || '';
+        if (/-[0-9a-f]{8}$/.test(usernameInput.value)) usernameInput.value = tapid.cleanUsername(`${profile.first_name||''}-${profile.last_name||''}`.replace(/\(demo\)/i,'')).replace(/-+$/,'') || usernameInput.value;
+        document.getElementById('school').value = profile.school || currentUser?.user_metadata?.school || 'Cal Poly';
         if (currentUser.email_confirmed_at && /@calpoly\.edu$/i.test(currentUser.email || '') &&
             (!profile.school || /^(cal poly|cal poly san luis obispo|cal poly, san luis obispo)$/i.test(profile.school.trim()))) {
           document.getElementById('school').value = 'Cal Poly';
@@ -94,7 +96,7 @@
           throw new Error('Complete all required fields.');
         }
         const { error } = await tapid.client.from('profiles').update(payload).eq('id', currentUser.id);
-        if (error) throw error;
+        if (error) { if (error.code === '23505' || /duplicate|unique/i.test(error.message||'')) throw new Error('That profile link is taken. Try adding your middle initial or class year.'); throw error; }
         window.location.replace('card.html');
       } catch (error) {
         const msg = (error.message || '').toLowerCase().includes('duplicate') ? 'That username is already taken. Choose another.' : error.message;
