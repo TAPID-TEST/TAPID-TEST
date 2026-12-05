@@ -11,13 +11,14 @@
     <li><a href="university-fair-setup.html"><b>2</b><span><strong>Set up a career fair</strong><small>Add the date and companies. Connections made that day are counted automatically.</small></span></a></li>
     <li><a href="#universityPipelineStats"><b>3</b><span><strong>Track outcomes</strong><small>See who got contacted, interviewed and hired after each fair.</small></span></a></li>
   </ol>`;
-  const head=main.querySelector('.report-header, .page-head, header, h1')?.closest('section,div')||main.firstElementChild;
-  head&&head.parentElement===main?head.after(box):main.prepend(box);
+  const head=main.querySelector('.report-title');
+  head?head.after(box):main.prepend(box);
   box.querySelector('.uw-x').onclick=()=>{try{localStorage.setItem(KEY,'1');}catch(_){}box.remove();};
-  const css=document.createElement('style');css.textContent=`.uw-box{margin:16px 0;padding:18px 20px}.uw-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.uw-head small{display:block;color:#6b7c72;margin-top:2px}.uw-x{border:0;background:none;color:#6b7c72;font-weight:700;cursor:pointer}
+  const css=document.createElement('style');css.textContent=`.uw-box{margin:0 0 18px;padding:18px 20px}.uw-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.uw-head small{display:block;color:#6b7c72;margin-top:2px}.uw-x{border:0;background:none;color:#6b7c72;font-weight:700;cursor:pointer}
   .uw-steps{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.uw-steps a{display:flex;gap:12px;align-items:flex-start;height:100%;padding:14px;border:1px solid #e3e8e0;border-radius:14px;text-decoration:none;color:#1d2a23;background:#fbfcfa;position:relative}.uw-steps a:hover{border-color:#15533a}
   .uw-steps b{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#15533a;color:#fff;font-size:.85rem}.uw-steps span{display:grid;gap:3px}.uw-steps small{color:#5d6f65;line-height:1.45}
   .uw-steps em{position:absolute;top:10px;right:12px;font-style:normal;background:#dfa91d;color:#1d2a23;font-weight:800;font-size:.75rem;border-radius:999px;padding:2px 8px}.uw-steps em:empty{display:none}
   @media(max-width:800px){.uw-steps{grid-template-columns:1fr}}`;document.head.appendChild(css);
+  const pcss=document.createElement('style');pcss.media='print';pcss.textContent='.uw-box{display:none!important}';document.head.appendChild(pcss);
   (async()=>{try{const r=await tapid.client.rpc('university_employer_approvals');const n=(r.data||[]).filter(x=>x.status==='pending').length;if(n)document.getElementById('uwPending').textContent=n+' waiting';}catch(_){}})();
 })();
