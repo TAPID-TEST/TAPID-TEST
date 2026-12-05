@@ -14,7 +14,7 @@
   document.getElementById('emLogout').onclick=()=>document.getElementById('logoutBtn').click();
   const moreSet=['more','students','match','reminders','events','notifications','company','recruiter'];
   function sync(){const v=[...document.querySelectorAll('.dashboard-section')].find(x=>!x.hidden);const n=v?v.dataset.section:'home';const t=moreSet.includes(n)?'more':n;nav.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
-    document.querySelectorAll('.dashboard-section:not([data-section=home]):not([data-section=more])').forEach(sec=>{if(!sec.querySelector(':scope>.em-back')){const b=document.createElement('button');b.type='button';b.className='em-back';b.innerHTML='<i class="fa-solid fa-chevron-left"></i> Back';b.dataset.jump=moreSet.includes(sec.dataset.section)?'more':'home';sec.prepend(b);}});
+    document.querySelectorAll('.dashboard-section:not([data-section=home]):not([data-section=more]):not([data-section=pipeline]):not([data-section=requests]):not([data-section=messages])').forEach(sec=>{if(!sec.querySelector(':scope>.em-back')){const b=document.createElement('button');b.type='button';b.className='em-back';b.innerHTML='<i class="fa-solid fa-chevron-left"></i> Back';b.dataset.jump=moreSet.includes(sec.dataset.section)?'more':'home';sec.prepend(b);}});
     const rb=document.getElementById('requestBadge');document.getElementById('emReqDot').hidden=!rb||!(+rb.textContent>0);}
   document.addEventListener('click',()=>setTimeout(sync,0));
   setInterval(sync,2000);sync();
