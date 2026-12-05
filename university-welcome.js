@@ -1,4 +1,9 @@
 /* University overview: a short getting-started strip for new staff. Dismissible per browser. */
+(async function(){
+  try{const r=await tapid.client.rpc('university_team');const rows=r.data||[];const n=rows.filter(x=>x.verification_status==='pending').length;
+    if(rows[0]?.i_am_owner&&n){const m=document.querySelector('main .report-title');const a=document.createElement('a');a.className='uw-staff';a.href='university-admin.html#team';a.innerHTML=`<strong>${n} colleague${n>1?'s':''} asked for access</strong><span>Review in Team →</span>`;m&&m.after(a);
+      const s=document.createElement('style');s.textContent='.uw-staff{display:flex;justify-content:space-between;gap:12px;margin:0 0 14px;padding:12px 16px;border-radius:14px;background:#fff6e0;border:1px solid #f0d58a;color:#5c4400;text-decoration:none}.uw-staff span{font-weight:800;color:#15533a}';document.head.appendChild(s);}}catch(_){}
+})();
 (function(){
   const KEY='tapid-uni-welcome-hidden';
   let hidden=false;try{hidden=localStorage.getItem(KEY)==='1';}catch(_){}
