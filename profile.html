@@ -23,7 +23,7 @@
   .public-profile-page .primary-action-grid{display:grid;grid-template-columns:1fr;gap:10px}
   .public-profile-page .primary-action-grid .action-tile-gold{grid-column:1/-1}
   .public-profile-page .primary-action-grid.pp-three{grid-template-columns:1fr 1fr}
-  .public-profile-page a.action-tile{text-decoration:none}
+  .public-profile-page a.action-tile{text-decoration:none}.public-profile-page .primary-action-grid .action-tile{width:100%;max-width:none}
   #resumeSection.pp-moved{display:none!important}
   .public-profile-page .card.public-section h2,.public-profile-page main .public-section h2{font-size:clamp(1.35rem,3.6vw,1.75rem)!important;line-height:1.15!important;letter-spacing:-.02em!important;margin:4px 0 14px!important}
   .public-profile-page .public-hero .public-identity-copy>.eyebrow{display:none}
@@ -613,7 +613,7 @@
   <div id="ppSticky" class="pp-sticky" hidden><button type="button" id="ppStickySave" class="pp-s-btn"><i class="fa-solid fa-address-card"></i> Save contact</button><a id="ppStickyResume" class="pp-s-btn pp-s-alt" target="_blank" rel="noopener" hidden><i class="fa-solid fa-file-lines"></i> Résumé</a></div>
   <script>
   (function(){
-    function initials(){const n=(document.getElementById('name').textContent||'').trim().split(/\s+/);return ((n[0]||'')[0]||'')+((n[n.length-1]||'')[0]||'');}
+    function initials(){const n=(document.getElementById('name').textContent||'').replace(/\([^)]*\)/g,'').replace(/[^A-Za-z\s'-]/g,'').trim().split(/\s+/);return ((n[0]||'')[0]||'')+((n[n.length-1]||'')[0]||'');}
     function enhance(){
       const content=document.getElementById('publicContent'); if(content.hidden) return setTimeout(enhance,150);
       const av=document.getElementById('publicAvatar');
@@ -625,6 +625,7 @@
       const bio=document.getElementById('bio');
       if(!bio.hidden && bio.scrollHeight>bio.clientHeight+4 && !document.getElementById('ppMore')){const b=document.createElement('button');b.id='ppMore';b.type='button';b.className='pp-more';b.textContent='Read more';b.onclick=()=>{const o=bio.classList.toggle('pp-open');b.textContent=o?'Show less':'Read more';};bio.after(b);}
       document.querySelectorAll('.featured-entry').forEach(d=>d.open=true);
+      document.querySelectorAll('.public-portfolio-aside, .public-portfolio-main').forEach(col=>{const secs=[...col.querySelectorAll('section')];if(secs.length&&secs.every(x=>x.hidden))col.hidden=true;});
       document.getElementById('ppStickySave').onclick=()=>document.getElementById('saveContactBtn').click();
       const sticky=document.getElementById('ppSticky'),grid=document.querySelector('.primary-action-grid');
       if('IntersectionObserver' in window){new IntersectionObserver(([e])=>{sticky.hidden=e.isIntersecting||e.boundingClientRect.top>0;}).observe(grid);}
