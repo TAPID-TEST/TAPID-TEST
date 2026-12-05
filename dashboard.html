@@ -1126,7 +1126,7 @@
     }
 
     async function loadStudentMessages(){
-      const connectionsResult=await tapid.client.from('employer_connections').select('id,company_id,event_name,connected_at').eq('student_user_id',currentUser.id).order('connected_at',{ascending:false});
+      const connectionsResult=await tapid.client.rpc('my_employer_connections');
       if(connectionsResult.error)throw connectionsResult.error;
       currentEmployerConnections=connectionsResult.data||[];
       const companyIds=[...new Set(currentEmployerConnections.map(item=>item.company_id))];

@@ -7,7 +7,11 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="public-profile-theme.css?v=20261012-v29">
-<link rel="stylesheet" href="career-interests.css?v=20261007-interests-v7"><link rel="stylesheet" href="workspace-polish.css?v=20261008-audit-v12"></head>
+<link rel="stylesheet" href="career-interests.css?v=20261007-interests-v7"><link rel="stylesheet" href="workspace-polish.css?v=20261008-audit-v12">  <style>.share-back-link{margin:10px 0 0}.public-profile-page .hero-connect-panel .share-back-link .text-action{color:inherit;opacity:.75;font-weight:700;font-size:.85rem;margin:0}
+  #employerSaveDialog{max-width:460px}.es-rating{display:flex;gap:8px;margin:14px 0}.es-rating button{flex:1;padding:12px 8px;border:1px solid var(--line,#dfe5df);border-radius:12px;background:#fff;font-weight:800;cursor:pointer}
+  .es-rating button[data-r=strong].on{background:#e7f4ec;border-color:#2f7d4f;color:#1d5c37}.es-rating button[data-r=maybe].on{background:#fff6df;border-color:#c69214;color:#7a5600}.es-rating button[data-r=not_fit].on{background:#f6eded;border-color:#a65b5b;color:#7a3434}
+  .es-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.es-done{display:flex;gap:12px;align-items:center;padding:14px;border-radius:12px;background:#eef6f1}.es-done i{font-size:1.6rem;color:#2f7d4f}.es-done div{display:grid;gap:2px}.es-done small{color:var(--muted,#667)}</style>
+</head>
 <body class="public-profile-page">
   <header class="shell topbar"><a class="brand" href="index.html">Tap<span>ID</span></a></header>
   <main class="shell public-page">
@@ -21,8 +25,9 @@
         <div class="hero-connect-panel">
         <div class="primary-action-grid">
           <button id="saveContactBtn" class="action-tile" type="button"><i class="fa-solid fa-address-card"></i><span><strong>Save Contact</strong><small>Add this person to your contacts</small></span></button>
-          <button id="connectBtn" class="action-tile action-tile-gold" type="button"><i class="fa-solid fa-handshake"></i><span><strong>Connect With <span id="connectFirstName">Me</span></strong><small>Share your info back</small></span></button>
+          <button id="connectBtn" class="action-tile action-tile-gold" type="button"><i class="fa-solid fa-user-plus"></i><span><strong>Save to Employer Portal</strong><small>For approved recruiters</small></span></button>
         </div>
+        <p class="share-back-link"><button id="shareBackLink" type="button" class="text-action">Not a recruiter? Share your contact with <span id="shareBackName">them</span></button></p>
         <div id="contactSection" class="compact-contact" hidden><div id="contactDetails" class="contact-details"></div></div>
         <div id="linksSection" class="compact-links" hidden><div id="publicLinks" class="public-links"></div></div>
         </div>
@@ -87,6 +92,11 @@
     </div>
   </main>
 
+  <dialog id="employerSaveDialog" class="dialog-card">
+    <div class="section-head"><div><div class="eyebrow">Employer portal</div><h2 id="esTitle">Save to your portal</h2><p id="esSub" class="subtle"></p></div><button id="esClose" class="icon-btn" type="button" aria-label="Close">×</button></div>
+    <div id="esBody"></div>
+    <div id="esMessage" class="message" hidden></div>
+  </dialog>
   <dialog id="connectDialog" class="dialog-card dialog-wide">
     <form id="connectForm" method="dialog">
       <div class="section-head"><div><div class="eyebrow">Two-way networking</div><h2 id="connectDialogTitle">Connect</h2><p class="subtle">Share only the information you want the profile owner to keep. This is voluntary and is not collected just by tapping the card.</p><p id="employerConnectContext" class="employer-connect-context" hidden></p></div><button id="closeConnectDialog" class="icon-btn" type="button" aria-label="Close">×</button></div>
@@ -303,17 +313,7 @@
       document.getElementById('connectDialogTitle').textContent = `Connect With ${first}`;
       const context = document.getElementById('employerConnectContext');
       context.hidden = true;
-      if (employerRecruiterData) {
-        document.getElementById('visitorName').value = employerRecruiterData.recruiter_name || '';
-        document.getElementById('visitorEmail').value = employerRecruiterData.recruiter_email || '';
-        document.getElementById('visitorCompany').value = employerCompanyData?.name || '';
-        document.getElementById('visitorWhereMet').value = employerRecruiterData.current_event_name || '';
-        context.textContent = `Employer account detected${employerCompanyData?.name ? ` · ${employerCompanyData.name}` : ''}. Connecting will also save ${first} to your employer portal.`;
-        context.hidden = false;
-        document.getElementById('submitConnectionBtn').textContent = 'Connect';
-      } else {
-        document.getElementById('submitConnectionBtn').textContent = 'Share My Info';
-      }
+      document.getElementById('submitConnectionBtn').textContent = 'Share My Info';
       document.getElementById('connectDialog').showModal();
     }
 
@@ -461,11 +461,14 @@
         document.getElementById('connectFirstName').textContent = profile.first_name || 'Me';
         const updated = profile.updated_at ? new Date(profile.updated_at).toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' }) : '';
         document.getElementById('lastUpdated').textContent = updated ? `Profile last updated ${updated}` : '';
-        document.getElementById('connectBtn').addEventListener('click', openConnectDialog);
+        document.getElementById('connectBtn').addEventListener('click', openEmployerSave);
+        document.getElementById('shareBackLink').addEventListener('click', openConnectDialog);
+        document.getElementById('shareBackName').textContent = profile.first_name || 'them';
 
         // A signed-in recruiter uses the same Connect form as everyone else.
         // On submit, TapID securely creates both sides of the relationship.
         const authUser = await tapid.getUser();
+        signedInUser = authUser;
         if (authUser) {
           const recruiterResult = await tapid.client.from('employer_recruiters').select('*').eq('user_id', authUser.id).maybeSingle();
           if (!recruiterResult.error && recruiterResult.data) {
@@ -477,6 +480,7 @@
         }
         loading.hidden = true;
         document.getElementById('publicContent').hidden = false;
+        if (new URLSearchParams(location.search).get('save') === '1' && employerRecruiterData?.verification_status === 'verified') openEmployerSave();
         document.title = `${document.getElementById('name').textContent} — TapID`;
       } catch (error) {
         console.error(error);
@@ -484,6 +488,57 @@
         unavailable.hidden = false;
       }
     }
+
+    let signedInUser = null, esRating = null;
+    const esEsc = v => String(v ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    function openEmployerSave() {
+      const first = profileData?.first_name || 'this student';
+      const body = document.getElementById('esBody'), msg = document.getElementById('esMessage');
+      msg.hidden = true; esRating = null;
+      const title = document.getElementById('esTitle'), sub = document.getElementById('esSub');
+      if (!signedInUser) {
+        title.textContent = `Save ${first} to your employer portal`;
+        sub.textContent = 'Recruiters with a university-approved TapID employer account can save students in one tap.';
+        const next = `profile.html?u=${encodeURIComponent(profileData?.username || '')}&save=1`;
+        body.innerHTML = `<div class="es-actions"><a class="btn btn-primary" href="employer-login.html?next=${encodeURIComponent(next)}">Recruiter sign in</a><button class="btn btn-secondary" type="button" id="esContact">Save contact instead</button></div>`;
+      } else if (!employerRecruiterData) {
+        title.textContent = 'For employer accounts';
+        sub.textContent = 'Only university-approved employer accounts can save students to a portal.';
+        body.innerHTML = `<div class="es-actions"><button class="btn btn-primary" type="button" id="esContact">Save ${esEsc(first)}'s contact</button></div>`;
+      } else if (employerRecruiterData.verification_status !== 'verified') {
+        title.textContent = 'Waiting for approval';
+        sub.textContent = 'Your employer account is waiting for the university to approve it. You can save students once it is approved.';
+        body.innerHTML = '';
+      } else {
+        title.textContent = `Save ${first} to ${employerCompanyData?.name || 'your portal'}`;
+        sub.textContent = 'How did the conversation go? Optional, and only your team sees it.';
+        body.innerHTML = `<div class="es-rating" role="group" aria-label="Rating">
+            <button type="button" data-r="strong">Strong</button><button type="button" data-r="maybe">Maybe</button><button type="button" data-r="not_fit">Not a fit</button></div>
+          <div class="field"><label for="esNote">Quick note (private to your team)</label><textarea id="esNote" rows="3" maxlength="1000" placeholder="What stood out? What to follow up on?"></textarea></div>
+          <div class="es-actions"><button class="btn btn-primary" type="button" id="esSave">Save to portal</button></div>`;
+        body.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { esRating = esRating === b.dataset.r ? null : b.dataset.r; body.querySelectorAll('[data-r]').forEach(x => x.classList.toggle('on', x.dataset.r === esRating)); });
+        document.getElementById('esSave').onclick = saveToPortal;
+      }
+      const c = document.getElementById('esContact');
+      if (c) c.onclick = () => tapid.downloadVCard(profileData, contactData, linksData);
+      document.getElementById('employerSaveDialog').showModal();
+    }
+    async function saveToPortal() {
+      const btn = document.getElementById('esSave'), msg = document.getElementById('esMessage');
+      tapid.setBusy(btn, true, 'Saving…');
+      try {
+        const { data, error } = await tapid.client.rpc('employer_save_student', { p_student_user_id: profileData.id, p_rating: esRating, p_note: document.getElementById('esNote').value.trim() || null });
+        if (error) throw error;
+        const first = profileData?.first_name || 'This student';
+        document.getElementById('esBody').innerHTML = `<div class="es-done"><i class="fa-solid fa-circle-check"></i><div><strong>${data.already_saved ? 'Updated' : 'Saved'}: ${esEsc(first)} is in your portal</strong><small>${esEsc(data.event_name === 'Direct connection' ? 'Saved as a direct connection' : 'Met at ' + data.event_name)}</small></div></div>
+          <div class="es-actions"><a class="btn btn-secondary" href="employer-dashboard.html#students">Open employer portal</a><button class="btn btn-primary" type="button" id="esDone">Done</button></div>`;
+        document.getElementById('esDone').onclick = () => document.getElementById('employerSaveDialog').close();
+        msg.hidden = true;
+      } catch (error) {
+        tapid.setMessage(msg, error.message || 'Could not save. Try again.', 'error');
+      } finally { if (document.getElementById('esSave')) tapid.setBusy(btn, false); }
+    }
+    document.getElementById('esClose').addEventListener('click', () => document.getElementById('employerSaveDialog').close());
     document.getElementById('closeConnectDialog').addEventListener('click', () => document.getElementById('connectDialog').close());
     document.getElementById('connectForm').addEventListener('submit', async event => {
       event.preventDefault();
@@ -496,14 +551,6 @@
         const name = document.getElementById('visitorName').value.trim();
         const email = document.getElementById('visitorEmail').value.trim();
         if (!name || !email) throw new Error('Name and email are required.');
-        if (employerRecruiterData) {
-          if (email.toLowerCase() !== String(employerRecruiterData.recruiter_email || '').toLowerCase()) {
-            throw new Error(`Use the email for your signed-in employer account: ${employerRecruiterData.recruiter_email}`);
-          }
-          const { error } = await tapid.client.rpc('connect_employer_to_student', { p_student_user_id: profileData.id });
-          if (error) throw error;
-          msg.textContent = `Connected with ${profileData.first_name || 'this student'}. They are now saved in your employer portal, and your recruiter information is saved in their Connections.`;
-        } else {
           const payload = {
             profile_owner_id: profileData.id,
             visitor_name: name,
@@ -516,7 +563,6 @@
           const { error } = await tapid.client.from('connections').insert(payload);
           if (error) throw error;
           msg.textContent = `Shared with ${profileData.first_name || 'this person'}. Returning to profile…`;
-        }
         msg.className = 'message success';
         msg.hidden = false;
         btn.hidden = true;
