@@ -7,7 +7,33 @@
 <title>Dashboard — TapID</title>
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" rel="stylesheet"/>
 <link href="styles.css" rel="stylesheet"/>
-<link rel="stylesheet" href="dashboard-theme.css?v=20261008-grouped-v14"><link rel="stylesheet" href="dashboard-navigation.css?v=20261008-grouped-v14"><link rel="stylesheet" href="career-interests.css?v=20261007-interests-v7"><link rel="stylesheet" href="workspace-polish.css?v=20261008-grouped-v14"><link rel="stylesheet" href="workspace-layout.css?v=20261012-v30"><link rel="stylesheet" href="major-selector.css?v=20261009-v21"></head>
+<link rel="stylesheet" href="dashboard-theme.css?v=20261008-grouped-v14"><link rel="stylesheet" href="dashboard-navigation.css?v=20261008-grouped-v14"><link rel="stylesheet" href="career-interests.css?v=20261007-interests-v7"><link rel="stylesheet" href="workspace-polish.css?v=20261008-grouped-v14"><link rel="stylesheet" href="workspace-layout.css?v=20261012-v30"><link rel="stylesheet" href="major-selector.css?v=20261009-v21"><style id="sd-ux">
+.sd-tabs,.sd-bell,.sd-back{display:none}
+.sd-share .sd-link{display:flex;gap:10px;align-items:center;margin-top:6px}
+.sd-share code{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:12px 14px;border-radius:12px;background:#f3f6f1;border:1px solid #e0e7dc;font-size:.92rem;color:#15533a}
+.sd-link-actions{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}.sd-link-actions .btn{flex:1}
+.sd-hub-group{margin-top:18px}.sd-hub-group h3{margin:0 0 8px;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:#6b7c72}
+.sd-hub-group>button,.sd-hub-group>a{display:flex;align-items:center;gap:14px;width:100%;padding:14px 12px;border:0;border-bottom:1px solid #edf1ea;background:none;text-align:left;color:#1d2a23;text-decoration:none;cursor:pointer}
+.sd-hub-group>button:last-child,.sd-hub-group>a:last-child{border-bottom:0}
+.sd-hub-group>*>i:first-child{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:#eef4ec;color:#15533a;flex:none}
+.sd-hub-group span{flex:1;display:grid;gap:2px}.sd-hub-group small{color:#6b7c72}.sd-hub-group .fa-chevron-right{color:#a3b2a8}
+@media(max-width:760px){
+ .student-dashboard-page .dashboard-sidebar{display:none!important}
+ .student-dashboard-page .workspace-topbar .nav-actions{display:none!important}
+ .student-dashboard-page .workspace-topbar{padding:14px 0;align-items:center}
+ .student-dashboard-page .workspace-identity h1{font-size:1.25rem!important;margin:0}
+ .student-dashboard-page{padding-bottom:84px}
+ .sd-tabs{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:60;background:#fff;border-top:1px solid #e0e7dc;padding:6px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -6px 18px rgba(20,50,35,.06)}
+ .sd-tabs button{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;border:0;background:none;color:#7a8a80;font-size:.7rem;font-weight:700}
+ .sd-tabs button i{font-size:1.15rem}.sd-tabs button.on{color:#15533a}
+ .sd-tabs b,.sd-bell b{position:absolute;top:4px;left:calc(50% + 6px);width:9px;height:9px;border-radius:50%;background:#c0392b;border:2px solid #fff}
+ .sd-bell{display:grid;place-items:center;position:fixed;top:12px;right:14px;z-index:61;width:42px;height:42px;border-radius:12px;border:1px solid #e0e7dc;background:#fff;color:#15533a}
+ .sd-bell b{top:6px;left:auto;right:6px}
+ .sd-back{display:inline-flex;align-items:center;gap:6px;margin:0 0 10px;padding:6px 0;border:0;background:none;color:#15533a;font-weight:800}
+ .student-dashboard-page .dashboard-section.card{padding:18px}
+}
+</style>
+</head>
 <body class="dashboard-page student-dashboard-page workspace-tight">
 <header class="shell topbar workspace-topbar"><a class="brand" href="index.html">Tap<span>ID</span></a><div class="workspace-identity"><h1 id="welcome">Your TapID</h1></div><div class="nav-actions"><a class="btn btn-secondary" href="account.html">Account &amp; Privacy</a><button class="btn btn-secondary" id="logoutBtn" type="button">Log Out</button></div></header>
 <main class="dashboard-shell dashboard shell">
@@ -18,7 +44,29 @@
 <section class="dashboard-section dashboard-home" data-section="home" id="dash-home">
 
 <div class="home-grid"><div class="card home-panel home-readiness"><div class="home-panel-heading"><div><div class="eyebrow">Profile snapshot</div><h2>Your professional profile</h2></div><button class="text-action" data-jump="profile" type="button">Edit profile <i class="fa-solid fa-arrow-right"></i></button></div><p class="subtle">Your next steps</p><div class="profile-progress-copy"><strong id="homeProfileProgressLabel">Setup checklist</strong><span id="homeProfileProgressValue">0%</span></div><div class="profile-progress"><span id="homeProfileProgressBar"></span></div><div class="readiness-rows" id="homeReadinessRows"></div></div><div class="card home-panel home-network"><div class="home-panel-heading"><div><div class="eyebrow">Your network</div><h2>Connections</h2></div><button class="text-action" data-jump="connections" type="button"><span id="homeConnectionBig">0</span> <span id="homeConnectionLabel">connections</span></button></div><p class="subtle">Latest connections</p><div id="homeActivityList" class="home-activity-list"></div><button class="btn btn-primary btn-block" data-jump="connections" type="button">View all connections</button><button class="text-action centered" data-jump="career-fairs" type="button">Explore career fair employers <i class="fa-solid fa-arrow-right"></i></button><div hidden><span id="homeUnreadMessages">0</span><span id="homePendingRequestCount">0</span><span id="homeAcceptedRequestCount">0</span><span id="homeDeclinedRequestCount">0</span><span id="homeAcceptedBar"></span><span id="homePendingBar"></span><span id="homeDeclinedBar"></span></div></div></div>
+<div class="card home-panel sd-share"><div class="home-panel-heading"><div><div class="eyebrow">Your TapID link</div><h2>Share your profile</h2></div><a class="text-action" href="card.html">Card &amp; QR <i class="fa-solid fa-arrow-right"></i></a></div><div class="sd-link"><code id="sdLinkText">Loading…</code><button type="button" class="btn btn-primary" id="sdCopy">Copy</button></div><div class="sd-link-actions"><a id="sdView" class="btn btn-secondary" target="_blank" rel="noopener">View my profile</a><button type="button" class="btn btn-secondary" id="sdNativeShare" hidden>Share…</button></div></div>
 <div class="card home-panel home-fairs"><div class="home-panel-heading"><div><div class="eyebrow">Upcoming opportunity</div><h2>Next career fair</h2></div><button class="text-action" data-jump="career-fairs" type="button">View all fairs <i class="fa-solid fa-arrow-right"></i></button></div><div id="homeUpcomingFairs" class="home-fair-list"><div class="inline-empty">Checking for your next career fair…</div></div></div>
+</section>
+<section class="dashboard-section card sd-hub" data-section="edit" hidden id="dash-edit">
+<div class="section-head"><div><h2>Edit your TapID</h2><p class="subtle">Everything recruiters see on your profile.</p></div></div>
+<div class="sd-hub-group"><h3>About you</h3>
+<button type="button" data-jump="profile"><i class="fa-solid fa-user"></i><span><strong>Profile basics</strong><small>Name, photo, major, bio</small></span><i class="fa-solid fa-chevron-right"></i></button>
+<button type="button" data-jump="opportunities"><i class="fa-solid fa-compass"></i><span><strong>Career interests</strong><small>What you're looking for</small></span><i class="fa-solid fa-chevron-right"></i></button>
+<button type="button" data-jump="resume"><i class="fa-solid fa-file-lines"></i><span><strong>Résumé</strong><small>Upload your PDF</small></span><i class="fa-solid fa-chevron-right"></i></button>
+<button type="button" data-jump="contact"><i class="fa-solid fa-address-card"></i><span><strong>Contact</strong><small>Email, phone, location</small></span><i class="fa-solid fa-chevron-right"></i></button>
+<button type="button" data-jump="links"><i class="fa-solid fa-link"></i><span><strong>Links</strong><small>LinkedIn, portfolio, socials</small></span><i class="fa-solid fa-chevron-right"></i></button></div>
+<div class="sd-hub-group"><h3>Your work</h3>
+<button type="button" data-jump="experience"><i class="fa-solid fa-briefcase"></i><span><strong>Experience</strong><small>Jobs and internships</small></span><i class="fa-solid fa-chevron-right"></i></button>
+<button type="button" data-jump="projects"><i class="fa-solid fa-diagram-project"></i><span><strong>Projects</strong><small>Class, club and personal work</small></span><i class="fa-solid fa-chevron-right"></i></button>
+<button type="button" data-jump="skills"><i class="fa-solid fa-screwdriver-wrench"></i><span><strong>Skills</strong><small>Linked to your work</small></span><i class="fa-solid fa-chevron-right"></i></button>
+<button type="button" data-jump="organizations"><i class="fa-solid fa-people-group"></i><span><strong>Organizations</strong><small>Clubs, teams, leadership</small></span><i class="fa-solid fa-chevron-right"></i></button>
+<button type="button" data-jump="certifications"><i class="fa-solid fa-certificate"></i><span><strong>Certifications</strong><small>Licenses and training</small></span><i class="fa-solid fa-chevron-right"></i></button>
+<button type="button" data-jump="recommendations"><i class="fa-solid fa-quote-left"></i><span><strong>Recommendations</strong><small>Letters from mentors</small></span><i class="fa-solid fa-chevron-right"></i></button></div>
+<div class="sd-hub-group"><h3>Account</h3>
+<button type="button" data-jump="career-fairs"><i class="fa-solid fa-calendar-days"></i><span><strong>Career fairs</strong><small>Upcoming fairs and employers</small></span><i class="fa-solid fa-chevron-right"></i></button>
+<a href="card.html"><i class="fa-solid fa-id-card"></i><span><strong>Card &amp; QR code</strong><small>Activate your card, download QR</small></span><i class="fa-solid fa-chevron-right"></i></a>
+<a href="account.html"><i class="fa-solid fa-shield-halved"></i><span><strong>Account &amp; privacy</strong><small>Visibility, email, password</small></span><i class="fa-solid fa-chevron-right"></i></a>
+<button type="button" id="sdLogout"><i class="fa-solid fa-arrow-right-from-bracket"></i><span><strong>Log out</strong></span></button></div>
 </section>
 <section class="dashboard-section card" data-section="notifications" hidden id="dash-notifications">
 <div class="section-head"><div><h2>Notifications</h2><p class="subtle">Updates about your connections, verified outcomes, career fairs, and TapID card.</p></div><button class="btn btn-secondary" id="markNotificationsRead" type="button">Mark All Read</button></div>
@@ -1651,5 +1699,30 @@
     init();
   </script>
   <script src="student-pipeline.js?v=20261205-pipeline"></script>
+
+<nav class="sd-tabs" aria-label="Main">
+<button type="button" data-jump="home" data-tab="home"><i class="fa-solid fa-house"></i><span>Home</span></button>
+<button type="button" data-jump="connections" data-tab="connections"><i class="fa-solid fa-user-group"></i><span>Network</span></button>
+<button type="button" data-jump="messages" data-tab="messages"><i class="fa-solid fa-message"></i><span>Messages</span><b id="sdMsgDot" hidden></b></button>
+<button type="button" data-jump="edit" data-tab="edit"><i class="fa-solid fa-pen-to-square"></i><span>Edit</span></button>
+<button type="button" data-jump="share" data-tab="share"><i class="fa-solid fa-share-nodes"></i><span>Share</span></button>
+</nav>
+<button type="button" class="sd-bell" data-jump="notifications" aria-label="Notifications"><i class="fa-solid fa-bell"></i><b id="sdBellDot" hidden></b></button>
+<script>
+(function(){
+  const editSections=['edit','profile','opportunities','resume','contact','links','experience','projects','skills','organizations','certifications','recommendations','career-fairs'];
+  function sync(){const v=[...document.querySelectorAll('.dashboard-section')].find(x=>!x.hidden);const n=v?v.dataset.section:'home';const t=editSections.includes(n)?'edit':(n==='outcomes'?'connections':n);document.querySelectorAll('.sd-tabs [data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+    document.querySelectorAll('.dashboard-section:not([data-section=home]):not([data-section=edit])').forEach(sec=>{if(!sec.querySelector('.sd-back')){const b=document.createElement('button');b.type='button';b.className='sd-back';b.innerHTML='<i class="fa-solid fa-chevron-left"></i> Back';b.dataset.jump=editSections.includes(sec.dataset.section)&&sec.dataset.section!=='career-fairs'?'edit':'home';sec.prepend(b);}});}
+  document.addEventListener('click',()=>setTimeout(sync,0));
+  new MutationObserver(()=>{const a=document.getElementById('messageNavCount'),b=document.getElementById('notificationNavCount');document.getElementById('sdMsgDot').hidden=!a||a.hidden;document.getElementById('sdBellDot').hidden=!b||b.hidden;}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['hidden']});
+  document.getElementById('sdLogout').onclick=()=>document.getElementById('logoutBtn').click();
+  function link(){const a=document.getElementById('publicBtn');const h=a&&a.getAttribute('href');if(!h||h==='#'){return setTimeout(link,300);}
+    const url=new URL(h,location.href).href.replace(/^https?:\/\/[^/]+\/(?:[^?]*\/)?profile\.html/,'https://tapidcard.com/profile.html');
+    document.getElementById('sdLinkText').textContent=url.replace('https://','');document.getElementById('sdView').href=h;
+    document.getElementById('sdCopy').onclick=async e=>{try{await navigator.clipboard.writeText(url);e.target.textContent='Copied';setTimeout(()=>e.target.textContent='Copy',1600);}catch(_){prompt('Copy your link',url);}};
+    if(navigator.share){const s=document.getElementById('sdNativeShare');s.hidden=false;s.onclick=()=>navigator.share({title:'My TapID',url}).catch(()=>{});}}
+  window.addEventListener('load',()=>{sync();link();});
+})();
+</script>
 </body>
 </html>

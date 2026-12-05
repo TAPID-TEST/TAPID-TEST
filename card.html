@@ -12,9 +12,9 @@
   <main class="shell card-management">
     <section class="card card-activation-hero">
       <div>
-        <div class="eyebrow">Physical TapID</div>
+        <div class="eyebrow">Your card</div>
         <h1 id="cardHeading">Activate your card.</h1>
-        <p id="cardIntro" class="subtle">Your card and QR code will both point to one permanent public profile URL. Updating your profile never requires rewriting the card.</p>
+        <p id="cardIntro" class="subtle">Your card and QR code open the same profile. Edit your profile any time and your card always shows the latest version.</p>
       </div>
       <span id="cardStatus" class="badge off">NOT ACTIVATED</span>
     </section>
@@ -23,40 +23,30 @@
 
     <div class="card-management-grid">
       <section class="card">
-        <div class="section-head"><div><h2>Your Permanent Public URL</h2><p class="subtle">This is the URL to program onto the NFC chip and encode in the QR code.</p></div></div>
-        <div class="permanent-url-box"><code id="publicUrl">Loading…</code><button id="copyUrlBtn" class="btn btn-secondary" type="button">Copy URL</button></div>
+        <div class="section-head"><div><h2>Your profile link</h2><p class="subtle">This link never changes. Share it anywhere: email signature, LinkedIn, résumé.</p></div></div>
+        <div class="permanent-url-box"><code id="publicUrl">Loading…</code><button id="copyUrlBtn" class="btn btn-secondary" type="button">Copy link</button></div>
         <div class="activation-actions">
           <label for="cardSerial">Card serial</label>
-          <input id="cardSerial" placeholder="Assigned automatically for confirmed Cal Poly emails">
-          <button id="activateBtn" class="btn btn-primary" type="button">Activate My TapID</button>
-          <a id="viewProfileBtn" class="btn btn-secondary" href="#" target="_blank" rel="noopener">View Public Profile ↗</a>
+          <input id="cardSerial" placeholder="Filled in automatically">
+          <button id="activateBtn" class="btn btn-primary" type="button">Activate my card</button>
+          <a id="viewProfileBtn" class="btn btn-secondary" href="#" target="_blank" rel="noopener">View my profile ↗</a>
         </div>
-        <p class="help">For the physical prototype, write this exact URL to the NFC card. The URL stays the same even when your résumé, projects, contact info, or job changes.</p>
+        
       </section>
 
       <section class="card qr-card">
-        <div class="section-head"><div><h2>QR Backup</h2><p class="subtle">The QR code points to the exact same public profile as the NFC tap.</p></div></div>
+        <div class="section-head"><div><h2>QR code</h2><p class="subtle">For phones that can't tap. Add it to your résumé or slides.</p></div></div>
         <div id="qrCode" class="qr-box" aria-label="TapID public profile QR code"></div>
-        <button id="downloadQrBtn" class="btn btn-secondary btn-block" type="button">Download QR PNG</button>
+        <button id="downloadQrBtn" class="btn btn-secondary btn-block" type="button">Download QR code</button>
       </section>
     </div>
 
     <section class="card readiness-card">
-      <div class="section-head"><div><h2>Profile Readiness</h2><p class="subtle">Only the basic identity is required to activate. Everything else can grow with the student over time.</p></div><span id="readinessBadge" class="badge">0/5</span></div>
+      <div class="section-head"><div><h2>Profile checklist</h2><p class="subtle">Only the basics are needed to activate. Add the rest whenever you're ready.</p></div><span id="readinessBadge" class="badge">0/5</span></div>
       <div id="readinessList" class="readiness-list"></div>
     </section>
 
-    <section class="card physical-demo-card">
-      <div class="eyebrow">Pitch demo flow</div>
-      <h2>One identity. Two ways to open it.</h2>
-      <div class="tap-flow">
-        <div><i class="fa-solid fa-address-card"></i><strong>Tap NFC Card</strong><small>Permanent URL</small></div>
-        <span>→</span>
-        <div><i class="fa-solid fa-mobile-screen"></i><strong>Public Profile</strong><small>No login required</small></div>
-        <span>←</span>
-        <div><i class="fa-solid fa-qrcode"></i><strong>Scan QR</strong><small>Same URL</small></div>
-      </div>
-    </section>
+    
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>

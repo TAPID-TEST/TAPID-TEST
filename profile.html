@@ -18,13 +18,14 @@
   .pp-initials{flex:none;width:96px;height:96px;border-radius:18px;display:grid;place-items:center;background:linear-gradient(140deg,#15533a,#267348);color:#fff;font-weight:900;font-size:2rem;letter-spacing:.02em;box-shadow:0 7px 20px #19342614}
   .public-profile-page .public-bio{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;line-height:1.6;margin-bottom:4px}
   .public-profile-page .public-bio.pp-open{display:block;-webkit-line-clamp:unset}
-  .pp-more{background:none;border:0;padding:4px 0 12px;color:#15533a;font-weight:800;cursor:pointer}
+  .pp-more{display:block;text-align:left;width:auto;background:none;border:0;padding:4px 0 12px;color:#15533a;font-weight:800;cursor:pointer}
   .public-profile-page .primary-action-grid{display:grid;grid-template-columns:1fr;gap:10px}
   .public-profile-page .primary-action-grid .action-tile-gold{grid-column:1/-1}
   .public-profile-page .primary-action-grid.pp-three{grid-template-columns:1fr 1fr}
   .public-profile-page a.action-tile{text-decoration:none}
   #resumeSection.pp-moved{display:none!important}
-  .public-profile-page .public-section h2{font-size:clamp(1.35rem,3.6vw,1.75rem);line-height:1.15;letter-spacing:-.02em}
+  .public-profile-page .card.public-section h2,.public-profile-page main .public-section h2{font-size:clamp(1.35rem,3.6vw,1.75rem)!important;line-height:1.15!important;letter-spacing:-.02em!important;margin:4px 0 14px!important}
+  .public-profile-page .public-hero .public-identity-copy>.eyebrow{display:none}
   .public-profile-page .public-section{padding:22px}
   .public-profile-footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
   .pp-own{color:#15533a;font-weight:800;text-decoration:none}
@@ -64,9 +65,9 @@
       <section id="resumeSection" class="card public-section public-resume-section" hidden><div class="eyebrow">Professional documents</div><h2>Résumé</h2><a id="resumeBtn" class="btn btn-primary" href="#" target="_blank" rel="noopener"><i class="fa-solid fa-file-lines"></i> Open Résumé</a></section>
 
       <section id="featuredExperienceSection" class="card public-section feature-section" hidden>
-        <div class="eyebrow">Professional experience</div><h2>Featured Experience</h2>
+        <div class="eyebrow">Professional experience</div><h2>Experience</h2>
         <div id="featuredExperience"></div>
-        <button id="showAllExperiencesBtn" class="text-action" type="button">View all professional experiences</button>
+        <button id="showAllExperiencesBtn" class="text-action" type="button">Show more experience</button>
       </section>
 
       <section id="experiencesSection" class="card public-section" hidden>
@@ -75,9 +76,9 @@
       </section>
 
       <section id="featuredProjectSection" class="card public-section feature-section" hidden>
-        <div class="eyebrow">Featured work</div><h2>Featured Project</h2>
+        <div class="eyebrow">Featured work</div><h2>Projects</h2>
         <div id="featuredProject"></div>
-        <button id="showAllProjectsBtn" class="text-action" type="button">View all projects</button>
+        <button id="showAllProjectsBtn" class="text-action" type="button">Show more projects</button>
       </section>
 
       <section id="projectsSection" class="card public-section" hidden>
@@ -86,7 +87,7 @@
       </section>
 
       <section id="skillsSection" class="card public-section" hidden>
-        <div class="eyebrow">Evidence-backed abilities</div><h2>Technical &amp; Professional Skills</h2>
+        <div class="eyebrow">Evidence-backed abilities</div><h2>Skills</h2>
         <div id="publicSkills" class="skill-grid"></div>
       </section>
 
@@ -219,7 +220,7 @@
       section.hidden = featured ? true : rest.length === 0;
       const allBtn = document.getElementById('showAllExperiencesBtn');
       allBtn.hidden = rest.length === 0;
-      allBtn.onclick = () => { section.hidden = !section.hidden; allBtn.textContent = section.hidden ? 'View all professional experiences' : 'Hide additional experiences'; };
+      allBtn.onclick = () => { section.hidden = !section.hidden; allBtn.textContent = section.hidden ? 'Show more experience' : 'Show less'; };
     }
 
     function renderPublicProjects() {
@@ -236,7 +237,7 @@
       section.hidden = featured ? true : rest.length === 0;
       const allBtn = document.getElementById('showAllProjectsBtn');
       allBtn.hidden = rest.length === 0;
-      allBtn.onclick = () => { section.hidden = !section.hidden; allBtn.textContent = section.hidden ? 'View all projects' : 'Hide additional projects'; };
+      allBtn.onclick = () => { section.hidden = !section.hidden; allBtn.textContent = section.hidden ? 'Show more projects' : 'Show less'; };
     }
 
     function renderPublicSkills() {
