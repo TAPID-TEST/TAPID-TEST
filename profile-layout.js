@@ -64,6 +64,7 @@
     const opp=$('opportunitiesSection');if(opp){const h=opp.querySelector('h2');if(h)h.textContent='What I’m looking for';}
     const org=$('organizationsSection');if(org){const h=org.querySelector('h2');if(h)h.textContent='Leadership & involvement';}
     content.querySelector('.public-portfolio-grid')?.classList.add('pp-gone');
+    const fit=()=>{side.style.top=Math.min(18,innerHeight-side.offsetHeight-18)+'px';};fit();addEventListener('resize',fit);setTimeout(fit,600);
     $('resumeSection')?.classList.add('pp-gone');
   }
   build();
