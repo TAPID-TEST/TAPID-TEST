@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
   <link rel="stylesheet" href="styles.css?v=20261205-ux2">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>.card-pause{color:#9a3b2f!important;border-color:#ecd2cc!important}.serial-locked{background:#f3f6f1!important;color:#3b4d44!important}[hidden]{display:none!important}</style>
 </head>
 <body class="card-page">
   <header class="shell topbar"><a class="brand" href="index.html">Tap<span>ID</span></a><div class="nav-actions"><a class="btn btn-secondary" href="dashboard.html">Dashboard</a><button id="logoutBtn" class="btn btn-secondary" type="button">Log Out</button></div></header>
@@ -31,7 +32,7 @@
           <input id="cardSerial" placeholder="Filled in automatically">
           <button id="activateBtn" class="btn btn-primary" type="button">Activate my card</button>
           <a id="viewProfileBtn" class="btn btn-secondary" href="#" target="_blank" rel="noopener">View my profile ↗</a>
-          <p class="help" style="margin-top:10px">No card yet? <a href="dashboard.html"><strong>Skip for now and go to your dashboard →</strong></a></p>
+          <p class="help" id="skipCardNote" style="margin-top:10px">No card yet? <a href="dashboard.html"><strong>Skip for now and go to your dashboard →</strong></a></p>
         </div>
         
       </section>
@@ -77,7 +78,9 @@
           ? 'Your permanent NFC and QR link is live. You can change the profile behind it whenever you want.'
           : 'Your card is activated, but the public profile is currently paused. The permanent URL has not changed.';
         activateBtn.textContent = profile.profile_active ? 'Pause Public Profile' : 'Reactivate Public Profile';
-        activateBtn.className = profile.profile_active ? 'btn btn-danger' : 'btn btn-primary';
+        activateBtn.className = profile.profile_active ? 'btn btn-secondary card-pause' : 'btn btn-primary';
+        const skip=document.getElementById('skipCardNote'); if(skip) skip.hidden=true;
+        const serial=document.getElementById('cardSerial'); if(serial&&serial.value){serial.readOnly=true;serial.classList.add('serial-locked');}
       } else {
         status.textContent = 'NOT ACTIVATED';
         status.className = 'badge off';
@@ -163,6 +166,7 @@
           tapid.setMessage(message,'TapID activated. Your NFC and QR URL is now permanent.','success');
           return;
         } else {
+          if (currentProfile.profile_active && !confirm('Pause your public profile? Anyone who taps your card or scans your QR code will see "Profile unavailable" until you turn it back on.')) { tapid.setBusy(btn, false); return; }
           payload = { profile_active: !currentProfile.profile_active, updated_at: new Date().toISOString() };
         }
         const wasActivated = Boolean(currentProfile.card_activated);
