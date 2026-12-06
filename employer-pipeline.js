@@ -230,7 +230,7 @@
         <ol><li><b>1</b><span><strong>Finish your company profile</strong><small>Students see it when you connect.</small></span><button type="button" class="btn btn-secondary" data-jump="company">Open</button></li>
         <li><b>2</b><span><strong>At the fair, tap a student's TapID card</strong><small>Hold your phone near their card, or scan the QR code. Their profile opens. Press <em>Save to Employer Portal</em>.</small></span></li>
         <li><b>3</b><span><strong>Track them in Candidates</strong><small>Rate them, message them, and move them from Contacted to Interview to Offer.</small></span><button type="button" class="btn btn-secondary" data-jump="pipeline">Candidates</button></li></ol>
-        <p class="subtle pipe-start-alt">Not at a fair? Use <button type="button" class="linkish" data-jump="match">Candidate search</button> to find students by major and skills.</p>`;
+        <p class="subtle pipe-start-alt">Already have connections? Use <button type="button" class="linkish" data-jump="match">Find the best fit</button> to see who matches a role.</p>`;
     } else if (start) start.remove();
   };
 

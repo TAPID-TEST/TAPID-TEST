@@ -4,7 +4,7 @@
   const hub=document.createElement('section');hub.className='dashboard-section card em-hub';hub.dataset.section='more';hub.hidden=true;
   const row=(t,icon,title,sub)=>`<button type="button" data-jump="${t}"><i class="fa-solid ${icon}"></i><span><strong>${title}</strong>${sub?`<small>${sub}</small>`:''}</span><i class="fa-solid fa-chevron-right"></i></button>`;
   hub.innerHTML=`<div class="section-head"><div><h2>More</h2></div></div>
-  <div class="em-group"><h3>Recruiting</h3>${row('students','fa-user-group','All connections','Everyone you saved or connected with')}${row('match','fa-magnifying-glass','Candidate search','Find students by major and skills')}${row('reminders','fa-bell-concierge','Reminders','Follow-ups that are due')}${row('events','fa-chart-column','Event results','How each career fair went')}${row('notifications','fa-bell','Notifications','')}</div>
+  <div class="em-group"><h3>Recruiting</h3>${row('students','fa-user-group','All connections','Everyone you saved or connected with')}${row('match','fa-magnifying-glass','Find the best fit','Describe who you need, see who matches')}${row('reminders','fa-bell-concierge','Reminders','Follow-ups that are due')}${row('events','fa-chart-column','Event results','How each career fair went')}${row('notifications','fa-bell','Notifications','')}</div>
   <div class="em-group"><h3>Account</h3>${row('company','fa-building','Company profile','')}${row('recruiter','fa-id-badge','Recruiter profile','')}<button type="button" id="emLogout"><i class="fa-solid fa-arrow-right-from-bracket"></i><span><strong>Log out</strong></span></button></div>`;
   main.appendChild(hub);
   const nav=document.createElement('nav');nav.className='em-tabs';nav.setAttribute('aria-label','Main');
