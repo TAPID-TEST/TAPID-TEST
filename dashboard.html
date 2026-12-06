@@ -8,6 +8,12 @@
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" rel="stylesheet"/>
 <link href="styles.css?v=20261205-ux" rel="stylesheet"/>
 <link rel="stylesheet" href="dashboard-theme.css?v=20261008-grouped-v14"><link rel="stylesheet" href="dashboard-navigation.css?v=20261008-grouped-v14"><link rel="stylesheet" href="career-interests.css?v=20261007-interests-v7"><link rel="stylesheet" href="workspace-polish.css?v=20261008-grouped-v14"><link rel="stylesheet" href="workspace-layout.css?v=20261012-v30"><link rel="stylesheet" href="major-selector.css?v=20261009-v21"><style id="sd-ux">
+.pf-row{display:flex;align-items:stretch;gap:8px}.pf-row>.editable-item{flex:1;min-width:0}
+.pf-ctrl{display:flex;flex-direction:column;gap:4px;justify-content:center}.pf-ctrl button{width:34px;height:30px;border-radius:9px;border:1px solid #e0e7dc;background:#fff;color:#4c5e55;cursor:pointer;display:grid;place-items:center}
+.pf-ctrl button:hover:not(:disabled){border-color:#15533a;color:#15533a}.pf-ctrl button:disabled{opacity:.35;cursor:not-allowed}.pf-star.on{background:#fff6e0!important;border-color:#e6c25a!important;color:#b8860b!important}
+.pf-row.is-featured>.editable-item{border-color:#e6c25a!important;background:#fffdf6!important}
+#experiencesList,#projectsList{display:grid;gap:10px}
+
 html:has(body.student-dashboard-page),body.student-dashboard-page{overflow-x:clip!important;overflow-y:visible!important}
 .dashboard-sidebar .dashboard-section-nav{justify-content:flex-start!important}
 .pf-chips{position:sticky;top:0;z-index:20;display:flex;gap:8px;overflow-x:auto;margin:0 0 12px;padding:10px 12px;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border:1px solid #e3e8e0;border-radius:14px;scrollbar-width:none}.pf-chips[hidden]{display:none!important}
@@ -246,7 +252,7 @@ textarea{field-sizing:content}
 <div class="field"><label for="experienceAccomplishments">Accomplishments</label><textarea id="experienceAccomplishments" placeholder="Results, contributions, improvements, or outcomes."></textarea></div>
 <div class="field"><label for="experienceLessons">What I learned</label><textarea id="experienceLessons" placeholder="Technical or professional lessons you took away."></textarea></div>
 <label class="toggle-row field"><input checked="" id="experiencePublic" type="checkbox"/><span>Show this experience on my public profile</span></label>
-<label class="toggle-row field feature-toggle"><input id="experienceFeatured" type="checkbox"/><span><strong>Feature this experience</strong><small>Highlights this as the first experience recruiters see. Only one experience can be featured.</small></span></label>
+<label class="toggle-row field feature-toggle"><input id="experienceFeatured" type="checkbox"/><span><strong>Feature this experience</strong><small>Featured experiences show first on your profile. Use the arrows in the list to set their order.</small></span></label>
 <div class="field"><label for="experienceMediaFiles">Photos / visual evidence</label><input accept="image/jpeg,image/png,image/webp" id="experienceMediaFiles" multiple="" type="file"/><p class="help">JPEG, PNG, or WebP. Up to 8 images per experience, 20 MB each.</p></div>
 <div class="media-manager" id="experienceMediaExisting"></div>
 <div class="form-actions"><button class="btn btn-primary" id="saveExperienceBtn" type="submit">Save Experience</button><button class="btn btn-danger" hidden="" id="deleteExperienceBtn" type="button">Delete Experience</button></div>
@@ -266,7 +272,7 @@ textarea{field-sizing:content}
 <div class="field"><label for="projectLessons">What I learned</label><textarea id="projectLessons"></textarea></div>
 <div class="field"><label for="projectUrl">External project link</label><input id="projectUrl" inputmode="url" placeholder="https://..."/></div>
 <label class="toggle-row field"><input checked="" id="projectPublic" type="checkbox"/><span>Show this project on my public profile</span></label>
-<label class="toggle-row field feature-toggle"><input id="projectFeatured" type="checkbox"/><span><strong>Feature this project</strong><small>Highlights this as the first project recruiters see. Only one project can be featured.</small></span></label>
+<label class="toggle-row field feature-toggle"><input id="projectFeatured" type="checkbox"/><span><strong>Feature this project</strong><small>Featured projects show first on your profile. Use the arrows in the list to set their order.</small></span></label>
 <div class="field"><label for="projectMediaFiles">Photos / visual evidence</label><input accept="image/jpeg,image/png,image/webp" id="projectMediaFiles" multiple="" type="file"/><p class="help">JPEG, PNG, or WebP. Up to 8 images per project, 20 MB each.</p></div>
 <div class="media-manager" id="projectMediaExisting"></div>
 <div class="form-actions"><button class="btn btn-primary" id="saveProjectBtn" type="submit">Save Project</button><button class="btn btn-danger" hidden="" id="deleteProjectBtn" type="button">Delete Project</button></div>
@@ -527,19 +533,42 @@ textarea{field-sizing:content}
       return start || end || '';
     }
 
+
+    function sortPortfolio(arr){return [...arr].sort((a,b)=>(Number(Boolean(b.is_featured&&b.is_public))-Number(Boolean(a.is_featured&&a.is_public)))||((a.sort_order??0)-(b.sort_order??0))||(a.id-b.id));}
+    function portfolioRow(kind,item,button){
+      const wrap=document.createElement('div');wrap.className='pf-row'+(item.is_featured&&item.is_public?' is-featured':'');
+      const ctr=document.createElement('div');ctr.className='pf-ctrl';
+      const featured=Boolean(item.is_featured&&item.is_public);
+      ctr.innerHTML=`<button type="button" class="pf-star ${featured?'on':''}" title="${featured?'Remove from featured':(item.is_public?'Feature on my profile':'Make it public to feature it')}" ${item.is_public?'':'disabled'} aria-label="${featured?'Unfeature':'Feature'}"><i class="fa-${featured?'solid':'regular'} fa-star"></i></button><button type="button" class="pf-up" title="Move up" aria-label="Move up"><i class="fa-solid fa-chevron-up"></i></button><button type="button" class="pf-down" title="Move down" aria-label="Move down"><i class="fa-solid fa-chevron-down"></i></button>`;
+      ctr.querySelector('.pf-star').onclick=()=>movePortfolio(kind,item,'star');
+      ctr.querySelector('.pf-up').onclick=()=>movePortfolio(kind,item,-1);
+      ctr.querySelector('.pf-down').onclick=()=>movePortfolio(kind,item,1);
+      wrap.append(button,ctr);return wrap;
+    }
+    async function movePortfolio(kind,item,how){
+      const arr=kind==='experiences'?currentExperiences:currentProjects;
+      let list=sortPortfolio(arr);const isF=x=>Boolean(x.is_featured&&x.is_public);
+      const idx=list.findIndex(x=>x.id===item.id);
+      if(how==='star'){const nowF=!isF(item);list.splice(idx,1);item.is_featured=nowF;const lastF=list.filter(isF).length;list.splice(nowF?lastF:lastF,0,item);}
+      else{const j=idx+how;if(j<0||j>=list.length||isF(list[j])!==isF(item))return;[list[idx],list[j]]=[list[j],list[idx]];}
+      list.forEach((x,i)=>x.sort_order=i);
+      (kind==='experiences'?renderExperiences:renderProjects)();
+      const r=await tapid.client.rpc('reorder_portfolio',{p_table:kind,p_items:list.map(x=>({id:x.id,featured:isF(x)}))});
+      if(r.error)tapid.setMessage(message,r.error.message,'error');else tapid.setMessage(message,how==='star'?(item.is_featured?'Added to featured. It shows first on your profile.':'Removed from featured.'):'Order saved.','success');
+    }
     function renderExperiences() {
       const list = document.getElementById('experiencesList');
       const empty = document.getElementById('experiencesEmpty');
       list.innerHTML = '';
       empty.hidden = currentExperiences.length > 0;
-      currentExperiences.forEach(item => {
+      sortPortfolio(currentExperiences).forEach(item => {
         const mediaCount = currentMedia.filter(m => m.experience_id === item.id).length;
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'editable-item content-editable-item';
         button.innerHTML = `<span class="content-icon"><i class="fa-solid fa-briefcase"></i></span><span class="editable-copy"><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml([item.company, formatDateRange(item.start_date, item.end_date, item.is_current)].filter(Boolean).join(' · '))}</small><small>${mediaCount ? `${mediaCount} image${mediaCount === 1 ? '' : 's'}` : 'No photos yet'}</small></span><span class="item-state">${item.is_featured ? 'Featured · ' : ''}${item.is_public ? 'Public' : 'Hidden'} · Edit</span>`;
         button.addEventListener('click', () => openExperienceDialog(item));
-        list.appendChild(button);
+        list.appendChild(portfolioRow('experiences', item, button));
       });
     }
 
@@ -548,14 +577,14 @@ textarea{field-sizing:content}
       const empty = document.getElementById('projectsEmpty');
       list.innerHTML = '';
       empty.hidden = currentProjects.length > 0;
-      currentProjects.forEach(item => {
+      sortPortfolio(currentProjects).forEach(item => {
         const mediaCount = currentMedia.filter(m => m.project_id === item.id).length;
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'editable-item content-editable-item';
         button.innerHTML = `<span class="content-icon"><i class="fa-solid fa-diagram-project"></i></span><span class="editable-copy"><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml([item.course_or_org, formatDateRange(item.start_date, item.end_date)].filter(Boolean).join(' · '))}</small><small>${mediaCount ? `${mediaCount} image${mediaCount === 1 ? '' : 's'}` : 'No photos yet'}</small></span><span class="item-state">${item.is_featured ? 'Featured · ' : ''}${item.is_public ? 'Public' : 'Hidden'} · Edit</span>`;
         button.addEventListener('click', () => openProjectDialog(item));
-        list.appendChild(button);
+        list.appendChild(portfolioRow('projects', item, button));
       });
     }
 
@@ -1488,12 +1517,6 @@ textarea{field-sizing:content}
           updated_at: new Date().toISOString()
         };
         if (!payload.title) throw new Error('Enter a position or experience title.');
-        if (payload.is_featured) {
-          let clearFeatured = tapid.client.from('experiences').update({ is_featured: false }).eq('user_id', currentUser.id).eq('is_featured', true);
-          if (id) clearFeatured = clearFeatured.neq('id', id);
-          const { error: featureError } = await clearFeatured;
-          if (featureError) throw featureError;
-        }
         let result;
         if (id) result = await tapid.client.from('experiences').update(payload).eq('id', id).eq('user_id', currentUser.id).select().single();
         else { payload.sort_order = currentExperiences.length; delete payload.updated_at; result = await tapid.client.from('experiences').insert(payload).select().single(); }
@@ -1544,12 +1567,6 @@ textarea{field-sizing:content}
           is_public: projectPublic.checked, is_featured: projectFeatured.checked && projectPublic.checked, updated_at: new Date().toISOString()
         };
         if (!payload.title) throw new Error('Enter a project title.');
-        if (payload.is_featured) {
-          let clearFeatured = tapid.client.from('projects').update({ is_featured: false }).eq('user_id', currentUser.id).eq('is_featured', true);
-          if (id) clearFeatured = clearFeatured.neq('id', id);
-          const { error: featureError } = await clearFeatured;
-          if (featureError) throw featureError;
-        }
         let result;
         if (id) result = await tapid.client.from('projects').update(payload).eq('id', id).eq('user_id', currentUser.id).select().single();
         else { payload.sort_order = currentProjects.length; delete payload.updated_at; result = await tapid.client.from('projects').insert(payload).select().single(); }

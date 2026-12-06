@@ -209,11 +209,12 @@
     }
 
     function renderPublicExperiences() {
-      const featured = experiencesData.find(item => item.is_featured);
-      const rest = featured ? experiencesData.filter(item => item.id !== featured.id) : experiencesData;
+      const featuredList = experiencesData.filter(item => item.is_featured);
+      const featured = featuredList.length ? featuredList : null;
+      const rest = experiencesData.filter(item => !item.is_featured);
       const featureSection = document.getElementById('featuredExperienceSection');
       if (featured) {
-        document.getElementById('featuredExperience').innerHTML = experienceMarkup(featured, true);
+        document.getElementById('featuredExperience').innerHTML = featuredList.map(item => experienceMarkup(item, true)).join('');
         featureSection.hidden = false;
       } else featureSection.hidden = true;
       const container = document.getElementById('publicExperiences');
@@ -226,11 +227,12 @@
     }
 
     function renderPublicProjects() {
-      const featured = projectsData.find(item => item.is_featured);
-      const rest = featured ? projectsData.filter(item => item.id !== featured.id) : projectsData;
+      const featuredList = projectsData.filter(item => item.is_featured);
+      const featured = featuredList.length ? featuredList : null;
+      const rest = projectsData.filter(item => !item.is_featured);
       const featureSection = document.getElementById('featuredProjectSection');
       if (featured) {
-        document.getElementById('featuredProject').innerHTML = projectMarkup(featured, true);
+        document.getElementById('featuredProject').innerHTML = featuredList.map(item => projectMarkup(item, true)).join('');
         featureSection.hidden = false;
       } else featureSection.hidden = true;
       const container = document.getElementById('publicProjects');
