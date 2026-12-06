@@ -8,6 +8,14 @@
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" rel="stylesheet"/>
 <link href="styles.css?v=20261205-ux" rel="stylesheet"/>
 <link rel="stylesheet" href="dashboard-theme.css?v=20261008-grouped-v14"><link rel="stylesheet" href="dashboard-navigation.css?v=20261008-grouped-v14"><link rel="stylesheet" href="career-interests.css?v=20261007-interests-v7"><link rel="stylesheet" href="workspace-polish.css?v=20261008-grouped-v14"><link rel="stylesheet" href="workspace-layout.css?v=20261012-v30"><link rel="stylesheet" href="major-selector.css?v=20261009-v21"><style id="sd-ux">
+.conn-toolbar{display:flex;gap:10px;align-items:center;margin:0 0 14px;flex-wrap:wrap}.conn-toolbar .candidate-search-wrap{flex:1 1 240px}.conn-toolbar[hidden]{display:none!important}
+.conn-filter{display:flex;background:#f1f5ef;border-radius:12px;padding:3px}.conn-filter button{border:0;background:none;padding:7px 12px;border-radius:9px;font-weight:700;color:#4c5e55;cursor:pointer}.conn-filter button.on{background:#fff;color:#15533a;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.conn-group{display:flex;justify-content:space-between;align-items:center;margin:16px 2px 8px;font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:#6b7c72;font-weight:800}.conn-group:first-child{margin-top:0}.conn-group b{background:#eef4ec;color:#15533a;border-radius:999px;padding:2px 8px;letter-spacing:0}
+.conn-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.conn-card{display:flex!important;align-items:center;gap:12px;padding:12px 14px!important;margin:0!important;min-height:0!important;text-align:left}.conn-card .editable-copy{flex:1;min-width:0}.conn-card .editable-copy strong,.conn-card .editable-copy small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.conn-date{color:#7a8a80;white-space:nowrap}
+.conv-search{width:100%;margin:0 0 8px;padding:10px 12px;border:1px solid #dfe6dc;border-radius:10px}
+#studentConversationList{max-height:560px;overflow-y:auto}.conversation-item .conv-main{flex:1;min-width:0}.conversation-item .conv-main small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.conv-time{color:#7a8a80;font-size:.75rem;white-space:nowrap;align-self:flex-start;margin-top:3px}
+
 .pf-row{display:flex;align-items:stretch;gap:8px}.pf-row>.editable-item{flex:1;min-width:0}
 .pf-ctrl{display:flex;flex-direction:column;gap:4px;justify-content:center}.pf-ctrl button{width:34px;height:30px;border-radius:9px;border:1px solid #e0e7dc;background:#fff;color:#4c5e55;cursor:pointer;display:grid;place-items:center}
 .pf-ctrl button:hover:not(:disabled){border-color:#15533a;color:#15533a}.pf-ctrl button:disabled{opacity:.35;cursor:not-allowed}.pf-star.on{background:#fff6e0!important;border-color:#e6c25a!important;color:#b8860b!important}
@@ -82,7 +90,7 @@ textarea{field-sizing:content}
 <div class="dashboard-main">
 <section class="dashboard-section dashboard-home" data-section="home" id="dash-home">
 
-<div class="home-grid"><div class="card home-panel home-readiness"><div class="home-panel-heading"><div><div class="eyebrow">Profile snapshot</div><h2>Your professional profile</h2></div><button class="text-action" data-jump="profile" type="button">Edit profile <i class="fa-solid fa-arrow-right"></i></button></div><p class="subtle">Your next steps</p><div class="profile-progress-copy"><strong id="homeProfileProgressLabel">Setup checklist</strong><span id="homeProfileProgressValue">0%</span></div><div class="profile-progress"><span id="homeProfileProgressBar"></span></div><div class="readiness-rows" id="homeReadinessRows"></div></div><div class="card home-panel home-network"><div class="home-panel-heading"><div><div class="eyebrow">Your network</div><h2>Connections</h2></div><button class="text-action" data-jump="connections" type="button"><span id="homeConnectionBig">0</span> <span id="homeConnectionLabel">connections</span></button></div><p class="subtle">Latest connections</p><div id="homeActivityList" class="home-activity-list"></div><button class="btn btn-primary btn-block" data-jump="connections" type="button">View all connections</button><button class="text-action centered" data-jump="career-fairs" type="button">Explore career fair employers <i class="fa-solid fa-arrow-right"></i></button><div hidden><span id="homeUnreadMessages">0</span><span id="homePendingRequestCount">0</span><span id="homeAcceptedRequestCount">0</span><span id="homeDeclinedRequestCount">0</span><span id="homeAcceptedBar"></span><span id="homePendingBar"></span><span id="homeDeclinedBar"></span></div></div></div>
+<div class="home-grid"><div class="card home-panel home-readiness"><div class="home-panel-heading"><div><div class="eyebrow">Profile snapshot</div><h2>Your professional profile</h2></div><button class="text-action" data-jump="profile" type="button">Edit profile <i class="fa-solid fa-arrow-right"></i></button></div><p class="subtle">Your next steps</p><div class="profile-progress-copy"><strong id="homeProfileProgressLabel">Setup checklist</strong><span id="homeProfileProgressValue">0%</span></div><div class="profile-progress"><span id="homeProfileProgressBar"></span></div><div class="readiness-rows" id="homeReadinessRows"></div></div><div class="card home-panel home-network"><div class="home-panel-heading"><div><div class="eyebrow">Your network</div><h2>Connections</h2></div><button class="text-action" data-jump="connections" type="button"><span id="homeConnectionBig">0</span> <span id="homeConnectionLabel">connections</span></button></div><p class="subtle">Latest connections</p><div id="homeActivityList" class="home-activity-list"></div><button class="btn btn-primary btn-block" data-jump="connections" type="button" id="homeAllConnBtn">View all connections</button><button class="text-action centered" data-jump="career-fairs" type="button">Explore career fair employers <i class="fa-solid fa-arrow-right"></i></button><div hidden><span id="homeUnreadMessages">0</span><span id="homePendingRequestCount">0</span><span id="homeAcceptedRequestCount">0</span><span id="homeDeclinedRequestCount">0</span><span id="homeAcceptedBar"></span><span id="homePendingBar"></span><span id="homeDeclinedBar"></span></div></div></div>
 <div class="card home-panel sd-share"><div class="home-panel-heading"><div><div class="eyebrow">Your TapID link</div><h2>Share your profile</h2></div><a class="text-action" href="card.html">Card &amp; QR <i class="fa-solid fa-arrow-right"></i></a></div><div class="sd-link"><code id="sdLinkText">Loading…</code><button type="button" class="btn btn-primary" id="sdCopy">Copy</button></div><div class="sd-link-actions"><a id="sdView" class="btn btn-secondary" target="_blank" rel="noopener">View my profile</a><button type="button" class="btn btn-secondary" id="sdNativeShare" hidden>Share…</button></div></div>
 <div class="card home-panel home-fairs"><div class="home-panel-heading"><div><div class="eyebrow">Upcoming opportunity</div><h2>Next career fair</h2></div><button class="text-action" data-jump="career-fairs" type="button">View all fairs <i class="fa-solid fa-arrow-right"></i></button></div><div id="homeUpcomingFairs" class="home-fair-list"><div class="inline-empty">Checking for your next career fair…</div></div></div>
 </section>
@@ -970,22 +978,32 @@ textarea{field-sizing:content}
       return new Date(value).toLocaleString(undefined, { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
     }
 
+    let connectionQuery='',connectionFilter='all';
     function renderConnections() {
       const list = document.getElementById('connectionsList');
       const empty = document.getElementById('connectionsEmpty');
       list.innerHTML = '';
       document.getElementById('connectionCount').textContent = String(currentConnections.length);
       const summaryConnectionCount = document.getElementById('summaryConnectionCount');
-      if (summaryConnectionCount) summaryConnectionCount.textContent = String(currentConnections.length); const homeConnectionBig = document.getElementById('homeConnectionBig'); if (homeConnectionBig) homeConnectionBig.textContent = String(currentConnections.length);
+      if (summaryConnectionCount) summaryConnectionCount.textContent = String(currentConnections.length);
+      const homeConnectionBig = document.getElementById('homeConnectionBig'); if (homeConnectionBig) homeConnectionBig.textContent = String(currentConnections.length);
       empty.hidden = currentConnections.length > 0;
-      currentConnections.forEach(item => {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'connection-item';
-        const context = [item.company, item.where_met].filter(Boolean).join(' · ');
-        button.innerHTML = `<span class="connection-avatar">${escapeHtml((item.visitor_name || '?').trim().charAt(0).toUpperCase())}</span><span class="editable-copy"><strong>${escapeHtml(item.visitor_name)}</strong><small>${escapeHtml(context || item.email)}</small><small>${escapeHtml(connectionDate(item.connected_at))}</small></span><span class="item-state">View</span>`;
-        button.addEventListener('click', () => openConnectionDialog(item));
-        list.appendChild(button);
+      let bar=document.getElementById('connToolbar');
+      if(!bar){bar=document.createElement('div');bar.id='connToolbar';bar.className='conn-toolbar';bar.innerHTML=`<label class="candidate-search-wrap"><i class="fa-solid fa-magnifying-glass"></i><input id="connSearch" type="search" placeholder="Search name, company or event"></label><div class="conn-filter" role="group"><button type="button" data-f="all" class="on">All</button><button type="button" data-f="employer">Employers</button><button type="button" data-f="other">Other</button></div>`;list.before(bar);
+        bar.querySelector('#connSearch').oninput=e=>{connectionQuery=e.target.value.trim().toLowerCase();renderConnections();};
+        bar.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{connectionFilter=b.dataset.f;bar.querySelectorAll('[data-f]').forEach(x=>x.classList.toggle('on',x===b));renderConnections();});}
+      bar.hidden=currentConnections.length<4;
+      const isEmployer=item=>/accepted your tapid|saved you|employer|recruit/i.test(item.message||'');
+      const rows=currentConnections.filter(item=>(connectionFilter==='all'||(connectionFilter==='employer')===isEmployer(item))&&(!connectionQuery||[item.visitor_name,item.company,item.where_met,item.email].join(' ').toLowerCase().includes(connectionQuery)));
+      if(!rows.length&&currentConnections.length){list.innerHTML='<div class="inline-empty">No connections match.</div>';return;}
+      const groups=new Map();rows.forEach(item=>{const k=item.where_met||'Other connections';if(!groups.has(k))groups.set(k,[]);groups.get(k).push(item);});
+      groups.forEach((items,label)=>{
+        const head=document.createElement('div');head.className='conn-group';head.innerHTML=`<span>${escapeHtml(label)}</span><b>${items.length}</b>`;list.appendChild(head);
+        const grid=document.createElement('div');grid.className='conn-grid';
+        items.forEach(item=>{const button=document.createElement('button');button.type='button';button.className='connection-item conn-card';
+          button.innerHTML=`<span class="connection-avatar">${escapeHtml((item.visitor_name || item.company || '?').trim().charAt(0).toUpperCase())}</span><span class="editable-copy"><strong>${escapeHtml(item.visitor_name || item.company || 'Connection')}</strong><small>${escapeHtml(item.company || item.email || '')}</small></span><small class="conn-date">${escapeHtml(new Date(item.connected_at).toLocaleDateString(undefined,{month:'short',day:'numeric'}))}</small>`;
+          button.addEventListener('click', () => openConnectionDialog(item));grid.appendChild(button);});
+        list.appendChild(grid);
       });
     }
 
@@ -1153,7 +1171,8 @@ textarea{field-sizing:content}
 
     function renderNotifications(){
       const root=document.getElementById('notificationList'),empty=document.getElementById('notificationEmpty');root.innerHTML='';const visible=TapIDFairUI.unread(currentNotifications).filter(n=>n.notification_type!=='career_fair'||currentCareerFairs.some(f=>String(f.id)===String(n.metadata?.career_fair_id)));empty.hidden=visible.length>0;
-      visible.forEach(item=>{const row=document.createElement(item.href?'a':'div');row.className='notification-item'+(item.read_at?'':' unread');if(item.href){row.href=item.href;const target=TapIDStudentHome.notificationTarget(item.href,location.href);if(target){row.dataset.jump=target;row.addEventListener('click',event=>event.preventDefault());}}const icon={connection:'fa-user-group',outcome:'fa-bullseye',career_fair:'fa-calendar-days',card:'fa-id-card',profile:'fa-user-shield'}[item.notification_type]||'fa-bell';row.innerHTML=`<span class="notification-icon"><i class="fa-solid ${icon}"></i></span><span><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(item.body)}</small><time>${escapeHtml(connectionDate(item.created_at))}</time></span>${item.read_at?'':'<i class="notification-dot"></i>'}`;root.appendChild(row);});
+      visible.forEach(item=>{const row=document.createElement(item.href?'a':'div');row.className='notification-item'+(item.read_at?'':' unread');row.dataset.at=item.created_at||'';if(item.href){row.href=item.href;const target=TapIDStudentHome.notificationTarget(item.href,location.href);if(target){row.dataset.jump=target;row.addEventListener('click',event=>event.preventDefault());}}const icon={connection:'fa-user-group',outcome:'fa-bullseye',career_fair:'fa-calendar-days',card:'fa-id-card',profile:'fa-user-shield'}[item.notification_type]||'fa-bell';row.innerHTML=`<span class="notification-icon"><i class="fa-solid ${icon}"></i></span><span><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(item.body)}</small><time>${escapeHtml(connectionDate(item.created_at))}</time></span>${item.read_at?'':'<i class="notification-dot"></i>'}`;root.appendChild(row);});
+      {const now=new Date(),day0=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime();let last='';root.querySelectorAll('.notification-item').forEach(row=>{const t=new Date(row.dataset.at).getTime();const g=isNaN(t)?'Earlier':t>=day0?'Today':t>=day0-6*864e5?'This week':'Earlier';if(g!==last){const h=document.createElement('div');h.className='conn-group';h.innerHTML=`<span>${g}</span>`;row.before(h);last=g;}});}
       const unread=visible.length,badge=document.getElementById('notificationNavCount');badge.textContent=String(unread);badge.hidden=!unread;document.getElementById('markNotificationsRead').hidden=!unread;
     }
 
@@ -1262,9 +1281,13 @@ textarea{field-sizing:content}
     function renderStudentConversations(){
       const list=document.getElementById('studentConversationList'),empty=document.getElementById('studentConversationEmpty');list.innerHTML='';empty.hidden=currentEmployerConnections.length>0;
       let unread=0;
-      currentEmployerConnections.forEach(connection=>{
+      const lastAt=c=>{const m=currentStudentMessages.filter(x=>x.company_id===c.company_id);return m.length?new Date(m[m.length-1].created_at).getTime():new Date(c.connected_at||0).getTime();};
+      const unreadOf=c=>currentStudentMessages.filter(x=>x.company_id===c.company_id&&x.sender_role==='employer'&&!x.read_at).length;
+      let sbox=document.getElementById('convSearch');if(!sbox&&currentEmployerConnections.length>5){sbox=document.createElement('input');sbox.id='convSearch';sbox.type='search';sbox.className='conv-search';sbox.placeholder='Search companies';sbox.oninput=()=>renderStudentConversations();list.before(sbox);}
+      const q=(sbox?.value||'').trim().toLowerCase();
+      [...currentEmployerConnections].sort((a,b)=>(unreadOf(b)>0)-(unreadOf(a)>0)||lastAt(b)-lastAt(a)).filter(c=>!q||(currentMessageCompanies.get(c.company_id)?.name||'').toLowerCase().includes(q)).forEach(connection=>{
         const company=currentMessageCompanies.get(connection.company_id),messages=currentStudentMessages.filter(item=>item.company_id===connection.company_id),last=messages[messages.length-1],companyUnread=messages.filter(item=>item.sender_role==='employer'&&!item.read_at).length;unread+=companyUnread;
-        const button=document.createElement('button');button.type='button';button.className='conversation-item'+(selectedMessageCompanyId===connection.company_id?' active':'');button.innerHTML=`<span class="connection-avatar">${escapeHtml((company?.name||'E').charAt(0))}</span><span><strong>${escapeHtml(company?.name||'Employer')}</strong><small>${escapeHtml(last?.body||connection.event_name||'Connected employer')}</small></span>${companyUnread?`<b>${companyUnread}</b>`:''}`;button.addEventListener('click',()=>openStudentThread(connection.company_id));list.appendChild(button);
+        const button=document.createElement('button');button.type='button';button.className='conversation-item'+(selectedMessageCompanyId===connection.company_id?' active':'');button.innerHTML=`<span class="connection-avatar">${escapeHtml((company?.name||'E').charAt(0))}</span><span class="conv-main"><strong>${escapeHtml(company?.name||'Employer')}</strong><small>${escapeHtml(last?(last.sender_role==='student'?'You: ':'')+last.body:connection.event_name||'Say hello')}</small></span>${last?`<small class="conv-time">${escapeHtml(new Date(last.created_at).toLocaleDateString(undefined,{month:'short',day:'numeric'}))}</small>`:''}${companyUnread?`<b>${companyUnread}</b>`:''}`;button.addEventListener('click',()=>openStudentThread(connection.company_id));list.appendChild(button);
       });
       const badge=document.getElementById('messageNavCount');badge.textContent=String(unread);badge.hidden=!unread;
       const homeUnread=document.getElementById('homeUnreadMessages');if(homeUnread)homeUnread.textContent=String(unread);
@@ -1276,7 +1299,7 @@ textarea{field-sizing:content}
       const root=document.getElementById('homeActivityList');if(!root)return;root.innerHTML='';
       const latest=TapIDStudentHome.latestConnections(currentConnections);
       document.getElementById('homeConnectionBig').textContent=String(currentConnections.length);
-      document.getElementById('homeConnectionLabel').textContent=currentConnections.length===1?'connection':'connections';
+      document.getElementById('homeConnectionLabel').textContent=currentConnections.length===1?'connection':'connections';const allBtn=document.getElementById('homeAllConnBtn');if(allBtn)allBtn.textContent=currentConnections.length>3?`View all ${currentConnections.length} connections`:'View all connections';
       if(!latest.length){root.innerHTML='<div class="home-activity-empty"><i class="fa-solid fa-user-group"></i><div><strong>Your first connection starts here.</strong><small>Meet employers at an upcoming career fair.</small></div></div>';return;}
       latest.forEach(item=>{const button=document.createElement('button');button.type='button';button.className='home-activity-item';button.innerHTML=`<span class="connection-avatar">${escapeHtml((item.visitor_name||item.company||'?').trim().charAt(0).toUpperCase())}</span><div><strong>${escapeHtml(item.visitor_name||item.company||'Connection')}</strong><small>${escapeHtml([item.company,item.where_met].filter(Boolean).join(' · '))}</small><small>${escapeHtml(connectionDate(item.connected_at))}</small></div><i class="fa-solid fa-chevron-right"></i>`;button.addEventListener('click',()=>openConnectionDialog(item));root.appendChild(button);});
     }
