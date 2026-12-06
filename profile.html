@@ -67,9 +67,16 @@
   @media(min-width:960px){
     .pp-layout{grid-template-columns:340px minmax(0,1fr);align-items:start;gap:22px}
     .pp-side{position:sticky;top:18px}
-    .pp-side .public-identity-row{flex-direction:column-reverse;align-items:flex-start!important;gap:14px!important}
-    .pp-side .pp-initials,.pp-side .public-avatar{width:112px!important;height:112px!important;font-size:2.4rem}
-    .pp-side .public-hero h1{font-size:2.1rem!important}
+    .pp-side .public-hero{padding:22px!important}
+    .pp-side .public-identity-row{flex-direction:row-reverse;justify-content:flex-end!important;align-items:center!important;gap:14px!important}
+    .pp-side .pp-initials,.pp-side .public-avatar{width:76px!important;height:76px!important;font-size:1.7rem;border-radius:16px!important}
+    .pp-side .public-hero h1{font-size:1.75rem!important;margin:0 0 4px!important}
+    .pp-side .public-academic-major{font-size:1rem!important}
+    .pp-side .pp-facts{margin:12px 0 0;gap:6px}.pp-side .pp-facts li{font-size:.78rem;padding:4px 9px}
+    .pp-side .primary-action-grid{margin-top:14px}.pp-side .action-tile{min-height:46px!important;padding:8px 12px!important}
+    .pp-side .action-tile i{width:30px!important;height:30px!important}
+    .pp-side .pp-reach a{padding:8px 4px;font-size:.72rem}
+    #publicSkills.skill-grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
     .pp-side .primary-action-grid.pp-three{grid-template-columns:1fr 1fr!important}
     .pp-side .action-tile small{display:none}
     .public-profile-page .public-page{max-width:1160px}
