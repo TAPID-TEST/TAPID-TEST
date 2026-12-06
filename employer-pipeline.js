@@ -120,7 +120,13 @@
     if (a === 'message') { $('candidateDialog').close(); $('messageStudent')?.click(); return; }
     if (a === 'contacted' || a === 'review') return run(c, a, {}, btn);
     if (a === 'schedule') { if (!atValue()) { $('pipeMsg').textContent = 'Choose the interview date and time.'; $('pipeMsg').hidden = false; return; } return run(c, 'schedule_interview', { at: atValue() }, btn); }
-    if (a === 'result-now' || a === 'advance') return run(c, 'interview_result', { result: 'advance' }, btn);
+    if (a === 'result-now') {
+      const next = $('pipePanel').querySelector('.pipe-next');
+      next.innerHTML = `<h4>Next step</h4><div>How did the interview${c.interview_at ? ' on ' + esc(day(c.interview_at)) : ''} go?</div><div class="pipe-row"><button class="btn btn-primary" data-pa="advance">Moving forward</button><button class="btn btn-secondary" data-pa="hold">On hold</button><button class="btn btn-secondary" data-pa="ipass">Not moving forward</button></div><div class="pipe-msg" id="pipeMsg" hidden></div>`;
+      next.querySelectorAll('[data-pa]').forEach(b => b.onclick = () => handle(c, b.dataset.pa, b));
+      return;
+    }
+    if (a === 'advance') return run(c, 'interview_result', { result: 'advance' }, btn);
     if (a === 'hold') return run(c, 'interview_result', { result: 'hold' }, btn);
     if (a === 'ipass') { const r = await askReason(`Not moving forward with ${first(c)}`, PASS_REASONS); if (r) run(c, 'interview_result', { result: 'pass', reason: r }, btn); return; }
     if (a === 'offer-direct') { $('pipePanel').querySelector('.pipe-next').innerHTML = '<h4>Next step</h4>' + offerForm(esc(first(c))) + '<div class="pipe-msg" id="pipeMsg" hidden></div>'; $('pipePanel').querySelector('[data-pa=offer]').onclick = e => handle(c, 'offer', e.target); return; }

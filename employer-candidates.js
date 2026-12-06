@@ -184,7 +184,7 @@
     if (st.mode !== 'filter') return;
     const list = visible();
     [...st.selected].forEach(id => { if (!connections.some(c => c.id === id)) st.selected.delete(id); });
-    { const rc = document.getElementById('studentBadge'); if (rc) rc.textContent = String(studentTotal()); }
+    { const rc = document.getElementById('studentBadge'); if (rc) rc.textContent = String(studentTotal()); const hu = document.getElementById('homeUpcoming'); if (hu) { hu.textContent = String(studentTotal()); const lab = hu.nextElementSibling; if (lab) lab.textContent = studentTotal() === 1 ? 'Candidate' : 'Candidates'; } }
     $c('candCount').textContent = `${list.length} ${list.length === 1 ? 'student' : 'students'}${list.length !== studentTotal() ? ` of ${studentTotal()}` : ''}`;
     $c('candAll').checked = list.length > 0 && list.every(c => st.selected.has(c.id));
     $c('candBulk').hidden = !st.selected.size; $c('candSelCount').textContent = `${st.selected.size} selected`;
@@ -279,8 +279,8 @@
       $c('bGo').onclick = () => runAll(list, c => act(c, 'pass', { reason: $c('bReason').value }), n => `${n} closed.`); return;
     }
     if (kind === 'message') {
-      openDlg('Message selected students', `${list.length} students · each gets their own private message`, '<label class="field"><span>Message</span><textarea id="bBody" rows="6" maxlength="2000">Hi {first}, thanks for stopping by our booth. </textarea></label><p class="subtle">{first} is replaced with each student’s first name.</p>', `<button type="button" class="btn btn-primary" id="bGo">Send ${list.length} messages</button>`);
-      $c('bGo').onclick = () => { const body = $c('bBody').value.trim(); if (!body) return; runAll(list, c => tapid.client.from('connection_messages').insert({ student_user_id: c.student_user_id, company_id: company.id, sender_user_id: user.id, sender_role: 'employer', body: body.replace(/\{first\}/g, P(c).first_name || 'there') }).then(r => { if (r.error) throw r.error; }), n => `${n} messages sent.`); };
+      openDlg('Message selected students', `${list.length} ${list.length === 1 ? 'student' : 'students'} · each gets their own private message`, '<label class="field"><span>Message</span><textarea id="bBody" rows="6" maxlength="2000">Hi {first}, thanks for stopping by our booth. </textarea></label><p class="subtle">{first} is replaced with each student’s first name.</p>', `<button type="button" class="btn btn-primary" id="bGo">Send ${list.length === 1 ? 'message' : list.length + ' messages'}</button>`);
+      $c('bGo').onclick = () => { const body = $c('bBody').value.trim(); if (!body) return; runAll(list, c => tapid.client.from('connection_messages').insert({ student_user_id: c.student_user_id, company_id: company.id, sender_user_id: user.id, sender_role: 'employer', body: body.replace(/\{first\}/g, P(c).first_name || 'there') }).then(r => { if (r.error) throw r.error; }), n => `${n} ${n === 1 ? 'message' : 'messages'} sent.`); };
       return;
     }
     if (kind === 'assign') {
