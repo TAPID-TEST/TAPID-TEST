@@ -22,7 +22,7 @@
       else if(/location/i.test(k))facts.push(['fa-location-dot','Prefers '+v]);});
     let city='';$('contactDetails')?.querySelectorAll('.contact-row').forEach(r=>{if(/location/i.test(r.querySelector('span')?.textContent||''))city=r.querySelector('strong,a')?.textContent.trim()||'';});
     if(city)facts.unshift(['fa-house','Based in '+city]);
-    try{const od=(typeof opportunityData!=='undefined')?opportunityData:null;if(od&&od.is_public!==false){const ty=(od.opportunity_types||[]).filter(t=>!/network/i.test(t));if(ty.length)facts.unshift(['fa-briefcase','Looking for '+(ty.length>1?ty.slice(0,-1).join(', ')+' or '+ty.at(-1):ty[0]).toLowerCase()]);if((od.desired_roles||[]).length)facts.splice(1,0,['fa-hard-hat',od.desired_roles.slice(0,3).join(' · ')]);}}catch(_){}
+    try{const od=(typeof opportunityData!=='undefined')?opportunityData:null;if(od&&od.is_public!==false){const ty=(od.opportunity_types||[]).filter(t=>!/network/i.test(t));if(ty.length)facts.unshift(['fa-briefcase','Looking for '+(ty.length>1?ty.slice(0,-1).join(', ')+' or '+ty.at(-1):ty[0]).toLowerCase()]);if((od.desired_roles||[]).length)facts.splice(1,0,['fa-helmet-safety',od.desired_roles.slice(0,3).join(' · ')]);}}catch(_){}
     if(facts.length){content.classList.add('pp-has-facts');const f=document.createElement('ul');f.className='pp-facts';f.innerHTML=facts.map(([i,t])=>`<li><i class="fa-solid ${i}"></i>${esc(t)}</li>`).join('');hero.querySelector('.public-identity-row').after(f);}
 
     /* Primary actions: Save to Employer Portal, then Save Contact. Résumé moves to the contact block. */
