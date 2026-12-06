@@ -2513,3 +2513,6 @@ body.landing-page .assembly-light{background:linear-gradient(110deg,transparent 
   body[class*="university"] .workspace-nav,body[class*="university"] .report-nav{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;gap:4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   body[class*="university"] .workspace-nav a,body[class*="university"] .report-nav a{flex:none!important;white-space:nowrap;padding:8px 14px!important}
 }
+
+/* The hidden attribute always wins over display rules (e.g. Delete buttons on Add forms). */
+[hidden]{display:none!important}
