@@ -256,7 +256,7 @@
         ];
         const details = document.createElement('details');
         details.className = 'skill-card';
-        details.innerHTML = `<summary><span><strong>${escapeHtml(skill.name)}</strong><small>${escapeHtml(skill.category || 'Skill')}</small></span><span class="evidence-count">${evidence.length} evidence</span></summary><div class="skill-evidence">${evidence.length ? `<p>Demonstrated in:</p><ul>${evidence.join('')}</ul>` : '<p class="subtle">Evidence has not been linked yet.</p>'}</div>`;
+        details.innerHTML = `<summary><span><strong>${escapeHtml(skill.name)}</strong><small>${escapeHtml(skill.category || 'Skill')}</small></span><span class="evidence-count">${evidence.length ? `Used in ${evidence.length}` : ''}</span></summary><div class="skill-evidence">${evidence.length ? `<p>Demonstrated in:</p><ul>${evidence.join('')}</ul>` : '<p class="subtle">Evidence has not been linked yet.</p>'}</div>`;
         container.appendChild(details);
       });
       document.getElementById('skillsSection').hidden = skillsData.length === 0;
@@ -624,7 +624,6 @@
       document.querySelector('.primary-action-grid').classList.toggle('pp-three',hasResume);
       const bio=document.getElementById('bio');
       if(!bio.hidden && bio.scrollHeight>bio.clientHeight+4 && !document.getElementById('ppMore')){const b=document.createElement('button');b.id='ppMore';b.type='button';b.className='pp-more';b.textContent='Read more';b.onclick=()=>{const o=bio.classList.toggle('pp-open');b.textContent=o?'Show less':'Read more';};bio.after(b);}
-      document.querySelectorAll('.featured-entry').forEach(d=>d.open=true);
       document.querySelectorAll('.public-portfolio-aside, .public-portfolio-main').forEach(col=>{const secs=[...col.querySelectorAll('section')];if(secs.length&&secs.every(x=>x.hidden))col.hidden=true;});
       document.getElementById('ppStickySave').onclick=()=>document.getElementById('saveContactBtn').click();
       const sticky=document.getElementById('ppSticky'),grid=document.querySelector('.primary-action-grid');
