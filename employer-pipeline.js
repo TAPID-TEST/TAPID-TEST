@@ -216,6 +216,7 @@
   const baseHome = renderHome;
   renderHome = function () {
     baseHome();
+    if (typeof recruiter !== 'undefined' && recruiter) document.body.classList.add('em-ready');
     const home = document.querySelector('[data-section="home"]'); if (!home) return;
     let box = $('pipeNudges');
     if (!box) { box = document.createElement('div'); box.id = 'pipeNudges'; box.className = 'pipe-nudges'; home.prepend(box); }
