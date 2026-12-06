@@ -244,7 +244,7 @@
     const cols = ['Name', 'Email', 'Phone', 'Major', 'Graduation year', 'Year in school', 'Looking for', 'Roles', 'Available from', 'Preferred locations', 'Open to relocating', 'GPA', 'Work authorization', 'Stage', 'Rating', 'Owner', 'Career fair', 'Saved on', 'First contacted', 'Interview', 'Interview result', 'Offer', 'Offer deadline', 'Student response', 'Notes', 'TapID profile'];
     const q = v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
     const rows = list.map(c => { const p = P(c), f = F(c), ct = contacts.get(c.student_user_id) || {};
-      return [nameOf(c), ct.email || '', ct.phone || '', p.major, p.graduation_year, p.school_year, (f.opportunity_types || []).join('; '), (f.desired_roles || []).join('; '), f.available_start_date || '', (f.preferred_locations || []).join('; '), f.willing_to_relocate ? 'Yes' : '', f.gpa ?? '', AUTH[f.work_authorization] || '', STAGE_LABEL[colOf(c.candidate_status)], RATING[c.rating] || '', ownerName(c.owner_user_id), fairOf(c), (c.connected_at || '').slice(0, 10), (c.first_contacted_at || '').slice(0, 10), c.interview_at ? new Date(c.interview_at).toLocaleString() : '', c.interview_result || '', c.offer_type || '', c.offer_deadline || '', c.student_response || '', c.private_notes || '', p.username ? site + encodeURIComponent(p.username) : ''].map(q).join(','); });
+      return [nameOf(c), ct.email || '', ct.phone || '', p.major, p.graduation_year, p.school_year, (f.opportunity_types || []).join('; '), (f.desired_roles || []).join('; '), f.available_start_date || '', (f.preferred_locations || []).join('; '), f.willing_to_relocate ? 'Yes' : '', f.gpa ?? '', AUTH[f.work_authorization] || '', STAGE_LABEL[colOf(c.candidate_status)], RATING[c.rating] || '', (team.find(t => t.user_id === c.owner_user_id) || {}).recruiter_name || '', sourcesOf(c).join('; '), (c.connected_at || '').slice(0, 10), (c.first_contacted_at || '').slice(0, 10), c.interview_at ? new Date(c.interview_at).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '', c.interview_result || '', c.offer_type || '', c.offer_deadline || '', c.student_response || '', c.private_notes || '', p.username ? site + encodeURIComponent(p.username) : ''].map(q).join(','); });
     const blob = new Blob(['﻿' + [cols.join(','), ...rows].join('\r\n')], { type: 'text/csv;charset=utf-8' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
     a.download = `TapID-candidates-${(company?.name || 'export').replace(/[^a-z0-9]+/gi, '-')}-${new Date().toLocaleDateString('en-CA')}.csv`;
@@ -366,14 +366,32 @@
         sel.disabled = false;
         if (r.error) { tapid.setMessage($('candidateMessage'), r.error.message, 'error'); sel.value = c.owner_user_id || ''; return; }
         c.owner_user_id = owner; const live = connections.find(x => x.id === c.id); if (live) live.owner_user_id = owner;
-        tapid.setMessage($('candidateMessage'), owner ? `Assigned to ${ownerName(owner)}.` : 'Owner removed.', 'success'); render();
+        tapid.setMessage($('candidateMessage'), owner ? `Assigned to ${ownerName(owner) === 'You' ? 'you' : ownerName(owner)}.` : 'Owner removed.', 'success'); render();
       };
     }
     sel.innerHTML = '<option value="">No owner</option>' + team.map(t => `<option value="${e(t.user_id)}">${e(t.is_me ? t.recruiter_name + ' (you)' : t.recruiter_name)}</option>`).join('');
     sel.value = selected.owner_user_id || '';
   }
+  /* Candidate dialog: the facts recruiters filter on (looking for, timing, GPA, work authorization), shown up top. */
+  function factsStrip(c) {
+    const f = F(c); let box = document.getElementById('candFacts');
+    const bio = document.getElementById('candidateBio'); if (!bio) return;
+    if (!box) { box = document.createElement('div'); box.id = 'candFacts'; box.className = 'cand-chips'; box.style.cssText = 'margin:10px 0 4px;gap:6px'; bio.after(box); }
+    const items = [
+      (f.opportunity_types || []).length ? 'Looking for ' + f.opportunity_types.join(' / ').toLowerCase() : '',
+      (f.desired_roles || []).length ? f.desired_roles.join(', ') : '',
+      f.available_start_date ? 'Available ' + monthYear(f.available_start_date) : '',
+      (f.preferred_locations || []).length ? 'Prefers ' + f.preferred_locations.join(', ') : '',
+      f.willing_to_relocate ? 'Open to relocating' : '',
+      f.gpa != null ? 'GPA ' + Number(f.gpa).toFixed(2) : '',
+      AUTH[f.work_authorization] || '',
+      sourcesOf(c).length > 1 ? 'Met at ' + sourcesOf(c).join(' and ') : ''
+    ].filter(Boolean);
+    box.innerHTML = items.map(t => `<span class="cand-chip soft">${e(t)}</span>`).join('');
+    box.hidden = !items.length;
+  }
   const baseOpen = window.openCandidate;
-  if (typeof baseOpen === 'function') window.openCandidate = function (c) { const out = baseOpen.apply(this, arguments); try { ownerPicker(); } catch (_) {} return out; };
+  if (typeof baseOpen === 'function') window.openCandidate = function (c) { const out = baseOpen.apply(this, arguments); try { ownerPicker(); factsStrip(c); } catch (_) {} return out; };
 
   /* Wait for the dashboard's first load, then fetch the extra facts. */
   (function wait() { if (typeof recruiter !== 'undefined' && recruiter && typeof company !== 'undefined' && company && document.body.classList.contains('em-ready')) { fillOptions(); render(); loadExtras(); } else setTimeout(wait, 200); })();
