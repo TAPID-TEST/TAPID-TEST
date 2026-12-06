@@ -13,6 +13,11 @@
   .es-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.es-done{display:flex;gap:12px;align-items:center;padding:14px;border-radius:12px;background:#eef6f1}.es-done i{font-size:1.6rem;color:#2f7d4f}.es-done div{display:grid;gap:2px}.es-done small{color:var(--muted,#667)}</style>
 
   <style id="pp-ux">
+  .pp-teaser{display:block;margin-top:6px;color:#4a5c54;font-size:.92rem;line-height:1.5;font-weight:400}
+  details[open] .pp-teaser{display:none}
+  .pp-more-label{flex:none;align-self:center;font-size:.8rem;font-weight:800;color:#15533a;white-space:nowrap}details[open] .pp-more-label{font-size:0}details[open] .pp-more-label::after{content:'Show less';font-size:.8rem}
+  .public-entry summary{display:flex;gap:12px;align-items:flex-start}.public-entry summary::after{display:none!important}.public-entry-title{flex:1;min-width:0}
+
   [hidden]{display:none!important}
   .public-profile-page .public-hero h1{font-size:clamp(2.1rem,6vw,3.2rem);line-height:1.02;letter-spacing:-.03em;margin:6px 0 10px}
   .public-profile-page .public-identity-row{display:flex;gap:18px;align-items:flex-start;justify-content:space-between}
@@ -197,7 +202,7 @@
       const subtitle = [item.company, item.experience_type, formatDateRange(item.start_date, item.end_date, item.is_current), item.location].filter(Boolean).join(' · ');
       const media = mediaData.filter(m => m.experience_id === item.id);
       const lead = item.overview || item.work_description || item.role_description || '';
-      return `<details class="public-entry ${featured ? 'featured-entry' : ''}"><summary><span class="public-entry-title"><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(subtitle)}</small></span></summary><div class="public-entry-body">${detailBlock('Overview', item.overview)}${detailBlock('My Role', item.role_description)}${detailBlock('What I Actually Did', item.work_description)}${detailBlock('Problems I Helped Solve', item.problems_solved)}${detailBlock('Accomplishments', item.accomplishments)}${detailBlock('What I Learned', item.lessons_learned)}${mediaGallery(media)}</div></details>`;
+      return `<details class="public-entry ${featured ? 'featured-entry' : ''}"><summary><span class="public-entry-title"><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(subtitle)}</small>${lead ? `<span class="pp-teaser">${escapeHtml(lead.length > 150 ? lead.slice(0, lead.lastIndexOf(' ', 150)) + '…' : lead)}</span>` : ''}</span><span class="pp-more-label">Read more</span></summary><div class="public-entry-body">${detailBlock('Overview', item.overview)}${detailBlock('My Role', item.role_description)}${detailBlock('What I Actually Did', item.work_description)}${detailBlock('Problems I Helped Solve', item.problems_solved)}${detailBlock('Accomplishments', item.accomplishments)}${detailBlock('What I Learned', item.lessons_learned)}${mediaGallery(media)}</div></details>`;
     }
 
     function projectMarkup(item, featured = false) {
@@ -205,7 +210,7 @@
       const media = mediaData.filter(m => m.project_id === item.id);
       const lead = item.result || item.problem || item.role_description || '';
       const external = item.external_url ? `<div class="project-external"><a class="btn btn-secondary" href="${escapeHtml(item.external_url)}" target="_blank" rel="noopener">Open Project Link ↗</a></div>` : '';
-      return `<details class="public-entry ${featured ? 'featured-entry' : ''}"><summary><span class="public-entry-title"><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(subtitle)}</small></span></summary><div class="public-entry-body">${detailBlock('The Problem', item.problem)}${detailBlock('My Role', item.role_description)}${detailBlock('Process', item.process)}${detailBlock('Result', item.result)}${detailBlock('What I Learned', item.lessons_learned)}${mediaGallery(media)}${external}</div></details>`;
+      return `<details class="public-entry ${featured ? 'featured-entry' : ''}"><summary><span class="public-entry-title"><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(subtitle)}</small>${lead ? `<span class="pp-teaser">${escapeHtml(lead.length > 150 ? lead.slice(0, lead.lastIndexOf(' ', 150)) + '…' : lead)}</span>` : ''}</span><span class="pp-more-label">Read more</span></summary><div class="public-entry-body">${detailBlock('The Problem', item.problem)}${detailBlock('My Role', item.role_description)}${detailBlock('Process', item.process)}${detailBlock('Result', item.result)}${detailBlock('What I Learned', item.lessons_learned)}${mediaGallery(media)}${external}</div></details>`;
     }
 
     function renderPublicExperiences() {

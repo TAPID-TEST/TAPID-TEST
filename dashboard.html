@@ -8,6 +8,14 @@
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" rel="stylesheet"/>
 <link href="styles.css?v=20261205-ux2" rel="stylesheet"/>
 <link rel="stylesheet" href="dashboard-theme.css?v=20261008-grouped-v14"><link rel="stylesheet" href="dashboard-navigation.css?v=20261008-grouped-v14"><link rel="stylesheet" href="career-interests.css?v=20261007-interests-v7"><link rel="stylesheet" href="workspace-polish.css?v=20261008-grouped-v14"><link rel="stylesheet" href="workspace-layout.css?v=20261012-v30"><link rel="stylesheet" href="major-selector.css?v=20261009-v21"><style id="sd-ux">
+body:not(.sd-ready) #dash-home .home-panel>*:not(.home-panel-heading),body:not(.sd-ready) #dash-home .sp-card{visibility:hidden}
+body:not(.sd-ready) #dash-home .home-panel{position:relative;min-height:150px}
+body:not(.sd-ready) #dash-home .home-panel::after{content:'';position:absolute;left:20px;right:20px;top:70px;height:56px;border-radius:12px;background:linear-gradient(90deg,#f1f4ef 25%,#e7ece4 37%,#f1f4ef 63%);background-size:400% 100%;animation:sdShimmer 1.3s ease infinite}
+body:not(.sd-ready) .workspace-identity h1{color:transparent}
+@keyframes sdShimmer{0%{background-position:100% 0}100%{background-position:0 0}}
+
+.notification-item:not(.unread){opacity:.72;background:#fff!important;border-color:#edf1ea!important}.notification-item:not(.unread) .unread-dot,.notification-item:not(.unread)::after{display:none}
+
 body.student-dashboard-page #message.message:not([hidden]){position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:200;width:min(520px,calc(100vw - 32px));margin:0;box-shadow:0 10px 30px rgba(20,50,35,.18)}
 @media(max-width:760px){body.student-dashboard-page #message.message:not([hidden]){bottom:88px}}
 
@@ -84,7 +92,7 @@ textarea{field-sizing:content}
 </style>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 </head>
-<body class="dashboard-page student-dashboard-page workspace-tight">
+<body class="sd-loading-state dashboard-page student-dashboard-page workspace-tight">
 <header class="shell topbar workspace-topbar"><a class="brand" href="index.html">Tap<span>ID</span></a><div class="workspace-identity"><h1 id="welcome">Your TapID</h1></div><div class="nav-actions"><a class="btn btn-secondary" href="account.html">Account &amp; Privacy</a><button class="btn btn-secondary" id="logoutBtn" type="button">Log Out</button></div></header>
 <main class="dashboard-shell dashboard shell">
 <a hidden href="#" id="publicBtn" rel="noopener" target="_blank">View Public Profile</a>
@@ -1173,16 +1181,16 @@ textarea{field-sizing:content}
     }
 
     function renderNotifications(){
-      const root=document.getElementById('notificationList'),empty=document.getElementById('notificationEmpty');root.innerHTML='';const visible=TapIDFairUI.unread(currentNotifications).filter(n=>n.notification_type!=='career_fair'||currentCareerFairs.some(f=>String(f.id)===String(n.metadata?.career_fair_id)));empty.hidden=visible.length>0;
+      const root=document.getElementById('notificationList'),empty=document.getElementById('notificationEmpty');root.innerHTML='';const visible=(currentNotifications||[]).filter(n=>n.notification_type!=='career_fair'||currentCareerFairs.some(f=>String(f.id)===String(n.metadata?.career_fair_id)));empty.hidden=visible.length>0;
       visible.forEach(item=>{const row=document.createElement(item.href?'a':'div');row.className='notification-item'+(item.read_at?'':' unread');row.dataset.at=item.created_at||'';if(item.href){row.href=item.href;const target=TapIDStudentHome.notificationTarget(item.href,location.href);if(target){row.dataset.jump=target;row.addEventListener('click',event=>event.preventDefault());}}const icon={connection:'fa-user-group',outcome:'fa-bullseye',career_fair:'fa-calendar-days',card:'fa-id-card',profile:'fa-user-shield'}[item.notification_type]||'fa-bell';row.innerHTML=`<span class="notification-icon"><i class="fa-solid ${icon}"></i></span><span><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(item.body)}</small><time>${escapeHtml(connectionDate(item.created_at))}</time></span>${item.read_at?'':'<i class="notification-dot"></i>'}`;root.appendChild(row);});
       {const now=new Date(),day0=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime();let last='';root.querySelectorAll('.notification-item').forEach(row=>{const t=new Date(row.dataset.at).getTime();const g=isNaN(t)?'Earlier':t>=day0?'Today':t>=day0-6*864e5?'This week':'Earlier';if(g!==last){const h=document.createElement('div');h.className='conn-group';h.innerHTML=`<span>${g}</span>`;row.before(h);last=g;}});}
-      const unread=visible.length,badge=document.getElementById('notificationNavCount');badge.textContent=String(unread);badge.hidden=!unread;document.getElementById('markNotificationsRead').hidden=!unread;
+      const unread=visible.filter(n=>!n.read_at).length,badge=document.getElementById('notificationNavCount');badge.textContent=String(unread);badge.hidden=!unread;document.getElementById('markNotificationsRead').hidden=!unread;
     }
 
     async function loadStudentExperienceData(){
       const [opportunities,notifications]=await Promise.all([
         tapid.client.from('student_opportunity_preferences').select('*').eq('student_user_id',currentUser.id).maybeSingle(),
-        tapid.client.from('student_notifications').select('*').eq('student_user_id',currentUser.id).is('read_at',null).order('created_at',{ascending:false}).limit(200)
+        tapid.client.from('student_notifications').select('*').eq('student_user_id',currentUser.id).order('created_at',{ascending:false}).limit(60)
       ]);
       for(const result of [opportunities,notifications])if(result.error)throw result.error;
       populateOpportunityPreferences(opportunities.data);currentNotifications=notifications.data||[];renderNotifications();
@@ -1337,6 +1345,7 @@ textarea{field-sizing:content}
         await loadStudentMessages();
         updateDashboardHome();
       } catch (error) { tapid.setMessage(message, error.message, 'error'); }
+      finally { document.body.classList.add('sd-ready'); }
     }
 
     document.getElementById('sendEmployerRequest').addEventListener('click', sendEmployerRequest);
@@ -1353,7 +1362,7 @@ textarea{field-sizing:content}
     document.getElementById('dashboardRecommendationForm').addEventListener('submit',async event=>{event.preventDefault();const button=event.submitter;let createdId=null,uploadedPath=null;tapid.setBusy(button,true,'Uploading…');try{const file=document.getElementById('dashboardRecommendationLetter').files?.[0],writerEmail=document.getElementById('dashboardAuthorEmail').value.trim();if(!file)throw new Error('Choose the PDF recommendation letter.');if(file.type!=='application/pdf'||file.size>10*1024*1024)throw new Error('Recommendation letters must be PDFs no larger than 10 MB.');const payload={student_user_id:currentUser.id,author_name:document.getElementById('dashboardAuthorName').value.trim(),author_email:null,author_title:document.getElementById('dashboardAuthorTitle').value.trim(),author_organization:document.getElementById('dashboardAuthorOrganization').value.trim()||null,relationship:document.getElementById('dashboardRelationship').value.trim()||null,recommendation_text:null,is_public:document.getElementById('dashboardRecommendationPublic').checked,status:'submitted',...recommendationParentPayload()};const saved=await tapid.client.from('recommendations').insert(payload).select().single();if(saved.error)throw saved.error;createdId=saved.data.id;const contact=await tapid.client.from('recommendation_contacts').insert({recommendation_id:createdId,student_user_id:currentUser.id,writer_email:writerEmail});if(contact.error)throw contact.error;uploadedPath=`${currentUser.id}/recommendations/${createdId}.pdf`;const upload=await tapid.client.storage.from('media').upload(uploadedPath,file,{contentType:'application/pdf'});if(upload.error)throw upload.error;const media=await tapid.client.from('media').insert({user_id:currentUser.id,recommendation_id:createdId,file_path:uploadedPath,file_url:'',media_type:'pdf',caption:'Recommendation letter',sort_order:0});if(media.error)throw media.error;const update=await tapid.client.from('recommendations').update({letter_path:uploadedPath}).eq('id',createdId);if(update.error)throw update.error;event.target.reset();await loadJourneySections();tapid.setMessage(message,'Recommendation letter uploaded.','success');}catch(error){if(uploadedPath)await tapid.client.storage.from('media').remove([uploadedPath]);if(createdId)await tapid.client.from('recommendations').delete().eq('id',createdId).eq('student_user_id',currentUser.id);tapid.setMessage(message,error.message,'error');}finally{tapid.setBusy(button,false);}});
 
     let refreshingFairAlerts=false;
-    async function refreshStudentFairAlerts(){if(!currentUser||!currentProfile||document.hidden||refreshingFairAlerts)return;refreshingFairAlerts=true;try{await loadCareerFairDirectory();const r=await tapid.client.from('student_notifications').select('*').eq('student_user_id',currentUser.id).is('read_at',null).order('created_at',{ascending:false}).limit(200);if(r.error)throw r.error;currentNotifications=r.data||[];renderNotifications();updateDashboardHome();}catch(error){tapid.setMessage(message,error.message,'error');}finally{refreshingFairAlerts=false;}}
+    async function refreshStudentFairAlerts(){if(!currentUser||!currentProfile||document.hidden||refreshingFairAlerts)return;refreshingFairAlerts=true;try{await loadCareerFairDirectory();const r=await tapid.client.from('student_notifications').select('*').eq('student_user_id',currentUser.id).order('created_at',{ascending:false}).limit(60);if(r.error)throw r.error;currentNotifications=r.data||[];renderNotifications();updateDashboardHome();}catch(error){tapid.setMessage(message,error.message,'error');}finally{refreshingFairAlerts=false;}}
     setInterval(refreshStudentFairAlerts,60000);window.addEventListener('focus',refreshStudentFairAlerts);
     document.getElementById('markNotificationsRead').addEventListener('click',async()=>{const result=await tapid.client.from('student_notifications').update({read_at:new Date().toISOString()}).eq('student_user_id',currentUser.id).is('read_at',null);if(result.error)return tapid.setMessage(message,result.error.message,'error');currentNotifications.forEach(item=>item.read_at=item.read_at||new Date().toISOString());renderNotifications();});
 
