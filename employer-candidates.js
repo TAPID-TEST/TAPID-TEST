@@ -59,7 +59,7 @@
     <div class="cand-bar-right">
       <select id="candSort"><option value="newest">Newest first</option><option value="rating">Best rated</option><option value="stage">By stage</option><option value="name">Name A–Z</option><option value="start">Earliest start</option></select>
       <div class="cand-view" role="group"><button type="button" data-view="list" class="on" title="List"><i class="fa-solid fa-list"></i></button><button type="button" data-view="board" title="Board"><i class="fa-solid fa-table-columns"></i></button></div>
-      <button type="button" class="btn btn-secondary" id="candExport"><i class="fa-solid fa-file-arrow-down"></i> Export CSV</button>
+      <button type="button" class="btn btn-secondary" id="candExport"><i class="fa-solid fa-file-arrow-down"></i><span> Export CSV</span></button>
     </div>
   </div>
   <div id="candBulk" class="cand-bulk" hidden>
@@ -330,7 +330,7 @@
   .cand-dialog{max-width:560px!important;width:min(560px,94vw)!important}.cand-dialog.wide{max-width:min(980px,96vw)!important;width:min(980px,96vw)!important}.cand-dialog .field{display:grid;gap:6px}.cand-dialog textarea,.cand-dialog select{width:100%;padding:10px;border:1px solid #dfe6dc;border-radius:10px;font:inherit}
   .cand-compare{overflow-x:auto}.cand-compare table{width:100%;border-collapse:collapse;font-size:.88rem}.cand-compare th,.cand-compare td{padding:9px 10px;border-bottom:1px solid #edf1ea;text-align:left;vertical-align:top}.cand-compare tbody th{color:#5d6f65;font-weight:700;white-space:nowrap;width:140px}.cand-compare thead th{font-size:.95rem}
   #candDescribe{margin-top:4px}
-  @media(max-width:760px){.cand-filter-toggle{display:inline-flex;align-items:center;gap:6px}#cand:not(.show-filters) .cand-basic,#cand:not(.show-filters) .cand-more{display:none!important}#cand .cand-sub,[data-section=students] .section-head .badge,[data-section=students] .section-head span{display:none}.cand-modes{display:flex}.cand-modes button{flex:1;padding:8px 6px;font-size:.85rem}.cand-meta{max-width:38%}.cand-fairname{display:none}.cand-bar-right{width:100%}.cand-bar-right select{flex:1}.cand-filters select{flex:1 1 45%}}`;
+  @media(max-width:760px){.cand-filter-toggle{display:inline-flex;align-items:center;gap:6px}#cand:not(.show-filters) .cand-basic,#cand:not(.show-filters) .cand-more{display:none!important}#cand .cand-main{flex-wrap:wrap}#cand .cand-who{flex:1 1 calc(100% - 56px)}#cand .cand-meta{max-width:none!important;width:100%;display:flex;justify-content:flex-start;align-items:center;gap:8px;padding-left:52px;text-align:left}#cand .cand-bar-right{flex-wrap:nowrap}#candExport{padding:8px 11px}#candExport span{display:none}#cand .cand-sub,[data-section=students] .section-head .badge,[data-section=students] .section-head span{display:none}.cand-modes{display:flex}.cand-modes button{flex:1;padding:8px 6px;font-size:.85rem}.cand-fairname{display:none}.cand-bar-right{width:100%}.cand-bar-right select{flex:1}.cand-filters select{flex:1 1 45%}}`;
   document.head.appendChild(css);
 
   /* Wait for the dashboard's first load, then fetch the extra facts. */
