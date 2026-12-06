@@ -2516,3 +2516,8 @@ body.landing-page .assembly-light{background:linear-gradient(110deg,transparent 
 
 /* The hidden attribute always wins over display rules (e.g. Delete buttons on Add forms). */
 [hidden]{display:none!important}
+
+/* Messages: the conversation never runs off the side */
+.messaging-layout{grid-template-columns:minmax(180px,260px) minmax(0,1fr)!important}
+.message-thread-panel{min-width:0}
+@media (max-width:1000px){.messaging-layout{grid-template-columns:minmax(0,1fr)!important}}

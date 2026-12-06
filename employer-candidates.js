@@ -184,7 +184,7 @@
     if (st.mode !== 'filter') return;
     const list = visible();
     [...st.selected].forEach(id => { if (!connections.some(c => c.id === id)) st.selected.delete(id); });
-    { const rc = document.getElementById('resultCount'); if (rc) rc.textContent = String(studentTotal()); }
+    { const rc = document.getElementById('studentBadge'); if (rc) rc.textContent = String(studentTotal()); }
     $c('candCount').textContent = `${list.length} ${list.length === 1 ? 'student' : 'students'}${list.length !== studentTotal() ? ` of ${studentTotal()}` : ''}`;
     $c('candAll').checked = list.length > 0 && list.every(c => st.selected.has(c.id));
     $c('candBulk').hidden = !st.selected.size; $c('candSelCount').textContent = `${st.selected.size} selected`;
