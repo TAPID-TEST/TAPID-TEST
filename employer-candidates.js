@@ -322,6 +322,8 @@
     const list = connections.filter(c => ids.includes(c.id)); const fairs = [...new Set(list.map(fairOf))];
     if (fairs.length === 1) { st.f.fair = fairs[0]; root.querySelector('[data-f=fair]').value = fairs[0]; }
     st.f.stage = 'connected'; st.selected = new Set(list.map(c => c.id)); render(); bulk('message');
+    const box = $c('bBody'), where = fairs.length === 1 && fairs[0] !== 'Direct connection' ? ` at ${fairs[0]}` : '';
+    if (box) box.value = `Hi {first}, thanks for stopping by the ${company?.name || 'our'} booth${where}. I'd like to keep the conversation going. Are you free for a quick call this week?`;
   };
 
   /* ---------- wire into the dashboard ---------- */
