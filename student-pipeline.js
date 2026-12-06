@@ -8,7 +8,7 @@
   const when = v => v ? new Date(v).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
   const style = document.createElement('style');
   style.textContent = `.sp-card{margin-bottom:18px}.sp-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.sp-head h2{margin:0}
-  .sp-stats{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}.sp-stat{border:1px solid var(--line,#e2e7e2);border-radius:12px;padding:10px 14px;display:grid}.sp-stat strong{font-size:1.3rem}.sp-stat small{color:var(--muted,#667);font-size:.75rem}
+  .sp-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0;max-width:520px}.sp-stat{border:1px solid var(--line,#e2e7e2);border-radius:12px;padding:10px 14px;display:grid}.sp-stat strong{font-size:1.3rem}.sp-stat small{color:var(--muted,#667);font-size:.75rem}
   .sp-offer{border:1px solid #e8c56a;background:#fffaf0;border-radius:14px;padding:14px;display:grid;gap:10px;margin:10px 0}.sp-offer .row{display:flex;gap:8px;flex-wrap:wrap}
   .sp-list{display:grid;gap:6px;margin-top:8px}.sp-item{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line,#eef1ee)}.sp-item:last-child{border-bottom:0}
   .sp-item small{color:var(--muted,#667)}.sp-badge{font-size:.74rem;font-weight:800;border-radius:999px;padding:3px 9px;background:#eef3ef;color:#1d4d39;white-space:nowrap;align-self:center}
