@@ -29,20 +29,19 @@
   const head = sec.querySelector('.section-head h2'); if (head) head.textContent = 'Candidates';
   const root = document.createElement('div'); root.id = 'cand'; sec.insertBefore(root, legacy);
   root.innerHTML = `
-  <p class="subtle cand-sub">Every student you've saved or accepted. Search, filter, move them forward, and export to your hiring system.</p>
-  <div class="cand-modes" role="tablist"><button type="button" data-mode="filter" class="on">Search &amp; filter</button><button type="button" data-mode="describe">Describe who you need</button></div>
   <div id="candFilterUi">
-    <div class="cand-searchrow"><label class="candidate-search-wrap"><i class="fa-solid fa-magnifying-glass"></i><input id="candQ" type="search" placeholder="Search name, major, skill, role or note"></label><button type="button" class="cand-filter-toggle" id="candFilterToggle"><i class="fa-solid fa-sliders"></i> <span>Filters</span></button></div>
+    <div class="cand-searchrow"><label class="candidate-search-wrap"><i class="fa-solid fa-magnifying-glass"></i><input id="candQ" type="search" placeholder="Search name, major, skill, role or note"></label><button type="button" class="cand-filter-toggle" id="candFilterToggle"><i class="fa-solid fa-sliders"></i> <span>Filters</span></button><button type="button" class="cand-ask" id="candAskBtn"><i class="fa-solid fa-wand-magic-sparkles"></i> <span>Find best fit</span></button></div>
+    <div class="cand-stages" id="candStages" role="tablist"></div>
     <div class="cand-filters cand-basic">
       <select data-f="fair"><option value="">All fairs</option></select>
-      <select data-f="stage"><option value="">All stages</option>${COLS.map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select>
-      <select data-f="rating"><option value="">Any rating</option><option value="strong">Strong</option><option value="maybe">Maybe</option><option value="not_fit">Not a fit</option><option value="none">Not rated</option></select>
-      <select data-f="type"><option value="">Looking for: any</option><option>Internship</option><option>Full-time</option><option>Co-op</option><option>Part-time</option></select>
       <select data-f="major"><option value="">All majors</option></select>
       <select data-f="year"><option value="">All grad years</option></select>
       <button type="button" class="cand-more-btn" id="candMoreBtn">More filters</button>
+      <button type="button" class="linkish cand-clear" id="candClear" hidden>Clear all</button>
     </div>
     <div class="cand-filters cand-more" id="candMore" hidden>
+      <select data-f="rating"><option value="">Any rating</option><option value="strong">Strong</option><option value="maybe">Maybe</option><option value="not_fit">Not a fit</option><option value="none">Not rated</option></select>
+      <select data-f="type"><option value="">Looking for: any</option><option>Internship</option><option>Full-time</option><option>Co-op</option><option>Part-time</option></select>
       <label class="cand-inline">Available by <input type="month" data-f="startBy"></label>
       <select data-f="relocate"><option value="">Relocation: any</option><option value="yes">Open to relocating</option></select>
       <input data-f="location" type="text" placeholder="Preferred location contains…">
@@ -158,18 +157,28 @@
   function row(c) {
     const p = P(c), f = F(c), sel = st.selected.has(c.id);
     const types = (f.opportunity_types || []).filter(t => !/network/i.test(t));
-    const chips = [...types.map(t => `<span class="cand-chip">${e(t)}</span>`), f.available_start_date ? `<span class="cand-chip soft">From ${e(monthYear(f.available_start_date))}</span>` : '', f.willing_to_relocate ? '<span class="cand-chip soft">Will relocate</span>' : ''].join('');
+    const tags = [types[0], f.available_start_date ? 'From ' + monthYear(f.available_start_date) : '', f.willing_to_relocate ? 'Will relocate' : ''].filter(Boolean).slice(0, 2);
     const stage = colOf(c.candidate_status);
-    const sub = c.candidate_status === 'interview' && c.interview_at ? `Interview ${shortDay(c.interview_at)}` : c.candidate_status === 'offer' && c.offer_deadline ? `Decide by ${shortDay(c.offer_deadline)}` : `Saved ${shortDay(c.connected_at)}`;
+    const when = c.candidate_status === 'interview' && c.interview_at ? `Interview ${shortDay(c.interview_at)}` : c.candidate_status === 'offer' && c.offer_deadline ? `Decide by ${shortDay(c.offer_deadline)}` : `Saved ${shortDay(c.connected_at)}`;
+    const src = sourcesOf(c).join(' · ') + (c.owner_user_id ? ' · ' + ownerName(c.owner_user_id) : '');
     return `<div class="cand-row ${sel ? 'sel' : ''}" data-id="${c.id}">
       <label class="cand-check" aria-label="Select ${e(nameOf(c))}"><input type="checkbox" ${sel ? 'checked' : ''} data-sel="${c.id}"></label>
       <button type="button" class="cand-main" data-open="${c.id}">
         <span class="connection-avatar">${e((p.first_name || '?')[0])}</span>
-        <span class="cand-who"><strong>${e(nameOf(c))}${c.rating ? ` <span class="pipe-chip ${e(c.rating)}">${e(RATING[c.rating])}</span>` : ''}${favorites.has(c.student_user_id) ? ' <i class="fa-solid fa-star cand-fav"></i>' : ''}</strong>
-          <small>${e([p.major, p.graduation_year ? 'Class of ' + p.graduation_year : p.school_year].filter(Boolean).join(' · '))}</small>
-          ${chips ? `<span class="cand-chips">${chips}</span>` : ''}</span>
-        <span class="cand-meta"><span class="cand-stage s-${stage}">${e(STAGE_LABEL[stage])}</span><small>${e(sub)}</small><small class="cand-fairname">${e(sourcesOf(c).join(' · '))}${c.owner_user_id ? ' · ' + e(ownerName(c.owner_user_id)) : ''}</small></span>
+        <span class="cand-who"><strong>${e(nameOf(c))}${favorites.has(c.student_user_id) ? ' <i class="fa-solid fa-star cand-fav"></i>' : ''}${c.rating ? ` <span class="pipe-chip ${e(c.rating)}">${e(RATING[c.rating])}</span>` : ''}</strong>
+          <small>${e([p.major, p.graduation_year ? 'Class of ' + p.graduation_year : p.school_year].filter(Boolean).join(' · '))}</small></span>
+        <span class="cand-tags">${tags.map(t => `<span class="cand-chip soft">${e(t)}</span>`).join('')}</span>
+        <span class="cand-src"><small title="${e(src)}">${e(src)}</small><small>${e(when)}</small></span>
+        <span class="cand-stage s-${stage}">${e(STAGE_LABEL[stage])}</span>
+        <i class="fa-solid fa-chevron-right cand-go"></i>
       </button></div>`;
+  }
+  function renderStages() {
+    const keep = st.f.stage; st.f.stage = '';
+    const base = onePerStudent(connections.filter(matches)); st.f.stage = keep;
+    const n = k => base.filter(c => colOf(c.candidate_status) === k).length;
+    const tabs = [['', 'All', base.length], ...COLS.map(([k, l]) => [k, l, n(k)]).filter(([k, , v]) => v || k === keep)];
+    $c('candStages').innerHTML = tabs.map(([k, l, v]) => `<button type="button" role="tab" data-stage="${k}" class="${(keep || '') === k ? 'on' : ''}">${e(l)} <b>${v}</b></button>`).join('');
   }
   function fairSummary(list) {
     const box = $c('candFair');
@@ -188,7 +197,8 @@
     $c('candCount').textContent = `${list.length} ${list.length === 1 ? 'student' : 'students'}${list.length !== studentTotal() ? ` of ${studentTotal()}` : ''}`;
     $c('candAll').checked = list.length > 0 && list.every(c => st.selected.has(c.id));
     $c('candBulk').hidden = !st.selected.size; $c('candSelCount').textContent = `${st.selected.size} selected`;
-    fairSummary(list);
+    fairSummary(list); renderStages();
+    $c('candClear').hidden = !(Object.entries(st.f).some(([k, v]) => k !== 'stage' && v) || st.q);
     const active = Object.values(st.f).filter(Boolean).length + (st.q ? 1 : 0);
     { const n = Object.values(st.f).filter(Boolean).length; $c('candFilterToggle').querySelector('span').textContent = n ? `Filters (${n})` : 'Filters'; }
     $c('candMoreBtn').textContent = $c('candMore').hidden ? `More filters${countMore() ? ` (${countMore()})` : ''}` : 'Fewer filters';
@@ -202,17 +212,19 @@
     $c('candList').innerHTML = list.length ? list.map(row).join('') : `<div class="inline-empty">${connections.length ? (active ? 'No students match these filters. <button type="button" class="linkish" id="candReset">Clear filters</button>' : 'No students yet.') : 'No students yet. Save students from their TapID profile at a fair, or accept their requests.'}</div>`;
     const reset = $c('candReset'); if (reset) reset.onclick = clearFilters;
   }
-  function countMore() { return ['startBy', 'relocate', 'location', 'gpa', 'auth', 'owner', 'fav'].filter(k => st.f[k]).length; }
+  function countMore() { return ['rating', 'type', 'startBy', 'relocate', 'location', 'gpa', 'auth', 'owner', 'fav'].filter(k => st.f[k]).length; }
   function clearFilters() { st.f = {}; st.q = ''; root.querySelectorAll('[data-f]').forEach(el => el.type === 'checkbox' ? (el.checked = false) : (el.value = '')); $c('candQ').value = ''; render(); }
 
   /* ---------- events ---------- */
   $c('candQ').addEventListener('input', ev => { st.q = ev.target.value.trim().toLowerCase(); render(); });
   root.querySelectorAll('[data-f]').forEach(el => el.addEventListener(el.tagName === 'INPUT' && el.type === 'text' ? 'input' : 'change', () => { st.f[el.dataset.f] = el.type === 'checkbox' ? el.checked : el.value; render(); }));
   $c('candFilterToggle').onclick = () => { root.classList.toggle('show-filters'); };
+  $c('candStages').addEventListener('click', ev => { const b = ev.target.closest('[data-stage]'); if (!b) return; st.f.stage = b.dataset.stage; render(); });
+  $c('candClear').onclick = () => { const keep = st.f.stage; clearFilters(); st.f.stage = keep; render(); };
+  $c('candAskBtn').onclick = () => setMode('describe');
   $c('candMoreBtn').onclick = () => { $c('candMore').hidden = !$c('candMore').hidden; render(); };
   $c('candSort').onchange = ev => { st.sort = ev.target.value; render(); };
   root.querySelectorAll('[data-view]').forEach(b => b.onclick = () => { st.view = b.dataset.view; root.querySelectorAll('[data-view]').forEach(x => x.classList.toggle('on', x === b)); render(); });
-  root.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode));
   $c('candList').addEventListener('click', ev => {
     const s = ev.target.closest('[data-sel]'); if (s) { const id = Number(s.dataset.sel); s.checked ? st.selected.add(id) : st.selected.delete(id); render(); return; }
     const o = ev.target.closest('[data-open]'); if (o) { const c = connections.find(x => x.id === Number(o.dataset.open)); if (c) openCandidate(c); }
@@ -222,7 +234,7 @@
   $c('candBulk').addEventListener('click', ev => { const b = ev.target.closest('[data-bulk]'); if (b) bulk(b.dataset.bulk); });
 
   function setMode(m) {
-    st.mode = m; root.querySelectorAll('[data-mode]').forEach(x => x.classList.toggle('on', x.dataset.mode === m));
+    st.mode = m;
     const describe = $c('candDescribe'), isD = m === 'describe';
     $c('candFilterUi').hidden = isD; describe.hidden = !isD;
     ['candFair'].forEach(id => $c(id).hidden = isD);
@@ -231,7 +243,8 @@
       if (!describe.childElementCount) {
         const ms = document.querySelector('[data-section="match"]');
         if (ms) [...ms.children].filter(ch => !ch.classList.contains('em-back') && !ch.classList.contains('candidate-match-heading')).forEach(ch => describe.appendChild(ch));
-        const note = document.createElement('p'); note.className = 'subtle'; note.textContent = 'TapID reads the profiles of students you’ve saved and ranks who fits best, with the evidence behind each match.'; describe.prepend(note);
+        const note = document.createElement('div'); note.className = 'cand-ask-head'; note.innerHTML = '<button type="button" class="linkish" id="candBack"><i class="fa-solid fa-arrow-left"></i> All candidates</button><p class="subtle">Describe the role in plain words. TapID reads the profiles of students you’ve saved and ranks who fits best, with the evidence behind each match.</p>'; describe.prepend(note);
+        note.querySelector('#candBack').onclick = () => setMode('filter');
       }
       $c('candBulk').hidden = true;
     } else render();
@@ -303,6 +316,14 @@
     }
   }
 
+  /* Home's "Follow up with all": open Candidates on those students, selected, with the message ready. */
+  window.tapidFollowUp = ids => {
+    show('students'); setMode('filter'); clearFilters();
+    const list = connections.filter(c => ids.includes(c.id)); const fairs = [...new Set(list.map(fairOf))];
+    if (fairs.length === 1) { st.f.fair = fairs[0]; root.querySelector('[data-f=fair]').value = fairs[0]; }
+    st.f.stage = 'connected'; st.selected = new Set(list.map(c => c.id)); render(); bulk('message');
+  };
+
   /* ---------- wire into the dashboard ---------- */
   const baseRefresh = window.refresh;
   if (typeof baseRefresh === 'function') window.refresh = async function () { const r = await baseRefresh.apply(this, arguments); fillOptions(); render(); return r; };
@@ -326,7 +347,11 @@
   const css = document.createElement('style');
   css.textContent = `
   #cand [hidden]{display:none!important}
-  #cand .cand-sub{margin:-4px 0 14px}
+  .cand-ask{flex:none;display:inline-flex;align-items:center;gap:8px;border:0;border-radius:12px;padding:0 16px;font-weight:800;background:#15533a;color:#fff;cursor:pointer}.cand-ask:hover{background:#1d6a4a}
+  .cand-stages{display:flex;gap:4px;overflow-x:auto;margin:14px 0 2px;border-bottom:1px solid #e3e8e0;scrollbar-width:none}.cand-stages button{flex:none;border:0;background:none;padding:9px 12px 10px;font-weight:800;color:#5d6f65;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}.cand-stages button b{margin-left:4px;font-size:.74rem;padding:1px 7px;border-radius:999px;background:#eef2ec;color:#4c5e55}.cand-stages button.on{color:#15533a;border-bottom-color:#15533a}.cand-stages button.on b{background:#15533a;color:#fff}
+  .cand-basic select{flex:0 1 190px!important}.cand-clear{align-self:center;font-weight:800;margin-left:4px}
+  .cand-ask-head{display:grid;gap:4px;margin-bottom:12px}.cand-ask-head .linkish{justify-self:start;font-weight:800}.cand-ask-head p{margin:0}
+  #candDescribe .match-hard-filters{display:none!important}
   .cand-searchrow{display:flex;gap:8px}.cand-searchrow .candidate-search-wrap{flex:1}.cand-filter-toggle{display:none;flex:none;border:1px solid #dfe6dc;background:#fff;border-radius:12px;padding:0 14px;font-weight:800;color:#15533a;cursor:pointer}
   .cand-modes{display:inline-flex;background:#f1f5ef;border-radius:12px;padding:3px;margin-bottom:12px}.cand-modes button{border:0;background:none;padding:8px 14px;border-radius:9px;font-weight:800;color:#4c5e55;cursor:pointer}.cand-modes button.on{background:#fff;color:#15533a;box-shadow:0 1px 3px rgba(0,0,0,.08)}
   .cand-filters{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.cand-filters select,.cand-filters input[type=text],.cand-filters input[type=month]{flex:1 1 150px;min-width:0;padding:9px 10px;border:1px solid #dfe6dc;border-radius:10px;background:#fff;font:inherit;min-height:40px}
@@ -339,17 +364,21 @@
   .cand-view{display:flex;border:1px solid #dfe6dc;border-radius:10px;overflow:hidden}.cand-view button{border:0;background:#fff;padding:8px 11px;color:#6b7c72;cursor:pointer}.cand-view button.on{background:#15533a;color:#fff}
   .cand-bulk{position:sticky;top:8px;z-index:15;display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:10px 12px;margin:6px 0 10px;border-radius:14px;background:#15533a;color:#fff;box-shadow:0 8px 20px rgba(20,50,35,.18)}
   .cand-bulk strong{margin-right:6px}.cand-bulk button{border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;border-radius:9px;padding:7px 11px;font-weight:700;cursor:pointer}.cand-bulk button:hover{background:rgba(255,255,255,.2)}.cand-bulk .danger{border-color:#f0b4a8;color:#ffd9d1}.cand-bulk .ghost{border-color:transparent}
-  .cand-list{display:grid;gap:8px}.cand-row{display:flex;align-items:stretch;border:1px solid #e3e8e0;border-radius:14px;background:#fff;transition:border-color .15s}.cand-row:hover{border-color:#b9cbb4}.cand-row.sel{border-color:#15533a;background:#f6faf4}
+  .cand-list{display:grid;gap:6px}.cand-row{display:flex;align-items:stretch;border:1px solid #e3e8e0;border-radius:14px;background:#fff;transition:border-color .15s}.cand-row:hover{border-color:#b9cbb4}.cand-row.sel{border-color:#15533a;background:#f6faf4}
   .cand-check{display:grid;place-items:center;padding:0 4px 0 14px;cursor:pointer}.cand-check input{width:18px;height:18px}
-  .cand-main{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:12px 14px 12px 8px;border:0;background:none;text-align:left;cursor:pointer;color:inherit}
+  .cand-main{flex:1;min-width:0;display:grid;grid-template-columns:40px minmax(170px,1.3fr) minmax(0,1fr) minmax(150px,1fr) 112px 14px;align-items:center;gap:14px;padding:10px 16px 10px 8px;border:0;background:none;text-align:left;cursor:pointer;color:inherit}
   .cand-who{flex:1;min-width:0;display:grid;gap:2px}.cand-who small{color:#5d6f65}.cand-fav{color:#c69214;font-size:.8rem}
   .cand-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}.cand-chip{font-size:.72rem;font-weight:800;padding:3px 8px;border-radius:999px;background:#e8f1e6;color:#1d5c37}.cand-chip.soft{background:#f1f4f0;color:#4d6157}
+  #cand .cand-main .connection-avatar{width:40px;height:40px;font-size:.95rem}.cand-tags{display:flex;gap:5px;overflow:hidden;flex-wrap:nowrap}.cand-tags .cand-chip{white-space:nowrap}
+  .cand-src{display:grid;gap:1px;min-width:0}.cand-src small{color:#6b7c72;font-size:.78rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cand-src small:first-child{color:#33453b;font-weight:600}
+  .cand-main .cand-stage{justify-self:start;white-space:nowrap}.cand-go{color:#a3b2a8;font-size:.8rem}.cand-row:hover .cand-go{color:#15533a}
+  @media(max-width:1100px){.cand-main{grid-template-columns:40px minmax(0,1fr) minmax(130px,.8fr) auto 14px}.cand-tags{display:none}}
   .cand-meta{display:grid;justify-items:end;gap:2px;text-align:right;flex:none;max-width:42%}.cand-meta small{color:#6b7c72;font-size:.76rem}.cand-fairname{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .cand-stage{font-size:.74rem;font-weight:900;padding:4px 10px;border-radius:999px;background:#eef2ec;color:#33453b}.cand-stage.s-contacted{background:#e6efff;color:#2b4f99}.cand-stage.s-screening{background:#f3ecff;color:#5b3d99}.cand-stage.s-interview{background:#e5f4ea;color:#1d6b3e}.cand-stage.s-offer{background:#fff3d6;color:#8a5f00}.cand-stage.s-hired{background:#15533a;color:#fff}.cand-stage.s-passed{background:#f4ecec;color:#7a3a3a}
   .cand-dialog{max-width:560px!important;width:min(560px,94vw)!important}.cand-dialog.wide{max-width:min(980px,96vw)!important;width:min(980px,96vw)!important}.cand-dialog .field{display:grid;gap:6px}.cand-dialog textarea,.cand-dialog select{width:100%;padding:10px;border:1px solid #dfe6dc;border-radius:10px;font:inherit}
   .cand-compare{overflow-x:auto}.cand-compare table{width:100%;border-collapse:collapse;font-size:.88rem}.cand-compare th,.cand-compare td{padding:9px 10px;border-bottom:1px solid #edf1ea;text-align:left;vertical-align:top}.cand-compare tbody th{color:#5d6f65;font-weight:700;white-space:nowrap;width:140px}.cand-compare thead th{font-size:.95rem}
   #candDescribe{margin-top:4px}
-  @media(max-width:760px){.cand-filter-toggle{display:inline-flex;align-items:center;gap:6px}#cand:not(.show-filters) .cand-basic,#cand:not(.show-filters) .cand-more{display:none!important}#cand .cand-main{flex-wrap:wrap}#cand .cand-who{flex:1 1 calc(100% - 56px)}#cand .cand-meta{max-width:none!important;width:100%;display:flex;justify-content:flex-start;align-items:center;gap:8px;padding-left:52px;text-align:left}#cand .cand-bar-right{flex-wrap:nowrap}#candExport{padding:8px 11px}#candExport span{display:none}#cand .cand-sub,[data-section=students] .section-head .badge,[data-section=students] .section-head span{display:none}.cand-modes{display:flex}.cand-modes button{flex:1;padding:8px 6px;font-size:.85rem}.cand-fairname{display:none}.cand-bar-right{width:100%}.cand-bar-right select{flex:1}.cand-filters select{flex:1 1 45%}}`;
+  @media(max-width:760px){.cand-filter-toggle{display:inline-flex;align-items:center;gap:6px}#cand:not(.show-filters) .cand-basic,#cand:not(.show-filters) .cand-more{display:none!important}#cand .cand-main{grid-template-columns:40px minmax(0,1fr) auto;gap:4px 12px}#cand .cand-src{grid-column:2/4;grid-row:2}#cand .cand-go{display:none}.cand-ask span{display:none}.cand-ask{padding:0 13px}#cand .cand-meta{max-width:none!important;width:100%;display:flex;justify-content:flex-start;align-items:center;gap:8px;padding-left:52px;text-align:left}#cand .cand-bar-right{flex-wrap:nowrap}#candExport{padding:8px 11px}#candExport span{display:none}#cand .cand-sub,[data-section=students] .section-head .badge,[data-section=students] .section-head span{display:none}.cand-modes{display:flex}.cand-modes button{flex:1;padding:8px 6px;font-size:.85rem}.cand-fairname{display:none}.cand-bar-right{width:100%}.cand-bar-right select{flex:1}.cand-filters select{flex:1 1 45%}}`;
   document.head.appendChild(css);
 
   /* Candidate dialog: "Assigned recruiter" becomes a team picker that writes the same owner the
