@@ -24,21 +24,24 @@
   .ui-key{display:flex;gap:14px;font-size:.74rem;color:#5d6f65;margin-top:8px}.ui-key i{display:inline-block;width:10px;height:10px;border-radius:3px;background:#0a5a43;margin-right:5px;vertical-align:-1px}.ui-key i.base{background:#c4cfc6}
   .ui-stand{display:grid;gap:8px}.ui-st{border:1px solid #edf1ea;border-radius:12px;padding:11px 12px;background:#fafcf9}.ui-st strong{display:block;font-size:.88rem}
   .ui-st .out{font-size:.8rem;color:#0a5a43;font-weight:800;margin:2px 0 6px}.ui-st .has{font-size:.78rem;color:#4c5e55}.ui-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.ui-tags span{font-size:.7rem;font-weight:800;padding:2px 8px;border-radius:999px;background:#e8f1e6;color:#1d5c37}
-  .ui-years{display:grid;gap:8px}.ui-yr{display:grid;grid-template-columns:120px 1fr 90px;gap:10px;align-items:center;font-size:.85rem}.ui-yr span{text-align:right;font-size:.78rem;color:#4c5e55}
+  .ui-years{display:grid;gap:8px}.ui-yr{display:grid;grid-template-columns:130px 1fr 130px;gap:10px;align-items:center;font-size:.85rem}.ui-yr span{text-align:right;font-size:.78rem;color:#4c5e55}
   .ui-habits{width:100%;border-collapse:collapse;font-size:.84rem}.ui-habits th{text-align:left;color:var(--muted,#667);font-weight:700;padding:6px 4px;border-bottom:1px solid #eef1ee}.ui-habits td{padding:7px 4px;border-bottom:1px solid #f2f4f2}.ui-habits .up{color:#0a5a43;font-weight:800}
   @media(max-width:900px){.ui-grid{grid-template-columns:minmax(0,1fr)}.ui-sk{grid-template-columns:96px 1fr 56px}.ui-yr{grid-template-columns:90px 1fr 76px}}`;
   document.head.appendChild(css);
 
   const rate = x => ({ w: pct(x.iv_with, x.n_with), wo: pct(x.iv_without, x.n_without) });
   const usable = x => x.n_with >= MIN && x.n_without >= MIN;
+  // Rank by the gap, weighted by how many students it rests on, so 6 of 7 beats 4 of 4.
+  const score = x => { const r = rate(x); return (r.w - r.wo) * Math.sqrt(x.n_with); };
+  const ranked = list => list.filter(usable).sort((a, b) => score(b) - score(a));
 
   function advice(d) {
     const tips = [];
-    const skills = d.skills.filter(usable).filter(s => rate(s).w > rate(s).wo);
+    const skills = ranked(d.skills).filter(s => rate(s).w > rate(s).wo);
     skills.slice(0, 2).forEach(s => { const r = rate(s);
       tips.push({ html: `Learn <b>${e(s.name)}</b>. ${s.iv_with} of ${s.n_with} students who list it got an interview (${r.w}%), compared with ${r.wo}% of students who don't.`,
         text: `Learn ${s.name}: ${s.iv_with} of ${s.n_with} students who list it got an interview (${r.w}%), vs ${r.wo}% of those who don't.` }); });
-    d.signals.filter(usable).filter(x => rate(x).w - rate(x).wo >= 5).slice(0, 2).forEach(x => { const r = rate(x);
+    ranked(d.signals).filter(x => rate(x).w - rate(x).wo >= 5).slice(0, 2).forEach(x => { const r = rate(x);
       tips.push({ html: `<b>${e(x.label)}.</b> ${r.w}% of students who do got an interview, compared with ${r.wo}% of those who don't.`, text: `${x.label}: ${r.w}% of students who do got an interview, vs ${r.wo}% of those who don't.` }); });
     const yrs = d.by_year.filter(y => y.connected > 0);
     const first = yrs.find(y => y.interviewed > 0);
@@ -57,8 +60,8 @@
   function html(d) {
     const s = d.summary || {};
     const tips = advice(d);
-    const skills = d.skills.filter(usable).slice(0, 7);
-    const habits = d.signals.filter(usable);
+    const skills = ranked(d.skills).slice(0, 7);
+    const habits = ranked(d.signals);
     const years = d.by_year.filter(y => y.students > 0);
     const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
     const standCard = (x, i) => {
