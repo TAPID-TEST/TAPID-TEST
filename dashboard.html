@@ -1716,7 +1716,8 @@
   function sync(){const v=[...document.querySelectorAll('.dashboard-section')].find(x=>!x.hidden);const n=v?v.dataset.section:'home';const t=editSections.includes(n)?'edit':(n==='outcomes'?'connections':n);document.querySelectorAll('.sd-tabs [data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
     document.querySelectorAll('.dashboard-section:not([data-section=home]):not([data-section=edit]):not([data-section=connections]):not([data-section=messages]):not([data-section=share])').forEach(sec=>{if(!sec.querySelector('.sd-back')){const b=document.createElement('button');b.type='button';b.className='sd-back';b.innerHTML='<i class="fa-solid fa-chevron-left"></i> Back';b.dataset.jump=editSections.includes(sec.dataset.section)&&sec.dataset.section!=='career-fairs'?'edit':'home';sec.prepend(b);}});}
   document.addEventListener('click',()=>setTimeout(sync,0));
-  new MutationObserver(()=>{const a=document.getElementById('messageNavCount'),b=document.getElementById('notificationNavCount');document.getElementById('sdMsgDot').hidden=!a||a.hidden;document.getElementById('sdBellDot').hidden=!b||b.hidden;}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['hidden']});
+  function dots(){const a=document.getElementById('messageNavCount'),b=document.getElementById('notificationNavCount'),m=document.getElementById('sdMsgDot'),n=document.getElementById('sdBellDot');const hm=!a||a.hidden||!(a.textContent||'').trim()||a.textContent.trim()==='0',hn=!b||b.hidden||!(b.textContent||'').trim()||b.textContent.trim()==='0';if(m.hidden!==hm)m.hidden=hm;if(n.hidden!==hn)n.hidden=hn;}
+  setInterval(dots,2000);
   document.getElementById('sdLogout').onclick=()=>document.getElementById('logoutBtn').click();
   function link(){const a=document.getElementById('publicBtn');const h=a&&a.getAttribute('href');if(!h||h==='#'){return setTimeout(link,300);}
     const url=new URL(h,location.href).href.replace(/^https?:\/\/[^/]+\/(?:[^?]*\/)?profile\.html/,'https://tapidcard.com/profile.html');
@@ -1725,7 +1726,7 @@
     if(navigator.share){const s=document.getElementById('sdNativeShare');s.hidden=false;s.onclick=()=>navigator.share({title:'My TapID',url}).catch(()=>{});}
     const p=(typeof currentProfile!=='undefined')?currentProfile:null;
     if(p&&p.card_activated!==true){const card=document.querySelector('.sd-share');if(card&&!card.querySelector('.sd-warn')){const w=document.createElement('div');w.className='sd-warn';w.innerHTML='<strong>Your profile isn\'t public yet.</strong> Activate your card so this link works for recruiters. <a href="card.html">Activate now →</a>';card.querySelector('.sd-link').before(w);}}}
-  window.addEventListener('load',()=>{sync();link();});
+  window.addEventListener('load',()=>{sync();link();dots();});
 })();
 </script>
 </body>
