@@ -133,7 +133,22 @@
           : st.sort === 'start' ? String(F(a).available_start_date || '9999').localeCompare(String(F(b).available_start_date || '9999'))
             : new Date(b.connected_at) - new Date(a.connected_at));
   }
-  const visible = () => sorted(connections.filter(matches));
+  /* One row per student. A student met at two fairs (or saved and also accepted) has two
+     connections; show the furthest-along one and list every place you met them. */
+  const RANKS = { passed: 0, connected: 1, contacted: 2, screening: 3, interview: 4, offer: 5, hired: 6 };
+  function onePerStudent(list) {
+    const by = new Map();
+    for (const c of list) {
+      const cur = by.get(c.student_user_id);
+      const better = !cur || RANKS[colOf(c.candidate_status)] > RANKS[colOf(cur.candidate_status)]
+        || (RANKS[colOf(c.candidate_status)] === RANKS[colOf(cur.candidate_status)] && new Date(c.updated_at || c.connected_at) > new Date(cur.updated_at || cur.connected_at));
+      if (better) by.set(c.student_user_id, c);
+    }
+    return [...by.values()];
+  }
+  const sourcesOf = c => [...new Set(connections.filter(x => x.student_user_id === c.student_user_id).map(fairOf))];
+  const studentTotal = () => new Set(connections.map(c => c.student_user_id)).size;
+  const visible = () => sorted(onePerStudent(connections.filter(matches)));
 
   /* ---------- render ---------- */
   function ownerName(id) { if (!id) return ''; const t = team.find(x => x.user_id === id); return t ? (t.is_me ? 'You' : t.recruiter_name) : 'Teammate'; }
@@ -150,7 +165,7 @@
         <span class="cand-who"><strong>${e(nameOf(c))}${c.rating ? ` <span class="pipe-chip ${e(c.rating)}">${e(RATING[c.rating])}</span>` : ''}${favorites.has(c.student_user_id) ? ' <i class="fa-solid fa-star cand-fav"></i>' : ''}</strong>
           <small>${e([p.major, p.graduation_year ? 'Class of ' + p.graduation_year : p.school_year].filter(Boolean).join(' · '))}</small>
           ${chips ? `<span class="cand-chips">${chips}</span>` : ''}</span>
-        <span class="cand-meta"><span class="cand-stage s-${stage}">${e(STAGE_LABEL[stage])}</span><small>${e(sub)}</small><small class="cand-fairname">${e(fairOf(c))}${c.owner_user_id ? ' · ' + e(ownerName(c.owner_user_id)) : ''}</small></span>
+        <span class="cand-meta"><span class="cand-stage s-${stage}">${e(STAGE_LABEL[stage])}</span><small>${e(sub)}</small><small class="cand-fairname">${e(sourcesOf(c).join(' · '))}${c.owner_user_id ? ' · ' + e(ownerName(c.owner_user_id)) : ''}</small></span>
       </button></div>`;
   }
   function fairSummary(list) {
@@ -166,7 +181,7 @@
     if (st.mode !== 'filter') return;
     const list = visible();
     [...st.selected].forEach(id => { if (!connections.some(c => c.id === id)) st.selected.delete(id); });
-    $c('candCount').textContent = `${list.length} ${list.length === 1 ? 'student' : 'students'}${list.length !== connections.length ? ` of ${connections.length}` : ''}`;
+    $c('candCount').textContent = `${list.length} ${list.length === 1 ? 'student' : 'students'}${list.length !== studentTotal() ? ` of ${studentTotal()}` : ''}`;
     $c('candAll').checked = list.length > 0 && list.every(c => st.selected.has(c.id));
     $c('candBulk').hidden = !st.selected.size; $c('candSelCount').textContent = `${st.selected.size} selected`;
     fairSummary(list);
