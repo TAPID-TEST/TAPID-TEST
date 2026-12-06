@@ -32,8 +32,8 @@
   <p class="subtle cand-sub">Every student you've saved or accepted. Search, filter, move them forward, and export to your hiring system.</p>
   <div class="cand-modes" role="tablist"><button type="button" data-mode="filter" class="on">Search &amp; filter</button><button type="button" data-mode="describe">Describe who you need</button></div>
   <div id="candFilterUi">
-    <label class="candidate-search-wrap"><i class="fa-solid fa-magnifying-glass"></i><input id="candQ" type="search" placeholder="Search name, major, skill, role or note"></label>
-    <div class="cand-filters">
+    <div class="cand-searchrow"><label class="candidate-search-wrap"><i class="fa-solid fa-magnifying-glass"></i><input id="candQ" type="search" placeholder="Search name, major, skill, role or note"></label><button type="button" class="cand-filter-toggle" id="candFilterToggle"><i class="fa-solid fa-sliders"></i> <span>Filters</span></button></div>
+    <div class="cand-filters cand-basic">
       <select data-f="fair"><option value="">All fairs</option></select>
       <select data-f="stage"><option value="">All stages</option>${COLS.map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select>
       <select data-f="rating"><option value="">Any rating</option><option value="strong">Strong</option><option value="maybe">Maybe</option><option value="not_fit">Not a fit</option><option value="none">Not rated</option></select>
@@ -171,6 +171,7 @@
     $c('candBulk').hidden = !st.selected.size; $c('candSelCount').textContent = `${st.selected.size} selected`;
     fairSummary(list);
     const active = Object.values(st.f).filter(Boolean).length + (st.q ? 1 : 0);
+    { const n = Object.values(st.f).filter(Boolean).length; $c('candFilterToggle').querySelector('span').textContent = n ? `Filters (${n})` : 'Filters'; }
     $c('candMoreBtn').textContent = $c('candMore').hidden ? `More filters${countMore() ? ` (${countMore()})` : ''}` : 'Fewer filters';
     if (st.view === 'board') {
       $c('candList').hidden = true; const wrap = $c('candBoardWrap'); wrap.hidden = false;
@@ -188,6 +189,7 @@
   /* ---------- events ---------- */
   $c('candQ').addEventListener('input', ev => { st.q = ev.target.value.trim().toLowerCase(); render(); });
   root.querySelectorAll('[data-f]').forEach(el => el.addEventListener(el.tagName === 'INPUT' && el.type === 'text' ? 'input' : 'change', () => { st.f[el.dataset.f] = el.type === 'checkbox' ? el.checked : el.value; render(); }));
+  $c('candFilterToggle').onclick = () => { root.classList.toggle('show-filters'); };
   $c('candMoreBtn').onclick = () => { $c('candMore').hidden = !$c('candMore').hidden; render(); };
   $c('candSort').onchange = ev => { st.sort = ev.target.value; render(); };
   root.querySelectorAll('[data-view]').forEach(b => b.onclick = () => { st.view = b.dataset.view; root.querySelectorAll('[data-view]').forEach(x => x.classList.toggle('on', x === b)); render(); });
@@ -304,7 +306,9 @@
 
   const css = document.createElement('style');
   css.textContent = `
+  #cand [hidden]{display:none!important}
   #cand .cand-sub{margin:-4px 0 14px}
+  .cand-searchrow{display:flex;gap:8px}.cand-searchrow .candidate-search-wrap{flex:1}.cand-filter-toggle{display:none;flex:none;border:1px solid #dfe6dc;background:#fff;border-radius:12px;padding:0 14px;font-weight:800;color:#15533a;cursor:pointer}
   .cand-modes{display:inline-flex;background:#f1f5ef;border-radius:12px;padding:3px;margin-bottom:12px}.cand-modes button{border:0;background:none;padding:8px 14px;border-radius:9px;font-weight:800;color:#4c5e55;cursor:pointer}.cand-modes button.on{background:#fff;color:#15533a;box-shadow:0 1px 3px rgba(0,0,0,.08)}
   .cand-filters{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.cand-filters select,.cand-filters input[type=text],.cand-filters input[type=month]{flex:1 1 150px;min-width:0;padding:9px 10px;border:1px solid #dfe6dc;border-radius:10px;background:#fff;font:inherit;min-height:40px}
   .cand-more-btn{border:1px dashed #b9c8b6;background:#fff;border-radius:10px;padding:8px 12px;font-weight:800;color:#15533a;cursor:pointer}
@@ -326,7 +330,7 @@
   .cand-dialog{max-width:560px!important;width:min(560px,94vw)!important}.cand-dialog.wide{max-width:min(980px,96vw)!important;width:min(980px,96vw)!important}.cand-dialog .field{display:grid;gap:6px}.cand-dialog textarea,.cand-dialog select{width:100%;padding:10px;border:1px solid #dfe6dc;border-radius:10px;font:inherit}
   .cand-compare{overflow-x:auto}.cand-compare table{width:100%;border-collapse:collapse;font-size:.88rem}.cand-compare th,.cand-compare td{padding:9px 10px;border-bottom:1px solid #edf1ea;text-align:left;vertical-align:top}.cand-compare tbody th{color:#5d6f65;font-weight:700;white-space:nowrap;width:140px}.cand-compare thead th{font-size:.95rem}
   #candDescribe{margin-top:4px}
-  @media(max-width:760px){.cand-meta{max-width:38%}.cand-fairname{display:none}.cand-bar-right{width:100%}.cand-bar-right select{flex:1}.cand-filters select{flex:1 1 45%}}`;
+  @media(max-width:760px){.cand-filter-toggle{display:inline-flex;align-items:center;gap:6px}#cand:not(.show-filters) .cand-basic,#cand:not(.show-filters) .cand-more{display:none!important}#cand .cand-sub,[data-section=students] .section-head .badge,[data-section=students] .section-head span{display:none}.cand-modes{display:flex}.cand-modes button{flex:1;padding:8px 6px;font-size:.85rem}.cand-meta{max-width:38%}.cand-fairname{display:none}.cand-bar-right{width:100%}.cand-bar-right select{flex:1}.cand-filters select{flex:1 1 45%}}`;
   document.head.appendChild(css);
 
   /* Wait for the dashboard's first load, then fetch the extra facts. */
