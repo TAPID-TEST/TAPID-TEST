@@ -2,7 +2,7 @@
   'use strict';
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const number=v=>Number(v||0).toLocaleString();
-  function kpis(items){return items.map(x=>{const content=`<strong>${esc(x.value)}</strong><span>${esc(x.label)}</span>${x.detail?`<small class="kpi-detail" style="display:block;color:var(--muted,#667);font-size:.76rem;margin-top:2px">${esc(x.detail)}</small>`:''}`;return x.href?`<a class="report-kpi kpi-link" href="${esc(x.href)}">${content}</a>`:`<article class="report-kpi">${content}</article>`;}).join('');}
+  function kpis(items){return items.map(x=>{const content=`<strong>${esc(x.value)}</strong><span>${esc(x.label)}</span>${x.detail?`<small class="kpi-detail" style="display:block;color:inherit;opacity:.75;font-size:.76rem;margin-top:4px">${esc(x.detail)}</small>`:''}`;return x.href?`<a class="report-kpi kpi-link" href="${esc(x.href)}">${content}</a>`:`<article class="report-kpi">${content}</article>`;}).join('');}
   function table(headers,rows){return rows.length?`<table class="report-table"><thead><tr>${headers.map(h=>`<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`:'<div class="report-empty">No data yet</div>';}
   function bars(items,denominator){
     if(!items.length)return '<div class="report-empty">No data yet</div>';
