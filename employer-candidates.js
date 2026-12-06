@@ -136,12 +136,15 @@
   /* One row per student. A student met at two fairs (or saved and also accepted) has two
      connections; show the furthest-along one and list every place you met them. */
   const RANKS = { passed: 0, connected: 1, contacted: 2, screening: 3, interview: 4, offer: 5, hired: 6 };
+  // On a tie, keep the record that holds your team's work (rating, notes, owner, reminder), else the original one.
+  const weight = c => (c.rating ? 1 : 0) + (c.private_notes ? 1 : 0) + (c.owner_user_id ? 1 : 0) + (c.next_follow_up_at ? 1 : 0);
   function onePerStudent(list) {
     const by = new Map();
     for (const c of list) {
       const cur = by.get(c.student_user_id);
       const better = !cur || RANKS[colOf(c.candidate_status)] > RANKS[colOf(cur.candidate_status)]
-        || (RANKS[colOf(c.candidate_status)] === RANKS[colOf(cur.candidate_status)] && new Date(c.updated_at || c.connected_at) > new Date(cur.updated_at || cur.connected_at));
+        || (RANKS[colOf(c.candidate_status)] === RANKS[colOf(cur.candidate_status)] && weight(c) > weight(cur))
+        || (RANKS[colOf(c.candidate_status)] === RANKS[colOf(cur.candidate_status)] && weight(c) === weight(cur) && new Date(c.connected_at) < new Date(cur.connected_at));
       if (better) by.set(c.student_user_id, c);
     }
     return [...by.values()];
@@ -181,6 +184,7 @@
     if (st.mode !== 'filter') return;
     const list = visible();
     [...st.selected].forEach(id => { if (!connections.some(c => c.id === id)) st.selected.delete(id); });
+    { const rc = document.getElementById('resultCount'); if (rc) rc.textContent = String(studentTotal()); }
     $c('candCount').textContent = `${list.length} ${list.length === 1 ? 'student' : 'students'}${list.length !== studentTotal() ? ` of ${studentTotal()}` : ''}`;
     $c('candAll').checked = list.length > 0 && list.every(c => st.selected.has(c.id));
     $c('candBulk').hidden = !st.selected.size; $c('candSelCount').textContent = `${st.selected.size} selected`;
