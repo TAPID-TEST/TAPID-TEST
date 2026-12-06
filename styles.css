@@ -2508,7 +2508,7 @@ body.landing-page .assembly-light{background:linear-gradient(110deg,transparent 
 
 /* University portal on phones: one-row header and a swipeable tab row */
 @media (max-width:640px){
-  body[class*="university"] .topbar .nav-actions{display:flex;flex-wrap:nowrap;gap:6px}
+  body[class*="university"] .topbar .nav-actions{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;gap:6px;width:auto!important}
   body[class*="university"] .topbar .nav-actions .btn{padding:7px 10px!important;font-size:.78rem!important;min-height:0!important;white-space:nowrap}
   body[class*="university"] .workspace-nav,body[class*="university"] .report-nav{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;gap:4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   body[class*="university"] .workspace-nav a,body[class*="university"] .report-nav a{flex:none!important;white-space:nowrap;padding:8px 14px!important}
