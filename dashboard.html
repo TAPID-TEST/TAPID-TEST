@@ -8,6 +8,29 @@
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" rel="stylesheet"/>
 <link href="styles.css" rel="stylesheet"/>
 <link rel="stylesheet" href="dashboard-theme.css?v=20261008-grouped-v14"><link rel="stylesheet" href="dashboard-navigation.css?v=20261008-grouped-v14"><link rel="stylesheet" href="career-interests.css?v=20261007-interests-v7"><link rel="stylesheet" href="workspace-polish.css?v=20261008-grouped-v14"><link rel="stylesheet" href="workspace-layout.css?v=20261012-v30"><link rel="stylesheet" href="major-selector.css?v=20261009-v21"><style id="sd-ux">
+.rec-add{margin-top:16px}.rec-add>summary{list-style:none;display:inline-flex;cursor:pointer}.rec-add>summary::-webkit-details-marker{display:none}.rec-add[open]>summary{margin-bottom:14px}
+
+#skillsList{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+#skillsList>*{margin:0!important}
+
+#dash-contact .visibility-grid,[data-section="contact"] .visibility-grid{display:flex!important;flex-wrap:wrap;gap:10px}
+[data-section="contact"] .visibility-grid .toggle-row{flex:1 1 180px;min-height:0!important;padding:12px 14px!important;margin:0!important}
+
+textarea{field-sizing:content}
+#bio{min-height:170px!important;line-height:1.55}
+.dashboard-section textarea:not(#studentMessageBody){min-height:110px}
+#school[readonly]{background:#f3f6f1;color:#3b4d44}
+.sd-count{display:block;text-align:right;color:#6b7c72;font-size:.8rem;margin-top:4px}
+
+.pe2{display:flex!important;gap:20px;align-items:center;padding:18px!important}
+.pe2-avatar{flex:none;width:96px;height:96px;border-radius:20px;overflow:hidden;background:linear-gradient(140deg,#15533a,#267348);display:grid;place-items:center}
+.pe2-avatar img{width:100%;height:100%;object-fit:cover;border-radius:0!important;max-width:none!important}
+.pe2-avatar span{color:#fff;font-weight:900;font-size:2rem}
+.pe2-body{flex:1;min-width:0}.pe2-body h3{margin:0 0 4px}.pe2-body p{margin:0 0 12px}
+.pe2-actions{display:flex;gap:10px;flex-wrap:wrap}.pe2-actions .btn{width:auto!important}
+.pe2-toggle{display:flex;align-items:center;gap:8px;margin-top:12px;font-weight:600;color:#33453b}.pe2-toggle input{width:18px;height:18px;margin:0}
+@media(max-width:520px){.pe2{flex-direction:column;align-items:flex-start}}
+
 .sd-tabs,.sd-bell,.sd-back{display:none}
 .sd-share .sd-link{display:flex;gap:10px;align-items:center;margin-top:6px}
 .sd-share code{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:12px 14px;border-radius:12px;background:#f3f6f1;border:1px solid #e0e7dc;font-size:.92rem;color:#15533a}
@@ -82,12 +105,12 @@
 </section>
 <section class="dashboard-section card" data-section="profile" hidden id="dash-profile">
 <div class="section-head"><div><h2>Basic Profile</h2><p class="subtle">Your academic and professional introduction.</p></div></div>
-<div class="profile-photo-editor"><img id="avatarPreview" class="avatar-preview" alt="Profile photo preview" hidden><div><h3>Profile photo</h3><p class="subtle">Optional. JPG, PNG, or WebP up to 5 MB.</p><input id="avatarFile" type="file" accept="image/jpeg,image/png,image/webp"><label class="toggle-row"><input id="avatarPublic" type="checkbox"><span>Show photo publicly</span></label><div class="form-actions"><button id="uploadAvatar" class="btn btn-secondary" type="button">Upload Photo</button><button id="deleteAvatar" class="btn btn-danger" type="button">Remove Photo</button></div></div></div>
+<div class="profile-photo-editor pe2"><div class="pe2-avatar"><img id="avatarPreview" class="avatar-preview" alt="Profile photo preview" hidden><span id="avatarInitials" aria-hidden="true"></span></div><div class="pe2-body"><h3>Profile photo</h3><p class="subtle">A clear, friendly headshot helps recruiters remember you. JPG, PNG or WebP, up to 5 MB.</p><input id="avatarFile" type="file" accept="image/jpeg,image/png,image/webp" hidden><div class="pe2-actions"><button id="choosePhoto" class="btn btn-primary" type="button">Upload photo</button><button id="deleteAvatar" class="btn btn-secondary" type="button" hidden>Remove</button><button id="uploadAvatar" type="button" hidden>Upload</button></div><label class="pe2-toggle"><input id="avatarPublic" type="checkbox"><span>Show photo on my public profile</span></label></div></div>
 <form id="profileForm">
 <div class="form-grid"><div class="field"><label for="firstName">First name</label><input id="firstName" required=""/></div><div class="field"><label for="lastName">Last name</label><input id="lastName" required=""/></div></div>
 <div class="field"><label for="username">TapID username</label><input autocapitalize="none" id="username" required="" spellcheck="false"/><div class="help" hidden="" id="usernameLockHelp">Locked after card activation so the NFC/QR URL stays permanent.</div></div>
-<div class="field"><label for="school">University</label><input id="school" required=""/></div>
-<div class="field"><label for="major">Major</label><input id="majorSearch" type="search" placeholder="Search Cal Poly majors" aria-label="Search majors" autocomplete="off"><select id="major" required><option value="">Choose your major</option></select><label for="majorCollege">College · automatically assigned</label><input id="majorCollege" readonly placeholder="Select a major to see your college" aria-label="Assigned college"><small class="subtle">Select your official program. If your previous entry is not recognized, confirm it here.</small></div>
+<div class="field"><label for="school">University</label><input id="school" required="" readonly/></div>
+<div class="field"><label for="major">Major</label><input id="majorSearch" type="search" placeholder="Search Cal Poly majors" aria-label="Search majors" autocomplete="off"><select id="major" required><option value="">Choose your major</option></select><label for="majorCollege">College · automatically assigned</label><input id="majorCollege" readonly placeholder="Select a major to see your college" aria-label="Assigned college"><small class="subtle">Pick your major from Cal Poly's official list.</small></div>
 <div class="form-grid"><div class="field"><label for="schoolYear">Year in school</label><select id="schoolYear" required=""><option value="">Select…</option><option>Freshman</option><option>Sophomore</option><option>Junior</option><option>Senior</option><option>Graduate Student</option><option>Alumni</option></select></div><div class="field"><label for="graduationYear">Graduation year</label><input id="graduationYear" max="2100" min="2000" required="" type="number"/></div></div>
 <div class="field" id="alumniSinceField" hidden><label for="alumniSince">Alumni since</label><input id="alumniSince" max="2100" min="1900" type="number"/><div class="help">Keeps your TapID useful after graduation while preserving your permanent profile URL.</div></div>
 <div class="field"><label for="bio">Short bio</label><textarea id="bio" maxlength="700"></textarea></div>
@@ -121,7 +144,7 @@
 <div class="section-head"><div><h2>Résumé</h2><p class="subtle" id="resumeStatus">Checking résumé…</p></div></div>
 <input accept="application/pdf,.pdf" class="hidden-input" id="resumeFile" type="file"/>
 <div class="action-row"><button class="btn btn-primary" id="resumeActionBtn" type="button">Upload Résumé</button><button class="btn btn-secondary" hidden id="viewResumeBtn" type="button">View Résumé</button><button class="btn btn-danger" hidden="" id="deleteResumeBtn" type="button">Delete Résumé</button></div>
-<p class="help">PDF only. The public profile shows “Résumé not available” until one is uploaded.</p>
+<p class="help">PDF only. Recruiters can open it with one tap from your profile.</p>
 </section>
 <section class="dashboard-section card" data-section="links" hidden="" id="dash-links">
 <div class="section-head"><div><h2>Professional &amp; Social Links</h2><p class="subtle">Add LinkedIn, Instagram, GitHub, a portfolio, or any other link you want to share.</p></div><button class="btn btn-secondary" id="addLinkBtn" type="button">+ Add Link</button></div>
@@ -129,7 +152,7 @@
 <div class="inline-empty" id="linksEmpty">No links added yet.</div>
 </section>
 <section class="dashboard-section card" data-section="experience" hidden="" id="dash-experience">
-<div class="section-head"><div><h2>Beyond the Résumé</h2><p class="subtle">Document the context, work, problems, accomplishments, and lessons that do not fit on a one-page résumé.</p></div><button class="btn btn-secondary" id="addExperienceBtn" type="button">+ Add Experience</button></div>
+<div class="section-head"><div><h2>Experience</h2><p class="subtle">Jobs, internships and work. Go deeper than your résumé: what you did, the problems you solved, and what you learned.</p></div><button class="btn btn-secondary" id="addExperienceBtn" type="button">+ Add Experience</button></div>
 <div class="item-list" id="experiencesList"></div>
 <div class="inline-empty" id="experiencesEmpty">No experiences added yet.</div>
 </section>
@@ -139,7 +162,7 @@
 <div class="inline-empty" id="projectsEmpty">No projects added yet.</div>
 </section>
 <section class="dashboard-section card" data-section="skills" hidden="" id="dash-skills">
-<div class="section-head"><div><h2>Skills &amp; Evidence</h2><p class="subtle">List a skill, then connect it to the experiences and projects where you actually used it.</p></div><button class="btn btn-secondary" id="addSkillBtn" type="button">+ Add Skill</button></div>
+<div class="section-head"><div><h2>Skills</h2><p class="subtle">List a skill, then connect it to the experiences and projects where you actually used it.</p></div><button class="btn btn-secondary" id="addSkillBtn" type="button">+ Add Skill</button></div>
 <div class="item-list" id="skillsList"></div>
 <div class="inline-empty" id="skillsEmpty">No skills added yet.</div>
 </section>
@@ -153,7 +176,7 @@
 <div class="item-list" id="certificationsList"></div>
 <div class="inline-empty" id="certificationsEmpty">No certifications added yet.</div>
 </section>
-<section class="dashboard-section card" data-section="recommendations" hidden id="dash-recommendations"><div class="section-head"><div><h2>Letters of Recommendation</h2><p class="subtle">Upload the original PDF letter and identify the person who wrote it.</p></div></div><form id="dashboardRecommendationForm"><div class="form-grid"><div class="field"><label for="dashboardAuthorName">Writer’s name</label><input id="dashboardAuthorName" required></div><div class="field"><label for="dashboardAuthorEmail">Writer’s contact email</label><input id="dashboardAuthorEmail" type="email" required></div></div><div class="form-grid"><div class="field"><label for="dashboardAuthorTitle">Title or position</label><input id="dashboardAuthorTitle" required placeholder="Professor, Project Manager, Supervisor"></div><div class="field"><label for="dashboardAuthorOrganization">Organization</label><input id="dashboardAuthorOrganization" placeholder="University or company"></div></div><div class="field"><label for="dashboardRelationship">Relationship to you</label><input id="dashboardRelationship" placeholder="Professor, internship supervisor, mentor…"></div><div class="field"><label for="dashboardRecommendationParent">Related experience or project</label><select id="dashboardRecommendationParent"><option value="">General professional recommendation</option></select></div><div class="field"><label for="dashboardRecommendationLetter">Recommendation letter (PDF)</label><input id="dashboardRecommendationLetter" type="file" accept="application/pdf,.pdf" required><div class="help">PDF only, up to 10 MB. The writer’s contact information is stored for reference but is not displayed publicly.</div></div><label class="toggle-row"><input id="dashboardRecommendationPublic" type="checkbox"><span>Show this letter on my public profile</span></label><button class="btn btn-primary" type="submit">Upload Letter</button></form><div class="dashboard-subsection"><h3>Your recommendation letters</h3><div id="dashboardRecommendationList" class="item-list"></div><div id="dashboardRecommendationEmpty" class="inline-empty"><strong>No recommendation letters yet.</strong><br>Upload an original PDF letter when a professor, supervisor, or mentor provides one.</div></div></section>
+<section class="dashboard-section card" data-section="recommendations" hidden id="dash-recommendations"><div class="section-head"><div><h2>Recommendations</h2><p class="subtle">Upload the original PDF letter and identify the person who wrote it.</p></div></div><div class="dashboard-subsection"><h3>Your recommendation letters</h3><div id="dashboardRecommendationList" class="item-list"></div><div id="dashboardRecommendationEmpty" class="inline-empty"><strong>No recommendation letters yet.</strong><br>Upload an original PDF letter when a professor, supervisor, or mentor provides one.</div></div><details class="rec-add"><summary class="btn btn-secondary">+ Add a letter</summary><form id="dashboardRecommendationForm"><div class="form-grid"><div class="field"><label for="dashboardAuthorName">Writer’s name</label><input id="dashboardAuthorName" required></div><div class="field"><label for="dashboardAuthorEmail">Writer’s contact email</label><input id="dashboardAuthorEmail" type="email" required></div></div><div class="form-grid"><div class="field"><label for="dashboardAuthorTitle">Title or position</label><input id="dashboardAuthorTitle" required placeholder="Professor, Project Manager, Supervisor"></div><div class="field"><label for="dashboardAuthorOrganization">Organization</label><input id="dashboardAuthorOrganization" placeholder="University or company"></div></div><div class="field"><label for="dashboardRelationship">Relationship to you</label><input id="dashboardRelationship" placeholder="Professor, internship supervisor, mentor…"></div><div class="field"><label for="dashboardRecommendationParent">Related experience or project</label><select id="dashboardRecommendationParent"><option value="">General professional recommendation</option></select></div><div class="field"><label for="dashboardRecommendationLetter">Recommendation letter (PDF)</label><input id="dashboardRecommendationLetter" type="file" accept="application/pdf,.pdf" required><div class="help">PDF only, up to 10 MB. The writer’s contact information is stored for reference but is not displayed publicly.</div></div><label class="toggle-row"><input id="dashboardRecommendationPublic" type="checkbox"><span>Show this letter on my public profile</span></label><button class="btn btn-primary" type="submit">Upload Letter</button></form></details></section>
 <section class="dashboard-section connections-card card" data-section="connections" hidden="" id="dash-connections">
 <div class="section-head"><div><h2>My Connections</h2><button type="button" class="text-action" data-jump="outcomes">Recruiting updates</button><p class="subtle">People who voluntarily shared their information after tapping your TapID. Connection notes are private to you.</p></div><span class="badge" id="connectionCount">0</span></div>
 <div class="connections-list" id="connectionsList"></div>
@@ -406,8 +429,11 @@
 
     async function renderAvatar() {
       const img = document.getElementById('avatarPreview');
-      if (!currentProfile?.avatar_path) { img.hidden = true; img.removeAttribute('src'); return; }
-      try { img.src = await tapid.signedFileUrl('avatars', currentProfile.avatar_path); img.hidden = false; }
+      const ini=document.getElementById('avatarInitials'),del=document.getElementById('deleteAvatar'),pick=document.getElementById('choosePhoto');
+      if(ini)ini.textContent=((currentProfile?.first_name||'')[0]||'')+((currentProfile?.last_name||'')[0]||'');
+      if(del)del.hidden=!currentProfile?.avatar_path; if(pick)pick.textContent=currentProfile?.avatar_path?'Change photo':'Upload photo';
+      if (!currentProfile?.avatar_path) { img.hidden = true; img.removeAttribute('src'); if(ini)ini.hidden=false; return; }
+      try { img.src = await tapid.signedFileUrl('avatars', currentProfile.avatar_path); img.hidden = false; if(ini)ini.hidden=true; }
       catch { img.hidden = true; }
     }
 
@@ -483,7 +509,7 @@
       const start = fmt(startDate);
       const end = isCurrent ? 'Present' : fmt(endDate);
       if (start && end) return `${start} – ${end}`;
-      return start || end || 'Dates not listed';
+      return start || end || '';
     }
 
     function renderExperiences() {
@@ -496,7 +522,7 @@
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'editable-item content-editable-item';
-        button.innerHTML = `<span class="content-icon"><i class="fa-solid fa-briefcase"></i></span><span class="editable-copy"><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml([item.company, formatDateRange(item.start_date, item.end_date, item.is_current)].filter(Boolean).join(' · '))}</small><small>${mediaCount ? `${mediaCount} image${mediaCount === 1 ? '' : 's'}` : 'No media'}</small></span><span class="item-state">${item.is_featured ? 'Featured · ' : ''}${item.is_public ? 'Public' : 'Hidden'} · Edit</span>`;
+        button.innerHTML = `<span class="content-icon"><i class="fa-solid fa-briefcase"></i></span><span class="editable-copy"><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml([item.company, formatDateRange(item.start_date, item.end_date, item.is_current)].filter(Boolean).join(' · '))}</small><small>${mediaCount ? `${mediaCount} image${mediaCount === 1 ? '' : 's'}` : 'No photos yet'}</small></span><span class="item-state">${item.is_featured ? 'Featured · ' : ''}${item.is_public ? 'Public' : 'Hidden'} · Edit</span>`;
         button.addEventListener('click', () => openExperienceDialog(item));
         list.appendChild(button);
       });
@@ -512,7 +538,7 @@
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'editable-item content-editable-item';
-        button.innerHTML = `<span class="content-icon"><i class="fa-solid fa-diagram-project"></i></span><span class="editable-copy"><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml([item.course_or_org, formatDateRange(item.start_date, item.end_date)].filter(Boolean).join(' · '))}</small><small>${mediaCount ? `${mediaCount} image${mediaCount === 1 ? '' : 's'}` : 'No media'}</small></span><span class="item-state">${item.is_featured ? 'Featured · ' : ''}${item.is_public ? 'Public' : 'Hidden'} · Edit</span>`;
+        button.innerHTML = `<span class="content-icon"><i class="fa-solid fa-diagram-project"></i></span><span class="editable-copy"><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml([item.course_or_org, formatDateRange(item.start_date, item.end_date)].filter(Boolean).join(' · '))}</small><small>${mediaCount ? `${mediaCount} image${mediaCount === 1 ? '' : 's'}` : 'No photos yet'}</small></span><span class="item-state">${item.is_featured ? 'Featured · ' : ''}${item.is_public ? 'Public' : 'Hidden'} · Edit</span>`;
         button.addEventListener('click', () => openProjectDialog(item));
         list.appendChild(button);
       });
@@ -532,7 +558,7 @@
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'editable-item content-editable-item';
-        button.innerHTML = `<span class="content-icon"><i class="fa-solid fa-bolt"></i></span><span class="editable-copy"><strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(item.category || 'Uncategorized')} · ${count} evidence link${count === 1 ? '' : 's'}</small></span><span class="item-state">${item.is_public ? 'Public' : 'Hidden'} · Edit</span>`;
+        button.innerHTML = `<span class="content-icon"><i class="fa-solid fa-bolt"></i></span><span class="editable-copy"><strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(item.category || 'Skill')}${count ? ` · used in ${count} ${count === 1 ? 'place' : 'places'}` : ' · not linked to any work yet'}</small></span><span class="item-state">${item.is_public ? 'Public' : 'Hidden'} · Edit</span>`;
         button.addEventListener('click', () => openSkillDialog(item));
         list.appendChild(button);
       });
@@ -1267,12 +1293,14 @@
 
     const readinessDialog=document.getElementById('readinessDialog'),progressBar=document.querySelector('.profile-progress'),progressCopy=document.querySelector('.profile-progress-copy');[progressBar,progressCopy].forEach(control=>{control.setAttribute('role','button');control.setAttribute('tabindex','0');control.setAttribute('aria-label','Open profile readiness checklist');control.addEventListener('click',()=>readinessDialog.showModal());control.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();readinessDialog.showModal();}});});document.getElementById('closeReadiness').addEventListener('click',()=>readinessDialog.close());document.getElementById('closeReadinessBottom').addEventListener('click',()=>readinessDialog.close());
 
+    document.getElementById('choosePhoto').addEventListener('click',()=>document.getElementById('avatarFile').click());
+    document.getElementById('avatarFile').addEventListener('change',e=>{if(e.target.files?.length)document.getElementById('uploadAvatar').click();});
     document.getElementById('uploadAvatar').addEventListener('click', async () => {
       const file = document.getElementById('avatarFile').files?.[0];
       if (!file) return tapid.setMessage(message, 'Choose an image first.', 'error');
       if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024) return tapid.setMessage(message, 'Use a JPG, PNG, or WebP image no larger than 5 MB.', 'error');
       const button = document.getElementById('uploadAvatar');
-      tapid.setBusy(button, true, 'Uploading…');
+      tapid.setBusy(button, true, 'Uploading…'); const pickBtn=document.getElementById('choosePhoto'); pickBtn.disabled=true; pickBtn.textContent='Uploading…';
       try {
         const ext = file.name.split('.').pop().toLowerCase();
         const path = `${currentUser.id}/avatar.${ext}`;
@@ -1285,7 +1313,7 @@
         document.getElementById('avatarFile').value = '';
         tapid.setMessage(message, 'Profile photo saved.', 'success');
       } catch (error) { tapid.setMessage(message, error.message, 'error'); }
-      finally { tapid.setBusy(button, false); }
+      finally { tapid.setBusy(button, false); document.getElementById('choosePhoto').disabled=false; renderAvatar(); }
     });
 
     document.getElementById('avatarPublic').addEventListener('change', async event => {
@@ -1726,7 +1754,8 @@
     if(navigator.share){const s=document.getElementById('sdNativeShare');s.hidden=false;s.onclick=()=>navigator.share({title:'My TapID',url}).catch(()=>{});}
     const p=(typeof currentProfile!=='undefined')?currentProfile:null;
     if(p&&p.card_activated!==true){const card=document.querySelector('.sd-share');if(card&&!card.querySelector('.sd-warn')){const w=document.createElement('div');w.className='sd-warn';w.innerHTML='<strong>Your profile isn\'t public yet.</strong> Activate your card so this link works for recruiters. <a href="card.html">Activate now →</a>';card.querySelector('.sd-link').before(w);}}}
-  window.addEventListener('load',()=>{sync();link();dots();});
+  function counter(){const b=document.getElementById('bio');if(!b||b.nextElementSibling?.classList?.contains('sd-count'))return;const c=document.createElement('small');c.className='sd-count';const up=()=>c.textContent=`${b.value.length} / ${b.maxLength} characters`;b.after(c);b.addEventListener('input',up);setTimeout(up,1500);setTimeout(up,4000);}
+  window.addEventListener('load',()=>{sync();link();dots();counter();});
 })();
 </script>
 </body>

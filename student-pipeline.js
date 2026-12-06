@@ -33,7 +33,7 @@
       <div class="sp-list">${rows.map(r => {
         const cls = r.status_label === 'Offer received' ? 'offer' : r.status_label === 'Offer accepted' ? 'ok' : '';
         const extra = r.interview_at ? ' · ' + when(r.interview_at) : '';
-        return `<div class="sp-item"><span><strong>${e(r.company_name)}</strong><br><small>${e(r.event_name && r.event_name !== 'Direct connection' ? 'Met at ' + r.event_name : 'Direct connection')} · ${e(day(r.connected_at))}</small></span><span class="sp-badge ${cls}">${e(r.status_label + extra)}</span></div>`;
+        return `<div class="sp-item"><span><strong>${e(r.company_name)}</strong><br><small>${e(r.event_name && r.event_name !== 'Direct connection' ? '' + r.event_name : 'Direct connection')} · Connected ${e(day(r.connected_at))}</small></span><span class="sp-badge ${cls}">${e(r.status_label + extra)}</span></div>`;
       }).join('') || '<div class="inline-empty">Nothing yet. When a recruiter views or saves your profile, you will see it here.</div>'}</div>`;
     card.querySelectorAll('[data-offer]').forEach(box => box.querySelectorAll('[data-resp]').forEach(b => b.onclick = async () => {
       const accept = b.dataset.resp === 'accept';
