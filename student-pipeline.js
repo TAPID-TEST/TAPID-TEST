@@ -19,7 +19,12 @@
     const home = document.getElementById('dash-home'); if (!home || !window.tapid) return;
     const [conn, stats] = await Promise.all([tapid.client.rpc('my_employer_connections'), tapid.client.rpc('my_profile_stats')]);
     if (conn.error) return;
-    const rows = conn.data || [], s = stats.data || {};
+    // One row per company: keep the furthest-along connection (offer > interview > conversation > connected) and list every place you met.
+    const RANK = r => r.offer_pending ? 5 : /accepted/i.test(r.status_label || '') ? 6 : /offer/i.test(r.status_label || '') ? 4 : r.interview_at ? 3 : /conversation|contacted|review/i.test(r.status_label || '') ? 2 : 1;
+    const byCo = new Map();
+    for (const r of conn.data || []) { const cur = byCo.get(r.company_id); const met = new Set([...(cur?._met || []), r.event_name && r.event_name !== 'Direct connection' ? r.event_name : 'Direct connection']);
+      const keep = !cur || RANK(r) > RANK(cur) ? r : cur; byCo.set(r.company_id, { ...keep, _met: [...met] }); }
+    const rows = [...byCo.values()], s = stats.data || {};
     let card = document.getElementById('studentPipelineCard');
     if (!card) { card = document.createElement('section'); card.id = 'studentPipelineCard'; card.className = 'card sp-card'; home.prepend(card); }
     const quiet = !rows.length && !(s.views_total > 0);
@@ -27,13 +32,13 @@
     const offers = rows.filter(r => r.offer_pending);
     card.innerHTML = `<div class="sp-head"><h2>Your activity</h2><small class="subtle">Only you see this</small></div>
       <div class="sp-stats"><div class="sp-stat"><strong>${s.views_total || 0}</strong><small>profile views</small></div><div class="sp-stat"><strong>${s.recruiter_views || 0}</strong><small>views by recruiters</small></div><div class="sp-stat"><strong>${rows.length}</strong><small>employer connections</small></div></div>
-      ${offers.map(o => `<div class="sp-offer" data-offer="${o.id}"><div><strong>${e(o.company_name)} offered you a ${e(OFFER[o.offer_type] || 'position')}</strong><br><small>${o.offer_start_date ? 'Starts ' + e(day(o.offer_start_date)) + ' · ' : ''}${o.offer_deadline ? 'Decide by ' + e(day(o.offer_deadline)) : 'No deadline set'}</small></div>
+      ${offers.map(o => `<div class="sp-offer" data-offer="${o.id}"><div><strong>${e(o.company_name)} offered you ${/^[aeiou]/i.test(OFFER[o.offer_type] || 'position') ? 'an' : 'a'} ${e(OFFER[o.offer_type] || 'position')}</strong><br><small>${o.offer_start_date ? 'Starts ' + e(day(o.offer_start_date)) + ' · ' : ''}${o.offer_deadline ? 'Decide by ' + e(day(o.offer_deadline)) : 'No deadline set'}</small></div>
         <small class="subtle">Confirm here once you've decided. Accepting records a verified outcome with Cal Poly Career Services.</small>
         <div class="row"><button class="btn btn-primary" data-resp="accept">I accepted this offer</button><button class="btn btn-secondary" data-resp="decline">I declined</button></div><div class="message" hidden></div></div>`).join('')}
       <div class="sp-list">${rows.map(r => {
         const cls = r.status_label === 'Offer received' ? 'offer' : r.status_label === 'Offer accepted' ? 'ok' : '';
         const extra = r.interview_at ? ' · ' + when(r.interview_at) : '';
-        return `<div class="sp-item"><span><strong>${e(r.company_name)}</strong><br><small>${e(r.event_name && r.event_name !== 'Direct connection' ? '' + r.event_name : 'Direct connection')} · Connected ${e(day(r.connected_at))}</small></span><span class="sp-badge ${cls}">${e(r.status_label + extra)}</span></div>`;
+        return `<div class="sp-item"><span><strong>${e(r.company_name)}</strong><br><small>${e(r._met.join(' · '))} · Connected ${e(day(r.connected_at))}</small></span><span class="sp-badge ${cls}">${e(r.status_label + extra)}</span></div>`;
       }).join('') || '<div class="inline-empty">Nothing yet. When a recruiter views or saves your profile, you will see it here.</div>'}</div>`;
     card.querySelectorAll('[data-offer]').forEach(box => box.querySelectorAll('[data-resp]').forEach(b => b.onclick = async () => {
       const accept = b.dataset.resp === 'accept';

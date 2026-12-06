@@ -1285,7 +1285,8 @@ textarea{field-sizing:content}
     async function loadStudentMessages(){
       const connectionsResult=await tapid.client.rpc('my_employer_connections');
       if(connectionsResult.error)throw connectionsResult.error;
-      currentEmployerConnections=connectionsResult.data||[];
+      // One conversation per company, even if the student connected with it more than once (e.g. two fairs).
+      currentEmployerConnections=[...new Map((connectionsResult.data||[]).map(item=>[item.company_id,item])).values()];
       const companyIds=[...new Set(currentEmployerConnections.map(item=>item.company_id))];
       currentMessageCompanies=new Map();currentStudentMessages=[];
       if(companyIds.length){
@@ -1802,7 +1803,7 @@ textarea{field-sizing:content}
     document.getElementById('logoutBtn').addEventListener('click', async () => { await tapid.client.auth.signOut(); window.location.replace('login.html'); });
     init();
   </script>
-  <script src="student-pipeline.js?v=20261205-ux2"></script>
+  <script src="student-pipeline.js?v=20261206-s3"></script>
 
 <nav class="sd-tabs" aria-label="Main">
 <button type="button" data-jump="home" data-tab="home"><i class="fa-solid fa-house"></i><span>Home</span></button>
