@@ -226,7 +226,7 @@
       return [nameOf(c), ct.email || '', ct.phone || '', p.major, p.graduation_year, p.school_year, (f.opportunity_types || []).join('; '), (f.desired_roles || []).join('; '), f.available_start_date || '', (f.preferred_locations || []).join('; '), f.willing_to_relocate ? 'Yes' : '', f.gpa ?? '', AUTH[f.work_authorization] || '', STAGE_LABEL[colOf(c.candidate_status)], RATING[c.rating] || '', ownerName(c.owner_user_id), fairOf(c), (c.connected_at || '').slice(0, 10), (c.first_contacted_at || '').slice(0, 10), c.interview_at ? new Date(c.interview_at).toLocaleString() : '', c.interview_result || '', c.offer_type || '', c.offer_deadline || '', c.student_response || '', c.private_notes || '', p.username ? site + encodeURIComponent(p.username) : ''].map(q).join(','); });
     const blob = new Blob(['﻿' + [cols.join(','), ...rows].join('\r\n')], { type: 'text/csv;charset=utf-8' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-    a.download = `TapID-candidates-${(company?.name || 'export').replace(/[^a-z0-9]+/gi, '-')}-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `TapID-candidates-${(company?.name || 'export').replace(/[^a-z0-9]+/gi, '-')}-${new Date().toLocaleDateString('en-CA')}.csv`;
     document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   }
 
@@ -323,7 +323,7 @@
   .cand-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}.cand-chip{font-size:.72rem;font-weight:800;padding:3px 8px;border-radius:999px;background:#e8f1e6;color:#1d5c37}.cand-chip.soft{background:#f1f4f0;color:#4d6157}
   .cand-meta{display:grid;justify-items:end;gap:2px;text-align:right;flex:none;max-width:42%}.cand-meta small{color:#6b7c72;font-size:.76rem}.cand-fairname{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .cand-stage{font-size:.74rem;font-weight:900;padding:4px 10px;border-radius:999px;background:#eef2ec;color:#33453b}.cand-stage.s-contacted{background:#e6efff;color:#2b4f99}.cand-stage.s-screening{background:#f3ecff;color:#5b3d99}.cand-stage.s-interview{background:#e5f4ea;color:#1d6b3e}.cand-stage.s-offer{background:#fff3d6;color:#8a5f00}.cand-stage.s-hired{background:#15533a;color:#fff}.cand-stage.s-passed{background:#f4ecec;color:#7a3a3a}
-  .cand-dialog{max-width:560px}.cand-dialog.wide{max-width:min(980px,96vw)}.cand-dialog .field{display:grid;gap:6px}.cand-dialog textarea,.cand-dialog select{width:100%;padding:10px;border:1px solid #dfe6dc;border-radius:10px;font:inherit}
+  .cand-dialog{max-width:560px!important;width:min(560px,94vw)!important}.cand-dialog.wide{max-width:min(980px,96vw)!important;width:min(980px,96vw)!important}.cand-dialog .field{display:grid;gap:6px}.cand-dialog textarea,.cand-dialog select{width:100%;padding:10px;border:1px solid #dfe6dc;border-radius:10px;font:inherit}
   .cand-compare{overflow-x:auto}.cand-compare table{width:100%;border-collapse:collapse;font-size:.88rem}.cand-compare th,.cand-compare td{padding:9px 10px;border-bottom:1px solid #edf1ea;text-align:left;vertical-align:top}.cand-compare tbody th{color:#5d6f65;font-weight:700;white-space:nowrap;width:140px}.cand-compare thead th{font-size:.95rem}
   #candDescribe{margin-top:4px}
   @media(max-width:760px){.cand-meta{max-width:38%}.cand-fairname{display:none}.cand-bar-right{width:100%}.cand-bar-right select{flex:1}.cand-filters select{flex:1 1 45%}}`;
