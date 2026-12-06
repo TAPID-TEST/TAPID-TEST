@@ -8,6 +8,10 @@
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" rel="stylesheet"/>
 <link href="styles.css?v=20261206-ux6" rel="stylesheet"/>
 <link rel="stylesheet" href="dashboard-theme.css?v=20261008-grouped-v14"><link rel="stylesheet" href="dashboard-navigation.css?v=20261008-grouped-v14"><link rel="stylesheet" href="career-interests.css?v=20261007-interests-v7"><link rel="stylesheet" href="workspace-polish.css?v=20261008-grouped-v14"><link rel="stylesheet" href="workspace-layout.css?v=20261012-v30"><link rel="stylesheet" href="major-selector.css?v=20261009-v21"><style id="sd-ux">
+/* Sidebar fits its content instead of stretching to the bottom of the screen */
+@media (min-width:861px){body.student-dashboard-page .dashboard-sidebar{bottom:auto!important;height:auto!important}
+body.student-dashboard-page .dashboard-sidebar .sidebar-divider{margin-top:10px!important}}
+
 .ci-structured{display:grid;gap:14px;margin-bottom:18px;padding-bottom:18px;border-bottom:1px solid #edf1ea}
 .ci-types{display:flex;flex-wrap:wrap;gap:8px}.ci-types label{display:inline-flex;align-items:center;cursor:pointer}.ci-types input{position:absolute;opacity:0;pointer-events:none}
 .ci-types span{padding:8px 14px;border-radius:999px;border:1.5px solid #dfe6dc;background:#fff;font-weight:700;color:#33453b}.ci-types input:checked+span{background:#15533a;border-color:#15533a;color:#fff}.ci-types input:focus-visible+span{outline:2px solid #dfa91d}
@@ -33,7 +37,7 @@ body.student-dashboard-page #message.message:not([hidden]){position:fixed;left:5
 .conv-search{width:100%;margin:0 0 8px;padding:10px 12px;border:1px solid #dfe6dc;border-radius:10px}
 #studentConversationList{max-height:560px;overflow-y:auto}.conversation-item .conv-main{flex:1;min-width:0}.conversation-item .conv-main small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.conv-time{color:#7a8a80;font-size:.75rem;white-space:nowrap;align-self:flex-start;margin-top:3px}
 
-.pf-row{display:flex;align-items:stretch;gap:8px}.pf-row>.editable-item{flex:1;min-width:0}
+.pf-row{display:flex;align-items:center;gap:8px;touch-action:pan-y}.pf-grip{display:flex;align-items:center;gap:6px;cursor:grab;touch-action:none;user-select:none;padding:8px 4px;color:#8a9a90;flex:none}.pf-grip:active{cursor:grabbing}.pf-num{min-width:24px;height:24px;border-radius:999px;background:#eef3ef;color:#1d4d39;font-weight:800;font-size:.78rem;display:grid;place-items:center}.pf-row.dragging{opacity:.85}.pf-row.dragging>.editable-item{box-shadow:0 8px 24px rgba(16,58,40,.18);border-color:#15533a!important}.pf-star{width:36px;height:36px;border-radius:10px;border:1px solid #e0e7dc;background:#fff;color:#4c5e55;cursor:pointer;display:grid;place-items:center;flex:none}.pf-star:disabled{opacity:.35;cursor:not-allowed}.pf-hint{margin:0 0 10px;font-size:.82rem;color:var(--muted,#667)}.pf-hint i{color:#1d4d39;margin:0 2px}.pf-divider{font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#8a6a10;margin:4px 0 2px 34px}.pf-divider.pf-rest{color:var(--muted,#667);margin-top:10px}.pf-row>.editable-item{flex:1;min-width:0}
 .pf-ctrl{display:flex;flex-direction:column;gap:4px;justify-content:center}.pf-ctrl button{width:34px;height:30px;border-radius:9px;border:1px solid #e0e7dc;background:#fff;color:#4c5e55;cursor:pointer;display:grid;place-items:center}
 .pf-ctrl button:hover:not(:disabled){border-color:#15533a;color:#15533a}.pf-ctrl button:disabled{opacity:.35;cursor:not-allowed}.pf-star.on{background:#fff6e0!important;border-color:#e6c25a!important;color:#b8860b!important}
 .pf-row.is-featured>.editable-item{border-color:#e6c25a!important;background:#fffdf6!important}
@@ -560,15 +564,43 @@ textarea{field-sizing:content}
 
 
     function sortPortfolio(arr){return [...arr].sort((a,b)=>(Number(Boolean(b.is_featured&&b.is_public))-Number(Boolean(a.is_featured&&a.is_public)))||((a.sort_order??0)-(b.sort_order??0))||(a.id-b.id));}
-    function portfolioRow(kind,item,button){
-      const wrap=document.createElement('div');wrap.className='pf-row'+(item.is_featured&&item.is_public?' is-featured':'');
-      const ctr=document.createElement('div');ctr.className='pf-ctrl';
-      const featured=Boolean(item.is_featured&&item.is_public);
-      ctr.innerHTML=`<button type="button" class="pf-star ${featured?'on':''}" title="${featured?'Remove from featured':(item.is_public?'Feature on my profile':'Make it public to feature it')}" ${item.is_public?'':'disabled'} aria-label="${featured?'Unfeature':'Feature'}"><i class="fa-${featured?'solid':'regular'} fa-star"></i></button><button type="button" class="pf-up" title="Move up" aria-label="Move up"><i class="fa-solid fa-chevron-up"></i></button><button type="button" class="pf-down" title="Move down" aria-label="Move down"><i class="fa-solid fa-chevron-down"></i></button>`;
-      ctr.querySelector('.pf-star').onclick=()=>movePortfolio(kind,item,'star');
-      ctr.querySelector('.pf-up').onclick=()=>movePortfolio(kind,item,-1);
-      ctr.querySelector('.pf-down').onclick=()=>movePortfolio(kind,item,1);
-      wrap.append(button,ctr);return wrap;
+    function portfolioRow(kind,item,button,index){
+      const wrap=document.createElement('div');const featured=Boolean(item.is_featured&&item.is_public);
+      wrap.className='pf-row'+(featured?' is-featured':'');wrap.dataset.id=item.id;
+      const grip=document.createElement('span');grip.className='pf-grip';grip.title='Drag to reorder';grip.setAttribute('aria-label','Drag to reorder');
+      grip.innerHTML=`<span class="pf-num">${index+1}</span><i class="fa-solid fa-grip-vertical"></i>`;
+      const star=document.createElement('button');star.type='button';star.className='pf-star'+(featured?' on':'');
+      star.title=featured?'Remove from featured':(item.is_public?'Feature at the top of my profile':'Make it public to feature it');star.disabled=!item.is_public;
+      star.setAttribute('aria-label',featured?'Unfeature':'Feature');star.innerHTML=`<i class="fa-${featured?'solid':'regular'} fa-star"></i>`;
+      star.onclick=()=>movePortfolio(kind,item,'star');
+      wrap.append(grip,button,star);return wrap;
+    }
+    /* Drag the ⋮⋮ handle to reorder. Rows above the "Everything else" line are featured. Works with mouse and touch. */
+    function pfFinishList(list,kind){
+      const rows=[...list.querySelectorAll('.pf-row')];if(!rows.length)return;
+      let hint=list.previousElementSibling;if(!hint||!hint.classList.contains('pf-hint')){hint=document.createElement('p');hint.className='pf-hint';list.before(hint);}
+      hint.innerHTML=rows.length>1?'<i class="fa-solid fa-grip-vertical"></i> Drag to set the order recruiters see. <i class="fa-regular fa-star"></i> Star an item to feature it at the top.':'<i class="fa-regular fa-star"></i> Star an item to feature it at the top of your profile.';
+      const firstPlain=rows.find(r=>!r.classList.contains('is-featured'));
+      if(rows.some(r=>r.classList.contains('is-featured'))){const h=document.createElement('div');h.className='pf-divider';h.textContent='Featured · shown first';list.prepend(h);
+        if(firstPlain){const d=document.createElement('div');d.className='pf-divider pf-rest';d.textContent='Everything else';firstPlain.before(d);}}
+      list.querySelectorAll('.pf-grip').forEach(g=>g.addEventListener('pointerdown',ev=>{
+        if(rows.length<2)return;ev.preventDefault();const row=g.closest('.pf-row');row.classList.add('dragging');g.setPointerCapture(ev.pointerId);
+        const move=e=>{const others=[...list.children].filter(c=>c!==row&&!c.classList.contains('pf-hint'));
+          let before=others.find(c=>{const r=c.getBoundingClientRect();return e.clientY<r.top+r.height/2;});
+          if(before&&before===list.querySelector('.pf-divider:not(.pf-rest)'))before=before.nextElementSibling;
+          if(before)list.insertBefore(row,before);else list.appendChild(row);
+          list.querySelectorAll('.pf-row .pf-num').forEach((n,i)=>n.textContent=i+1);};
+        const up=async()=>{g.removeEventListener('pointermove',move);g.removeEventListener('pointerup',up);g.removeEventListener('pointercancel',up);row.classList.remove('dragging');
+          const arr=kind==='experiences'?currentExperiences:currentProjects;const rest=list.querySelector('.pf-rest');const hasFeat=!!list.querySelector('.pf-divider:not(.pf-rest)');
+          let inFeat=hasFeat;const order=[];[...list.children].forEach(c=>{if(c===rest)inFeat=false;else if(c.classList.contains('pf-row')){const it=arr.find(x=>String(x.id)===c.dataset.id);if(it)order.push({it,feat:inFeat&&it.is_public});}});
+          const before=JSON.stringify(sortPortfolio(arr).map(x=>[x.id,Boolean(x.is_featured&&x.is_public)]));
+          order.forEach((o,i)=>{o.it.sort_order=i;o.it.is_featured=o.feat;});
+          if(JSON.stringify(sortPortfolio(arr).map(x=>[x.id,Boolean(x.is_featured&&x.is_public)]))===before){(kind==='experiences'?renderExperiences:renderProjects)();return;}
+          (kind==='experiences'?renderExperiences:renderProjects)();
+          const r=await tapid.client.rpc('reorder_portfolio',{p_table:kind,p_items:sortPortfolio(arr).map(x=>({id:x.id,featured:Boolean(x.is_featured&&x.is_public)}))});
+          tapid.setMessage(message,r.error?r.error.message:'Order saved.',r.error?'error':'success');};
+        g.addEventListener('pointermove',move);g.addEventListener('pointerup',up);g.addEventListener('pointercancel',up);
+      }));
     }
     async function movePortfolio(kind,item,how){
       const arr=kind==='experiences'?currentExperiences:currentProjects;
@@ -593,8 +625,9 @@ textarea{field-sizing:content}
         button.className = 'editable-item content-editable-item';
         button.innerHTML = `<span class="content-icon"><i class="fa-solid fa-briefcase"></i></span><span class="editable-copy"><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml([item.company, formatDateRange(item.start_date, item.end_date, item.is_current)].filter(Boolean).join(' · '))}</small><small>${mediaCount ? `${mediaCount} image${mediaCount === 1 ? '' : 's'}` : 'No photos yet'}</small></span><span class="item-state">${item.is_featured ? 'Featured · ' : ''}${item.is_public ? 'Public' : 'Hidden'} · Edit</span>`;
         button.addEventListener('click', () => openExperienceDialog(item));
-        list.appendChild(portfolioRow('experiences', item, button));
+        list.appendChild(portfolioRow('experiences', item, button, list.querySelectorAll('.pf-row').length));
       });
+      pfFinishList(list, 'experiences');
     }
 
     function renderProjects() {
@@ -609,8 +642,9 @@ textarea{field-sizing:content}
         button.className = 'editable-item content-editable-item';
         button.innerHTML = `<span class="content-icon"><i class="fa-solid fa-diagram-project"></i></span><span class="editable-copy"><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml([item.course_or_org, formatDateRange(item.start_date, item.end_date)].filter(Boolean).join(' · '))}</small><small>${mediaCount ? `${mediaCount} image${mediaCount === 1 ? '' : 's'}` : 'No photos yet'}</small></span><span class="item-state">${item.is_featured ? 'Featured · ' : ''}${item.is_public ? 'Public' : 'Hidden'} · Edit</span>`;
         button.addEventListener('click', () => openProjectDialog(item));
-        list.appendChild(portfolioRow('projects', item, button));
+        list.appendChild(portfolioRow('projects', item, button, list.querySelectorAll('.pf-row').length));
       });
+      pfFinishList(list, 'projects');
     }
 
     function evidenceCount(skillId) {
@@ -1188,7 +1222,7 @@ textarea{field-sizing:content}
     }
 
     function renderNotifications(){
-      const root=document.getElementById('notificationList'),empty=document.getElementById('notificationEmpty');root.innerHTML='';const visible=(currentNotifications||[]).filter(n=>n.notification_type!=='career_fair'||currentCareerFairs.some(f=>String(f.id)===String(n.metadata?.career_fair_id)));empty.hidden=visible.length>0;
+      const root=document.getElementById('notificationList'),empty=document.getElementById('notificationEmpty');root.innerHTML='';const cutoff=Date.now()-30*864e5;const visible=(currentNotifications||[]).filter(n=>!n.read_at||Date.parse(n.created_at)>cutoff).filter(n=>n.notification_type!=='career_fair'||currentCareerFairs.some(f=>String(f.id)===String(n.metadata?.career_fair_id)));empty.hidden=visible.length>0;
       visible.forEach(item=>{const row=document.createElement(item.href?'a':'div');row.className='notification-item'+(item.read_at?'':' unread');row.dataset.at=item.created_at||'';if(item.href){row.href=item.href;const target=TapIDStudentHome.notificationTarget(item.href,location.href);if(target){row.dataset.jump=target;row.addEventListener('click',event=>event.preventDefault());}}const icon={connection:'fa-user-group',outcome:'fa-bullseye',career_fair:'fa-calendar-days',card:'fa-id-card',profile:'fa-user-shield'}[item.notification_type]||'fa-bell';row.innerHTML=`<span class="notification-icon"><i class="fa-solid ${icon}"></i></span><span><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(item.body)}</small><time>${escapeHtml(connectionDate(item.created_at))}</time></span>${item.read_at?'':'<i class="notification-dot"></i>'}`;root.appendChild(row);});
       {const now=new Date(),day0=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime();let last='';root.querySelectorAll('.notification-item').forEach(row=>{const t=new Date(row.dataset.at).getTime();const g=isNaN(t)?'Earlier':t>=day0?'Today':t>=day0-6*864e5?'This week':'Earlier';if(g!==last){const h=document.createElement('div');h.className='conn-group';h.innerHTML=`<span>${g}</span>`;row.before(h);last=g;}});}
       const unread=visible.filter(n=>!n.read_at).length,badge=document.getElementById('notificationNavCount');badge.textContent=String(unread);badge.hidden=!unread;document.getElementById('markNotificationsRead').hidden=!unread;
@@ -1803,7 +1837,7 @@ textarea{field-sizing:content}
     document.getElementById('logoutBtn').addEventListener('click', async () => { await tapid.client.auth.signOut(); window.location.replace('login.html'); });
     init();
   </script>
-  <script src="student-pipeline.js?v=20261206-s3"></script>
+  <script src="student-pipeline.js?v=20261206-s4"></script>
 
 <nav class="sd-tabs" aria-label="Main">
 <button type="button" data-jump="home" data-tab="home"><i class="fa-solid fa-house"></i><span>Home</span></button>
