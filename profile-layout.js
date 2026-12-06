@@ -24,17 +24,27 @@
     if(city)facts.unshift(['fa-house','Based in '+city]);
     if(facts.length){content.classList.add('pp-has-facts');const f=document.createElement('ul');f.className='pp-facts';f.innerHTML=facts.map(([i,t])=>`<li><i class="fa-solid ${i}"></i>${esc(t)}</li>`).join('');hero.querySelector('.public-identity-row').after(f);}
 
-    /* Contact + links as one tidy row of buttons */
-    const items=[];
+    /* Primary actions: Save to Employer Portal, then Save Contact. Résumé moves to the contact block. */
+    hero.querySelector('.primary-action-grid')?.classList.add('pp-actions');
+    $('heroResumeBtn')?.classList.add('pp-gone');
+
+    /* Contact & links block */
+    const lines=[],socials=[];
     $('contactDetails')?.querySelectorAll('.contact-row').forEach(r=>{const k=(r.querySelector('span')?.textContent||'').trim(),a=r.querySelector('a');if(!a)return;
-      if(/email/i.test(k))items.push(['fa-solid fa-envelope','Email',a.getAttribute('href'),a.textContent.trim()]);
-      else if(/phone/i.test(k))items.push(['fa-solid fa-phone','Call',a.getAttribute('href'),a.textContent.trim()]);
-      else if(/website/i.test(k))items.push(['fa-solid fa-globe','Website',a.getAttribute('href'),a.textContent.trim()]);});
-    $('publicLinks')?.querySelectorAll('a.public-link').forEach(a=>{const icon=a.querySelector('.social-icon i')?.className||'fa-solid fa-link';const label=a.querySelector('strong')?.textContent.trim()||'Link';items.push([icon,label,a.href,label,true]);});
-    if(items.length){const row=document.createElement('div');row.className='pp-reach';row.innerHTML=items.map(([i,l,h,title,ext])=>`<a href="${esc(h)}" ${ext?'target="_blank" rel="noopener"':''} title="${esc(title)}"><i class="${esc(i)}"></i><span>${esc(l)}</span></a>`).join('');
-      hero.querySelector('.hero-connect-panel').appendChild(row);
-      const det=document.createElement('p');det.className='pp-reach-text';det.textContent=items.filter(x=>/Email|Call/.test(x[1])).map(x=>x[3]).join(' · ');if(det.textContent)row.after(det);
-      $('contactSection').hidden=true;$('linksSection').hidden=true;$('contactSection').classList.add('pp-gone');$('linksSection').classList.add('pp-gone');}
+      if(/email/i.test(k))lines.push(['fa-solid fa-envelope','mail','Email',a.getAttribute('href'),a.textContent.trim()]);
+      else if(/phone/i.test(k))lines.push(['fa-solid fa-phone','phone','Phone',a.getAttribute('href'),a.textContent.trim()]);
+      else if(/website/i.test(k))socials.push(['social-website','fa-solid fa-globe','Website',a.getAttribute('href')]);});
+    $('publicLinks')?.querySelectorAll('a.public-link').forEach(a=>{const ic=a.querySelector('.social-icon');socials.push([ic?.className.replace('social-icon','').trim()||'social-other',ic?.querySelector('i')?.className||'fa-solid fa-link',a.querySelector('strong')?.textContent.trim()||'Link',a.href]);});
+    const resume=$('resumeBtn');const hasResume=!$('resumeSection').hidden&&resume&&resume.getAttribute('href')&&resume.getAttribute('href')!=='#';
+    if(hasResume)socials.unshift(['pp-soc-resume','fa-solid fa-file-lines','Résumé',resume.href]);
+    if(lines.length||socials.length){
+      const box=document.createElement('div');box.className='pp-contact';
+      box.innerHTML=`<div class="pp-contact-title">Contact &amp; links</div>`+
+        lines.map(([i,c,l,h,v])=>`<a class="pp-line" href="${esc(h)}"><span class="pp-ic ${c}"><i class="${esc(i)}"></i></span><span class="pp-line-txt"><small>${esc(l)}</small><strong>${esc(v)}</strong></span><i class="fa-solid fa-chevron-right pp-line-go"></i></a>`).join('')+
+        (socials.length?`<div class="pp-socials">${socials.map(([c,i,l,h])=>`<a class="pp-soc" href="${esc(h)}" target="_blank" rel="noopener"><span class="social-icon ${esc(c)}"><i class="${esc(i)}"></i></span><span>${esc(l)}</span></a>`).join('')}</div>`:'');
+      hero.querySelector('.hero-connect-panel').appendChild(box);
+      $('contactSection').classList.add('pp-gone');$('linksSection').classList.add('pp-gone');
+    }
 
     /* About card */
     const bio=$('bio');

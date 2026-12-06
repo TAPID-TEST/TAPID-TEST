@@ -86,6 +86,27 @@
     .public-profile-page .public-bio{display:block!important;-webkit-line-clamp:unset!important}
     #ppMore{display:none!important}
   }
+
+  /* ---- actions + contact v3 ---- */
+  .pp-actions{display:grid!important;grid-template-columns:1fr!important;gap:10px!important}
+  .pp-actions #connectBtn{order:1}.pp-actions #saveContactBtn{order:2}
+  .pp-actions .action-tile{width:100%!important;min-height:56px!important}
+  .pp-actions #saveContactBtn{background:#fff!important;border:1.5px solid #cfdccb!important}
+  .pp-reach,.pp-reach-text{display:none!important}
+  .pp-contact{margin-top:16px;padding-top:16px;border-top:1px solid #e8eee5}
+  .pp-contact-title{font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:#6b7c72;margin-bottom:8px}
+  .pp-line{display:flex;align-items:center;gap:12px;padding:10px 4px;border-radius:12px;text-decoration:none;color:#1d2a23}
+  .pp-line:hover{background:#f5f8f3}
+  .pp-ic{flex:none;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;color:#fff}
+  .pp-ic.mail{background:#15533a}.pp-ic.phone{background:#2f7d4f}
+  .pp-line-txt{flex:1;min-width:0;display:grid;gap:1px}.pp-line-txt small{color:#6b7c72;font-size:.74rem;font-weight:700}
+  .pp-line-txt strong{font-size:.95rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pp-line-go{color:#a3b2a8;font-size:.8rem}
+  .pp-socials{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;margin-top:10px}
+  .pp-soc{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;border-radius:14px;text-decoration:none;color:#1d2a23;font-size:.76rem;font-weight:700;transition:background .15s}
+  .pp-soc:hover{background:#f5f8f3}.pp-soc .social-icon{width:44px;height:44px;border-radius:13px;font-size:1.2rem}
+  .pp-soc-resume{background:#1d2a23}
+  @media(min-width:960px){.pp-side .pp-line{padding:8px 2px}.pp-side .pp-socials{grid-template-columns:repeat(4,1fr)}.pp-side .pp-soc .social-icon{width:40px;height:40px}}
 </style>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 </head>
@@ -684,6 +705,6 @@
     enhance();
   })();
   </script>
-<script src="profile-layout.js?v=20261205-ux2"></script>
+<script src="profile-layout.js?v=20261205-ux3"></script>
 </body>
 </html>
