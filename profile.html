@@ -13,9 +13,9 @@
   .es-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.es-done{display:flex;gap:12px;align-items:center;padding:14px;border-radius:12px;background:#eef6f1}.es-done i{font-size:1.6rem;color:#2f7d4f}.es-done div{display:grid;gap:2px}.es-done small{color:var(--muted,#667)}</style>
 
   <style id="pp-ux">
-  .pp-teaser{display:block;margin-top:6px;color:#4a5c54;font-size:.92rem;line-height:1.5;font-weight:400}
+  .pp-teaser{display:none!important}
   details[open] .pp-teaser{display:none}
-  .pp-more-label{flex:none;align-self:center;font-size:.8rem;font-weight:800;color:#15533a;white-space:nowrap}details[open] .pp-more-label{font-size:0}details[open] .pp-more-label::after{content:'Show less';font-size:.8rem}
+  .pp-more-label{flex:none;align-self:center;font-size:0;width:30px;height:30px;border-radius:999px;background:#eef3ef;display:grid;place-items:center;transition:transform .15s}.pp-more-label::before{content:'';width:8px;height:8px;border-right:2px solid #15533a;border-bottom:2px solid #15533a;transform:translateY(-2px) rotate(45deg)}details[open] .pp-more-label{transform:rotate(180deg)}
   .public-entry summary{display:flex;gap:12px;align-items:flex-start}.public-entry summary::after{display:none!important}.public-entry-title{flex:1;min-width:0}
 
   [hidden]{display:none!important}
@@ -46,13 +46,20 @@
   /* ---- layout v2 ---- */
   .pp-has-facts #opportunitiesSection .career-public-practical{display:none}
   @media(max-width:600px){#publicSkills.skill-grid{grid-template-columns:1fr 1fr!important}#publicSkills .skill-card summary{flex-direction:column;align-items:flex-start!important;gap:4px}#publicSkills .evidence-count{font-size:.7rem}}
-  @media(max-width:600px){.public-entry summary{flex-direction:column;gap:6px!important}.pp-more-label{align-self:flex-start!important}}
+  @media(max-width:600px){.public-entry summary{gap:10px!important}}
   html:has(body.public-profile-page),body.public-profile-page{overflow-x:clip!important;overflow-y:visible!important}
   .pp-gone{display:none!important}
   .public-profile-page .public-section>.eyebrow{display:none}
   .pp-layout{display:grid;grid-template-columns:1fr;gap:16px}
   .pp-main{display:grid;gap:16px;min-width:0}.pp-main>section{margin:0!important}
   .pp-side .public-hero{margin:0!important}
+  #publicSkills.skill-grid{align-items:start}
+  #publicSkills .skill-evidence{padding:8px 12px 12px}#publicSkills .skill-evidence p{margin:0 0 6px;font-size:.78rem;font-weight:800;color:#4c5e55}
+  #publicSkills .skill-evidence ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+  #publicSkills .skill-evidence li{display:block!important;padding:0;border:0}
+  #publicSkills .skill-evidence li span{display:block;font-size:.66rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#7a8a80}
+  #publicSkills .skill-evidence li strong{display:block;font-size:.9rem;line-height:1.25}#publicSkills .skill-evidence li small{display:block;color:#6b7c73;font-size:.78rem}
+  .featured-entry .public-entry-title strong::after{content:'Featured';margin-left:8px;font-size:.66rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#8a6a10;background:#fff4d6;border-radius:999px;padding:2px 7px;vertical-align:middle}
   .pp-facts{list-style:none;margin:14px 0 4px;padding:0;display:flex;flex-wrap:wrap;gap:8px}
   .pp-facts li{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:#f1f6ef;color:#24463a;font-size:.8rem;font-weight:600}
   .pp-facts i{color:#15533a;font-size:.8rem}
@@ -281,39 +288,21 @@
     }
 
     function renderPublicExperiences() {
-      const featuredList = experiencesData.filter(item => item.is_featured);
-      const featured = featuredList.length ? featuredList : null;
-      const rest = experiencesData.filter(item => !item.is_featured);
-      const featureSection = document.getElementById('featuredExperienceSection');
-      if (featured) {
-        document.getElementById('featuredExperience').innerHTML = featuredList.map(item => experienceMarkup(item, true)).join('');
-        featureSection.hidden = false;
-      } else featureSection.hidden = true;
-      const container = document.getElementById('publicExperiences');
-      container.innerHTML = rest.map(item => experienceMarkup(item)).join('');
-      const section = document.getElementById('experiencesSection');
-      section.hidden = featured ? true : rest.length === 0;
-      const allBtn = document.getElementById('showAllExperiencesBtn');
-      allBtn.hidden = rest.length === 0;
-      allBtn.onclick = () => { section.hidden = !section.hidden; allBtn.textContent = section.hidden ? 'Show more experience' : 'Show less'; };
+      // Everything in the student's chosen order (featured first, then their drag order). Each entry opens to read more.
+      const ordered = [...experiencesData].sort((a, b) => (Number(!!b.is_featured) - Number(!!a.is_featured)) || ((a.sort_order ?? 0) - (b.sort_order ?? 0)) || (a.id - b.id));
+      document.getElementById('featuredExperienceSection').hidden = true;
+      document.getElementById('publicExperiences').innerHTML = ordered.map(item => experienceMarkup(item, !!item.is_featured)).join('');
+      document.getElementById('experiencesSection').hidden = ordered.length === 0;
+      document.getElementById('showAllExperiencesBtn').hidden = true;
     }
 
     function renderPublicProjects() {
-      const featuredList = projectsData.filter(item => item.is_featured);
-      const featured = featuredList.length ? featuredList : null;
-      const rest = projectsData.filter(item => !item.is_featured);
-      const featureSection = document.getElementById('featuredProjectSection');
-      if (featured) {
-        document.getElementById('featuredProject').innerHTML = featuredList.map(item => projectMarkup(item, true)).join('');
-        featureSection.hidden = false;
-      } else featureSection.hidden = true;
-      const container = document.getElementById('publicProjects');
-      container.innerHTML = rest.map(item => projectMarkup(item)).join('');
-      const section = document.getElementById('projectsSection');
-      section.hidden = featured ? true : rest.length === 0;
-      const allBtn = document.getElementById('showAllProjectsBtn');
-      allBtn.hidden = rest.length === 0;
-      allBtn.onclick = () => { section.hidden = !section.hidden; allBtn.textContent = section.hidden ? 'Show more projects' : 'Show less'; };
+      // Everything in the student's chosen order (featured first, then their drag order). Each entry opens to read more.
+      const ordered = [...projectsData].sort((a, b) => (Number(!!b.is_featured) - Number(!!a.is_featured)) || ((a.sort_order ?? 0) - (b.sort_order ?? 0)) || (a.id - b.id));
+      document.getElementById('featuredProjectSection').hidden = true;
+      document.getElementById('publicProjects').innerHTML = ordered.map(item => projectMarkup(item, !!item.is_featured)).join('');
+      document.getElementById('projectsSection').hidden = ordered.length === 0;
+      document.getElementById('showAllProjectsBtn').hidden = true;
     }
 
     function renderPublicSkills() {
@@ -483,8 +472,10 @@
         const projectIds = projectsData.map(x => x.id);
         const certificationIds = certificationsData.map(x => x.id);
         let mediaQuery = tapid.client.from('media').select('*').eq('user_id', profile.id);
-        if (experienceIds.length || projectIds.length || certificationIds.length) {
+        const recommendationIds = recommendationsData.map(x => x.id);
+        if (experienceIds.length || projectIds.length || certificationIds.length || recommendationIds.length) {
           const filters = [];
+          if (recommendationIds.length) filters.push(`recommendation_id.in.(${recommendationIds.join(',')})`);
           if (experienceIds.length) filters.push(`experience_id.in.(${experienceIds.join(',')})`);
           if (projectIds.length) filters.push(`project_id.in.(${projectIds.join(',')})`);
           if (certificationIds.length) filters.push(`certification_id.in.(${certificationIds.join(',')})`);
@@ -707,6 +698,6 @@
     enhance();
   })();
   </script>
-<script src="profile-layout.js?v=20261206-ux6"></script>
+<script src="profile-layout.js?v=20261206-ux7"></script>
 </body>
 </html>

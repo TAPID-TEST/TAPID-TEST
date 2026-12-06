@@ -9,7 +9,7 @@
   const style = document.createElement('style');
   style.textContent = `
   /* Home: numbers on top, what's happening on the left, profile/fair/share on the right */
-  #dash-home{display:block!important}
+  #dash-home:not([hidden]){display:block!important}
   #dash-home .home-grid{display:contents}
   #dash-home .home-network{display:none!important}
   .sp-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 16px}

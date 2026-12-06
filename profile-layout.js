@@ -23,7 +23,9 @@
     let city='';$('contactDetails')?.querySelectorAll('.contact-row').forEach(r=>{if(/location/i.test(r.querySelector('span')?.textContent||''))city=r.querySelector('strong,a')?.textContent.trim()||'';});
     if(city)facts.unshift(['fa-house','Based in '+city]);
     try{const od=(typeof opportunityData!=='undefined')?opportunityData:null;if(od&&od.is_public!==false){const ty=(od.opportunity_types||[]).filter(t=>!/network/i.test(t));if(ty.length)facts.unshift(['fa-briefcase','Looking for '+(ty.length>1?ty.slice(0,-1).join(', ')+' or '+ty.at(-1):ty[0]).toLowerCase()]);if((od.desired_roles||[]).length)facts.splice(1,0,['fa-helmet-safety',od.desired_roles.slice(0,3).join(' · ')]);}}catch(_){}
-    if(facts.length){content.classList.add('pp-has-facts');const f=document.createElement('ul');f.className='pp-facts';f.innerHTML=facts.map(([i,t])=>`<li><i class="fa-solid ${i}"></i>${esc(t)}</li>`).join('');hero.querySelector('.public-identity-row').after(f);}
+    let factsList=null;if(facts.length){content.classList.add('pp-has-facts');factsList=document.createElement('ul');factsList.className='pp-facts';factsList.innerHTML=facts.map(([i,t])=>`<li><i class="fa-solid ${i}"></i>${esc(t)}</li>`).join('');}
+    /* Side card stays short: "Civil Engineering · Cal Poly" on one line, year below. */
+    const maj=$('major'),sch=$('school');if(maj&&sch&&sch.textContent.trim()){maj.textContent=[maj.textContent.trim(),sch.textContent.trim()].filter(Boolean).join(' · ');sch.hidden=true;}
 
     /* Primary actions: Save to Employer Portal, then Save Contact. Résumé moves to the contact block. */
     hero.querySelector('.primary-action-grid')?.classList.add('pp-actions');
@@ -51,18 +53,15 @@
     const bio=$('bio');
     if(bio&&!bio.hidden&&bio.textContent.trim()){const about=document.createElement('section');about.className='card public-section pp-about';about.innerHTML='<h2>About</h2>';about.appendChild(bio);const more=$('ppMore');if(more)about.appendChild(more);main.appendChild(about);}
 
-    /* Experience: featured first, the rest expands in place */
-    function merge(featId,allId,listId,btnId,label){
-      const feat=$(featId),all=$(allId),list=$(listId),btn=$(btnId);if(!feat||!all)return;
-      if(feat.hidden){ if(!all.hidden){all.querySelector('h2').textContent=label;main.appendChild(all);} return; }
-      main.appendChild(feat);
-      if(list&&list.children.length){list.hidden=true;list.classList.add('pp-rest');btn.before(list);all.hidden=true;all.classList.add('pp-gone');
-        btn.onclick=()=>{list.hidden=!list.hidden;btn.textContent=list.hidden?`Show ${list.children.length} more`:'Show less';};btn.textContent=`Show ${list.children.length} more`;}
-    }
-    merge('featuredExperienceSection','experiencesSection','publicExperiences','showAllExperiencesBtn','Experience');
-    merge('featuredProjectSection','projectsSection','publicProjects','showAllProjectsBtn','Projects');
-    ['skillsSection','opportunitiesSection','organizationsSection','certificationsSection','recommendationsSection'].forEach(id=>{const el=$(id);if(el&&!el.hidden)main.appendChild(el);});
-    const opp=$('opportunitiesSection');if(opp){const h=opp.querySelector('h2');if(h)h.textContent='What I’m looking for';}
+    /* What I'm looking for: the quick facts (type, roles, location, timing) plus the student's own words, right after About. */
+    let opp=$('opportunitiesSection');
+    if(factsList){if(!opp||opp.hidden){opp=document.createElement('section');opp.className='card public-section';opp.id='ppLooking';opp.innerHTML='<h2></h2>';}opp.querySelector('h2').after(factsList);opp.hidden=false;}
+    if(opp&&!opp.hidden)main.appendChild(opp);
+    /* Experience and projects: every entry in the student's order; each opens to read more. */
+    [['experiencesSection','Experience'],['projectsSection','Projects']].forEach(([id,label])=>{const sec=$(id);if(sec&&!sec.hidden){const h=sec.querySelector('h2');if(h)h.textContent=label;main.appendChild(sec);}});
+    ['featuredExperienceSection','featuredProjectSection'].forEach(id=>$(id)?.classList.add('pp-gone'));
+    ['skillsSection','organizationsSection','certificationsSection','recommendationsSection'].forEach(id=>{const el=$(id);if(el&&!el.hidden)main.appendChild(el);});
+    if(opp){const h=opp.querySelector('h2');if(h)h.textContent='What I’m looking for';}
     const org=$('organizationsSection');if(org){const h=org.querySelector('h2');if(h)h.textContent='Leadership & involvement';}
     content.querySelector('.public-portfolio-grid')?.classList.add('pp-gone');
     const fit=()=>{side.style.top=Math.min(18,innerHeight-side.offsetHeight-18)+'px';};fit();addEventListener('resize',fit);setTimeout(fit,600);
