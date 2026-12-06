@@ -12,10 +12,10 @@
   function overview(){
     const s=population.students,e=P.employerSummary(population.employers),r=M.summarize(fair.rows,0,generated.getTime());
     $('overviewKpis').innerHTML=U.kpis([
-      {label:'Student accounts',value:U.number(s.accounts),href:'university-students.html#studentDirectoryPanel'},
-      {label:'Company accounts',value:U.number(e.companies),href:'university-employers.html#employerDirectory'},
-      {label:'Total connections',value:U.number(s.connections),href:'university-students.html?state=connected#studentDirectoryPanel'},
-      {label:'Interviews recorded',value:U.number(r.reached.interview),href:'university-fairs.html'}]);
+      {label:'Students on TapID',value:U.number(s.accounts),detail:`${U.number(s.public_active)} active profiles · ${pct(s.students_connected,s.accounts)} connected to an employer`,href:'university-students.html#studentDirectoryPanel'},
+      {label:'Approved employers',value:U.number(e.approved),detail:e.pendingRecruiters?`${U.number(e.pendingRecruiters)} waiting for your approval`:'No requests waiting',href:'university-employers.html#employerDirectory'},
+      {label:'Connections',value:U.number(s.connections),detail:`${U.number(s.students_connected)} students · ${U.number(s.employers_reached)} employers`,href:'university-students.html?state=connected#studentDirectoryPanel'},
+      {label:'Interviews recorded',value:U.number(r.reached.interview),detail:'Reported by employers in TapID',href:'university-fairs.html'}]);
     $('studentParticipation').innerHTML=U.participation(s.students_connected,s.accounts,'student accounts');
     $('employerParticipation').innerHTML=U.participation(e.approvedActive,e.approved,'approved companies');
     $('universityNoticeCount').textContent=U.number(e.pendingRecruiters);
@@ -75,10 +75,7 @@
     if(!population)return;
     const filters={search:$('companySearch').value.trim(),status:$('companyStatus').value,activity:$('companyActivity').value,major:$('companyMajor').value,event:$('companyFair').value};
     $('previousCompanies').disabled=$('nextCompanies').disabled=true;
-    if(!Object.values(filters).some(Boolean)){
-      $('employerDirectory').innerHTML='<div class="directory-prompt">Search or choose a filter to show companies.</div>';
-      $('companyDirectoryScope').textContent='';$('companyDirectoryPage').textContent='';$('companyPagination').hidden=true;companyPage=0;return;
-    }
+    
     const directorySource=population.employers.map(e=>({...e,eventKeys:[...new Set(M.scope(fair.rows,{employer:String(e.company_id)}).map(r=>r.event_key))]}));
     const rows=P.filterCompanies(directorySource,{...filters,sort:$('companySort').value}),size=25;companyPage=Math.min(companyPage,Math.max(0,Math.ceil(rows.length/size)-1));
     const visible=rows.slice(companyPage*size,(companyPage+1)*size);
@@ -113,7 +110,7 @@
   async function loadDirectory(){
     const token=++directorySequence;$('printDirectory').disabled=true;$('previousStudents').disabled=$('nextStudents').disabled=true;
     const active=['studentSearch','studentCollege','studentMajor','studentYear','studentState'].some(id=>$(id).value.trim());
-    if(!active){$('studentDirectory').innerHTML='<div class="directory-prompt">Search or choose a filter to show students.</div>';$('directoryScope').textContent='';$('directoryPage').textContent='';$('studentPagination').hidden=true;page=0;directoryTotal=0;tapid.setMessage($('pageMessage'),'');return;}
+    
     $('studentPagination').hidden=false;
     $('studentDirectory').innerHTML='<div class="report-empty">Loading students…</div>';
     try{

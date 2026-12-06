@@ -244,10 +244,7 @@
     if(!population)return;
     const filters={search:$('companySearch').value.trim(),status:$('companyStatus').value,activity:$('companyActivity').value,major:$('companyMajor').value,event:$('companyFair').value};
     $('previousCompanies').disabled=$('nextCompanies').disabled=true;
-    if(!Object.values(filters).some(Boolean)){
-      $('employerDirectory').innerHTML='<div class="directory-prompt">Search or choose a filter to show companies.</div>';
-      $('companyDirectoryScope').textContent='';$('companyDirectoryPage').textContent='';$('companyPagination').hidden=true;companyPage=0;return;
-    }
+    
     const directorySource=population.employers.map(e=>({...e,eventKeys:[...new Set(M.scope(fair.rows,{employer:String(e.company_id)}).map(r=>r.event_key))]}));
     const rows=P.filterCompanies(directorySource,{...filters,sort:$('companySort').value}),size=25;companyPage=Math.min(companyPage,Math.max(0,Math.ceil(rows.length/size)-1));
     const visible=rows.slice(companyPage*size,(companyPage+1)*size);
@@ -282,7 +279,7 @@
   async function loadDirectory(){
     const token=++directorySequence;$('printDirectory').disabled=true;$('previousStudents').disabled=$('nextStudents').disabled=true;
     const active=['studentSearch','studentCollege','studentMajor','studentYear','studentState'].some(id=>$(id).value.trim());
-    if(!active){$('studentDirectory').innerHTML='<div class="directory-prompt">Search or choose a filter to show students.</div>';$('directoryScope').textContent='';$('directoryPage').textContent='';$('studentPagination').hidden=true;page=0;directoryTotal=0;tapid.setMessage($('pageMessage'),'');return;}
+    
     $('studentPagination').hidden=false;
     $('studentDirectory').innerHTML='<div class="report-empty">Loading students…</div>';
     try{

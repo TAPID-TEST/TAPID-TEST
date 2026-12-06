@@ -19,7 +19,12 @@
     const { data: s, error } = await tapid.client.rpc('university_pipeline_stats');
     if (error || !s) return;
     let sec = document.getElementById('universityPipelineStats');
-    if (!sec) { sec = document.createElement('section'); sec.id = 'universityPipelineStats'; sec.className = 'card up-sec'; main.appendChild(sec); }
+    if (!sec) {
+      sec = document.createElement('section'); sec.id = 'universityPipelineStats'; sec.className = 'card up-sec';
+      // Outcomes are the headline for career services: place them right under the top numbers.
+      const kpis = document.getElementById('overviewKpis');
+      if (kpis) kpis.after(sec); else main.appendChild(sec);
+    }
     const f = s.funnel || {}, ft = s.follow_through || {}, rq = s.requests || {}, v = s.views || {}, rd = s.readiness || {};
     const steps = [['Saved / connected', f.saved], ['Contacted', f.contacted], ['Interviewed', f.interviewed], ['Offer extended', f.offers], ['Hired · verified by student', f.hires_verified]];
     const max = Math.max(1, f.saved || 0);
@@ -33,14 +38,13 @@
       </div>
       <div class="up-two">
         <div class="up-box"><h3>Pipeline funnel</h3><div class="up-funnel">${steps.map(([l, n]) => `<div class="up-bar"><span>${l}</span><div class="up-track"><div class="up-fill" style="width:${pct(n || 0, max)}%"></div></div><b>${n || 0}${l.startsWith('Saved') ? '' : ` · ${pct(n || 0, f.saved || 0)}%`}</b></div>`).join('')}</div>
-          <table class="up-table"><thead><tr><th>Event</th><th>Saved</th><th>Contacted</th><th>Interviewed</th><th>Offers</th><th>Hires</th></tr></thead><tbody>
-          ${(s.by_fair || []).map(r => `<tr><td>${e(r.name)}</td><td>${r.saved}</td><td>${r.contacted}</td><td>${r.interviewed}</td><td>${r.offers}</td><td>${r.hires_verified}</td></tr>`).join('')}</tbody></table></div>
+          <p class="up-note">Per-fair results are in the Career-fair results table below.</p></div>
         <div class="up-box"><h3>Coverage by major</h3><table class="up-table"><thead><tr><th>Major</th><th>Students</th><th>Connected</th><th>Interviewed</th></tr></thead><tbody>
           ${(s.by_major || []).map(r => `<tr><td>${e(r.major)}</td><td>${r.students}</td><td class="${r.connected ? '' : 'up-gap'}">${r.connected}${r.connected ? '' : ' · gap'}</td><td>${r.interviewed}</td></tr>`).join('')}</tbody></table>
           <p class="up-note">Majors with zero employer connections are flagged as gaps.</p></div>
       </div>
       <div class="up-grid">
-        <div class="up-kpi"><strong>${pct(rd.activated || 0, rd.accounts || 0)}%</strong><span>Cards activated</span><small>${rd.activated || 0} of ${rd.accounts || 0} student accounts</small></div>
+        <div class="up-kpi"><strong>${pct(rd.activated || 0, rd.accounts || 0)}%</strong><span>Profiles activated</span><small>${rd.activated || 0} of ${rd.accounts || 0} student accounts</small></div>
         <div class="up-kpi"><strong>${rd.completeness ?? 0}%</strong><span>Average profile completeness</span><small>Bio, photo, experience, skills and résumé</small></div>
         <div class="up-kpi"><strong>${pct(rd.with_resume || 0, rd.accounts || 0)}%</strong><span>Résumé uploaded</span><small>${rd.with_resume || 0} ${(rd.with_resume||0)===1?'student':'students'}</small></div>
         <div class="up-kpi"><strong>${f.offers ? pct(f.hires_verified || 0, f.offers) : 0}%</strong><span>Offer acceptance</span><small>Verified acceptances out of offers extended</small></div>
