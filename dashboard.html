@@ -441,7 +441,7 @@ textarea{field-sizing:content}
       document.getElementById('alumniSinceField').hidden = profile.school_year !== 'Alumni';
       document.getElementById('bio').value = profile.bio || '';
       const name = [profile.first_name, profile.last_name].filter(Boolean).join(' ') || 'Your TapID';
-      document.getElementById('welcome').textContent = `${name}'s TapID`;
+      document.getElementById('welcome').textContent = profile.first_name ? `Hi, ${profile.first_name}` : 'Your TapID';
       document.getElementById('summaryName').textContent = name;
       document.getElementById('summaryMajor').textContent = [profile.major, profile.school_year].filter(Boolean).join(' • ');
       document.getElementById('summarySchool').textContent = profile.school || '';

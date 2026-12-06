@@ -67,6 +67,9 @@
     content.querySelector('.public-portfolio-grid')?.classList.add('pp-gone');
     const fit=()=>{side.style.top=Math.min(18,innerHeight-side.offsetHeight-18)+'px';};fit();addEventListener('resize',fit);setTimeout(fit,600);
     $('resumeSection')?.classList.add('pp-gone');
+    // Entries with nothing more to show: drop "Read more" and stop them expanding into an empty box.
+    document.querySelectorAll('details').forEach(d=>{const body=d.querySelector('.public-entry-body');const label=d.querySelector('.pp-more-label');
+      if(body&&label&&!body.textContent.trim()&&!body.querySelector('img,a,video')){label.remove();d.addEventListener('toggle',()=>{if(d.open)d.open=false;});d.querySelector('summary').style.cursor='default';}});
   }
   build();
 })();
