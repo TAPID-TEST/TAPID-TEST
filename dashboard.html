@@ -8,6 +8,9 @@
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" rel="stylesheet"/>
 <link href="styles.css?v=20261205-ux2" rel="stylesheet"/>
 <link rel="stylesheet" href="dashboard-theme.css?v=20261008-grouped-v14"><link rel="stylesheet" href="dashboard-navigation.css?v=20261008-grouped-v14"><link rel="stylesheet" href="career-interests.css?v=20261007-interests-v7"><link rel="stylesheet" href="workspace-polish.css?v=20261008-grouped-v14"><link rel="stylesheet" href="workspace-layout.css?v=20261012-v30"><link rel="stylesheet" href="major-selector.css?v=20261009-v21"><style id="sd-ux">
+body.student-dashboard-page #message.message:not([hidden]){position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:200;width:min(520px,calc(100vw - 32px));margin:0;box-shadow:0 10px 30px rgba(20,50,35,.18)}
+@media(max-width:760px){body.student-dashboard-page #message.message:not([hidden]){bottom:88px}}
+
 .conn-toolbar{display:flex;gap:10px;align-items:center;margin:0 0 14px;flex-wrap:wrap}.conn-toolbar .candidate-search-wrap{flex:1 1 240px}.conn-toolbar[hidden]{display:none!important}
 .conn-filter{display:flex;background:#f1f5ef;border-radius:12px;padding:3px}.conn-filter button{border:0;background:none;padding:7px 12px;border-radius:9px;font-weight:700;color:#4c5e55;cursor:pointer}.conn-filter button.on{background:#fff;color:#15533a;box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .conn-group{display:flex;justify-content:space-between;align-items:center;margin:16px 2px 8px;font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:#6b7c72;font-weight:800}.conn-group:first-child{margin-top:0}.conn-group b{background:#eef4ec;color:#15533a;border-radius:999px;padding:2px 8px;letter-spacing:0}
@@ -1810,6 +1813,7 @@ textarea{field-sizing:content}
     const p=(typeof currentProfile!=='undefined')?currentProfile:null;
     if(p&&p.card_activated!==true){const card=document.querySelector('.sd-share');if(card&&!card.querySelector('.sd-warn')){const w=document.createElement('div');w.className='sd-warn';w.innerHTML='<strong>Your profile isn\'t public yet.</strong> Activate your card so this link works for recruiters. <a href="card.html">Activate now →</a>';card.querySelector('.sd-link').before(w);}}}
   function counter(){const b=document.getElementById('bio');if(!b||b.nextElementSibling?.classList?.contains('sd-count'))return;const c=document.createElement('small');c.className='sd-count';const up=()=>c.textContent=`${b.value.length} / ${b.maxLength} characters`;b.after(c);b.addEventListener('input',up);setTimeout(up,1500);setTimeout(up,4000);}
+  {const orig=tapid.setMessage.bind(tapid);tapid.setMessage=(el,text,type='info')=>{orig(el,text,type);if(el&&el.id==='message'&&text){clearTimeout(el._t);el._t=setTimeout(()=>{el.hidden=true;},type==='error'?7000:3500);}};}
   window.addEventListener('load',()=>{sync();link();dots();counter();});
 })();
 </script>
