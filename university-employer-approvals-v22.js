@@ -11,7 +11,7 @@
     return response.data?.state==='sent'?'Approval email accepted by the email service.':'Approval email is being sent.';
   }
   const FREE=/@(gmail|googlemail|yahoo|ymail|hotmail|outlook|live|msn|aol|icloud|me|mac|proton|protonmail|gmx|mail|zoho|yandex|comcast|att|sbcglobal|verizon)\.[a-z.]+$/i;
-  function emailTrust(r){const email=String(r.email||'').toLowerCase(),domain=email.split('@')[1]||'';
+  function emailTrust(r){if(r.status!=='pending')return '';const email=String(r.email||'').toLowerCase(),domain=email.split('@')[1]||'';
     if(FREE.test(email))return '<p class="trust-flag warn">⚠ Personal email address. Confirm this person works at the company before approving (for example, check LinkedIn or ask for a company email).</p>';
     const site=safeWebsite(r.website);let host='';try{host=site?new URL(site).hostname.replace(/^www\./,''):'';}catch(_){}
     if(host&&(domain===host||domain.endsWith('.'+host)))return '<p class="trust-flag ok">✓ Work email matches the company website ('+esc(host)+')</p>';
@@ -20,8 +20,11 @@
   function emailControl(r){
     if(r.status!=='verified')return '';
     const job=emailStates.get(r.user_id);
-    if(job?.state==='sent')return '<p class="approval-email-note">Approval email accepted</p>';
-    return `<p class="approval-email-note">${job?.state==='sending'?'Email sending':job?.state==='failed'?'Approval email needs attention':'Approval email pending'}</p><button class="btn btn-secondary" data-email="${esc(r.user_id)}">${job?'Retry approval email':'Send approval email'}</button>`;
+    if(job?.state==='sent')return '<p class="approval-email-note">Approval email sent</p>';
+    // Automatic approval emails need the email service. Until then, one click opens a ready-to-send email.
+    const subject='You are approved on TapID';
+    const body=`Hi ${r.recruiter_name||''},\n\nYour TapID employer account for ${r.company_name||'your company'} is approved. You can now save students at career fairs by tapping their TapID card or scanning their QR code.\n\nSign in: https://tapidcard.com/employer-login.html\n\nThank you,\nCareer Services`;
+    return `<a class="btn btn-secondary" href="mailto:${esc(r.email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}">Email them they're approved</a>`;
   }
   function render(){
     for(const key of ['pending','verified','rejected'])$(key+'Count').textContent=records.filter(r=>r.status===key).length;

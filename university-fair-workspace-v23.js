@@ -66,7 +66,7 @@
   const days=()=>Number($('reportWindow').value);
   const table=(headers,body)=>body.length?`<table class="report-table"><thead><tr>${headers.map(h=>`<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${body.map(cells=>'<tr>'+cells.map(c=>`<td>${c}</td>`).join('')+'</tr>').join('')}</tbody></table>`:'<div class="directory-prompt">No results to display.</div>';
   function stats(key,mature=false){let values=M.scope(rows,{event:key});if(mature&&days())values=values.filter(r=>M.stamp(r.connected_at)+days()*86400000<=generated.getTime());return M.summarize(values,days(),generated.getTime());}
-  function metrics(s){return [['Connections',s.connections],['Students participating',s.students],['Employers participating',s.employers],['Interviews recorded',s.reached.interview],['Offers extended',s.reached.offer]];}
+  function metrics(s){return [['Connections',s.connections],['Students participating',s.students],['Employers participating',s.employers],['Contacted by the employer',s.reached.contacted],['Interviews recorded',s.reached.interview],['Offers extended',s.reached.offer],['Offers accepted',(s.reached.accepted_offer||0)+(s.reached.internship||0)+(s.reached.job||0)]];}
   function directory(){
     const query=$('fairSearch').value.trim().toLowerCase(),status=$('fairStatus').value,from=$('fairFrom').value,through=$('fairThrough').value;
     if(from&&through&&from>through){$('fairDirectory').innerHTML='<p>From date must be before through date.</p>';return;}

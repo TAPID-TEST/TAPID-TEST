@@ -24,6 +24,11 @@
       // Outcomes are the headline for career services: place them right under the top numbers.
       const kpis = document.getElementById('overviewKpis');
       if (kpis) kpis.after(sec); else main.appendChild(sec);
+      // Overview order: numbers → outcomes → per-fair results → things to act on.
+      // The participation cards repeat the top numbers, so they are hidden here.
+      const fairs = document.getElementById('overviewFairs')?.closest('section');
+      if (fairs) sec.after(fairs);
+      const part = document.querySelector('.participation-grid'); if (part) part.style.display = 'none';
     }
     const f = s.funnel || {}, ft = s.follow_through || {}, rq = s.requests || {}, v = s.views || {}, rd = s.readiness || {};
     const steps = [['Saved / connected', f.saved], ['Contacted', f.contacted], ['Interviewed', f.interviewed], ['Offer extended', f.offers], ['Hired · verified by student', f.hires_verified]];

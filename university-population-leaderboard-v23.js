@@ -7,7 +7,7 @@
   let rows=[];
   function render(){
     const values=FairReport.scope(rows,{event:select.value}),list=FairReport.leaderboard(values,kind).slice(0,10);
-    node.innerHTML=list.length?'<ol class="fair-leaderboard">'+list.map(g=>`<li><span class="leaderboard-rank">${g.rank}</span><div><strong>${esc(g.label)}</strong><small>${g.reached.toLocaleString()} ${kind==='students'?'employers connected':'students reached'}</small></div><strong class="leaderboard-score">${g.connections.toLocaleString()}<small>connections</small></strong></li>`).join('')+'</ol><p class="workspace-caption">Equal connection counts share a rank. Each student–company connection is counted once per fair or source.</p>':'<div class="directory-prompt">No recorded connections in this selection.</div>';
+    node.innerHTML=list.length?'<ol class="fair-leaderboard">'+list.map(g=>`<li><span class="leaderboard-rank">${g.rank}</span><div><strong>${esc(g.label)}</strong><small>${g.reached.toLocaleString()} ${kind==='students'?(g.reached===1?'employer':'employers'):(g.reached===1?'student':'students')} ${kind==='students'?'connected':'reached'}</small></div><strong class="leaderboard-score">${g.connections.toLocaleString()}<small>${g.connections===1?'connection':'connections'}</small></strong></li>`).join('')+'</ol><p class="workspace-caption">Equal connection counts share a rank. Each student–company connection is counted once per fair or source.</p>':'<div class="directory-prompt">No recorded connections in this selection.</div>';
   }
   async function load(){
     select.disabled=true;node.textContent='Loading rankings…';
