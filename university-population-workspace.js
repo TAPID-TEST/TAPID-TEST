@@ -85,7 +85,7 @@
       return U.companyDetails(e,{outcomes,events,lastConnection:date(e.last_connection_at),expanded:rows.length===1,available:fairDataAvailable});
     }).join('')+'</div>':'<div class="directory-prompt">No companies match these filters.</div>';
     $('companyDirectoryScope').textContent=[filters.search?'Search: '+filters.search:null,filters.status?'Status: '+filters.status:null,filters.activity?'Activity: '+filters.activity:null,filters.major,filters.event?fair.events.find(e=>e.key===filters.event)?.name:null].filter(Boolean).join(' · ');
-    $('companyDirectoryPage').textContent=rows.length?`${companyPage*size+1}–${Math.min((companyPage+1)*size,rows.length)} of ${U.number(rows.length)} companies`:'0 companies';
+    $('companyDirectoryPage').textContent=rows.length?`${companyPage*size+1}–${Math.min((companyPage+1)*size,rows.length)} of ${U.number(rows.length)} ${rows.length===1?'company':'companies'}`:'0 companies';
     $('companyPagination').hidden=rows.length===0;$('previousCompanies').disabled=companyPage===0;$('nextCompanies').disabled=(companyPage+1)*size>=rows.length;
   }
   async function load(){
@@ -119,7 +119,7 @@
       const d=result.data;if(!d||!Array.isArray(d.rows))throw new Error('Student directory returned an unexpected response.');directoryTotal=d.total;tapid.setMessage($('pageMessage'),'');
       if(page>0&&page*50>=d.total){page=Math.max(0,Math.ceil(d.total/50)-1);return loadDirectory();}
       $('studentDirectory').innerHTML=U.table(['Student','Status','College','Major','Class year','Joined','Connections','Last connection'],d.rows.map(s=>[s.username&&s.public_active?`<a href="profile.html?u=${encodeURIComponent(s.username)}" target="_blank" rel="noopener">${U.esc(s.name)}</a>`:U.esc(s.name),U.esc(s.status||''),U.esc(s.college||'Unclassified major'),U.esc(s.major),U.esc(s.class_year),U.esc(date(s.joined_at)),U.number(s.connections),U.esc(date(s.last_connection_at))]));
-      $('directoryPage').textContent=d.total?`${page*50+1}–${Math.min((page+1)*50,d.total)} of ${U.number(d.total)} students`:'0 students';
+      $('directoryPage').textContent=d.total?`${page*50+1}–${Math.min((page+1)*50,d.total)} of ${U.number(d.total)} ${d.total===1?'student':'students'}`:'0 students';
       $('directoryScope').textContent=[filters.p_search?'Search: '+filters.p_search:null,filters.p_college,filters.p_major,filters.p_year,$('studentState').selectedOptions[0].textContent,'Directory page '+(page+1)].filter(Boolean).join(' · ');
       $('previousStudents').disabled=page===0;$('nextStudents').disabled=(page+1)*50>=d.total;$('printDirectory').disabled=false;
     }catch(e){if(token===directorySequence){$('studentDirectory').innerHTML='<div class="report-empty">Unable to load student directory</div>';tapid.setMessage($('pageMessage'),e.code==='PGRST202'?'Student directory database update is missing. Run tapid_student_directory_repair.sql, then refresh.':e.message||'Student directory could not be loaded. Please retry.','error');}}
