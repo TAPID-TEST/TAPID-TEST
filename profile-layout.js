@@ -22,7 +22,7 @@
       else if(/location/i.test(k))facts.push(['fa-location-dot','Prefers '+v]);});
     let city='';$('contactDetails')?.querySelectorAll('.contact-row').forEach(r=>{if(/location/i.test(r.querySelector('span')?.textContent||''))city=r.querySelector('strong,a')?.textContent.trim()||'';});
     if(city)facts.unshift(['fa-house','Based in '+city]);
-    if(facts.length){const f=document.createElement('ul');f.className='pp-facts';f.innerHTML=facts.map(([i,t])=>`<li><i class="fa-solid ${i}"></i>${esc(t)}</li>`).join('');hero.querySelector('.public-identity-row').after(f);}
+    if(facts.length){content.classList.add('pp-has-facts');const f=document.createElement('ul');f.className='pp-facts';f.innerHTML=facts.map(([i,t])=>`<li><i class="fa-solid ${i}"></i>${esc(t)}</li>`).join('');hero.querySelector('.public-identity-row').after(f);}
 
     /* Contact + links as one tidy row of buttons */
     const items=[];
