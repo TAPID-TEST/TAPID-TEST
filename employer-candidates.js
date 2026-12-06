@@ -333,6 +333,29 @@
   @media(max-width:760px){.cand-filter-toggle{display:inline-flex;align-items:center;gap:6px}#cand:not(.show-filters) .cand-basic,#cand:not(.show-filters) .cand-more{display:none!important}#cand .cand-main{flex-wrap:wrap}#cand .cand-who{flex:1 1 calc(100% - 56px)}#cand .cand-meta{max-width:none!important;width:100%;display:flex;justify-content:flex-start;align-items:center;gap:8px;padding-left:52px;text-align:left}#cand .cand-bar-right{flex-wrap:nowrap}#candExport{padding:8px 11px}#candExport span{display:none}#cand .cand-sub,[data-section=students] .section-head .badge,[data-section=students] .section-head span{display:none}.cand-modes{display:flex}.cand-modes button{flex:1;padding:8px 6px;font-size:.85rem}.cand-fairname{display:none}.cand-bar-right{width:100%}.cand-bar-right select{flex:1}.cand-filters select{flex:1 1 45%}}`;
   document.head.appendChild(css);
 
+  /* Candidate dialog: "Assigned recruiter" becomes a team picker that writes the same owner the
+     Candidates filter and bulk "Assign" use (owner_user_id), instead of a separate free-text name. */
+  function ownerPicker() {
+    const inp = document.getElementById('candidateOwner'); if (!inp || typeof selected === 'undefined' || !selected) return;
+    let sel = document.getElementById('candOwnerSel');
+    if (!sel) {
+      sel = document.createElement('select'); sel.id = 'candOwnerSel'; inp.hidden = true; inp.after(sel);
+      const lab = document.querySelector('label[for="candidateOwner"]'); if (lab) lab.htmlFor = 'candOwnerSel';
+      sel.onchange = async () => {
+        const c = selected, owner = sel.value || null; sel.disabled = true;
+        const r = await tapid.client.rpc('employer_assign_owner', { p_connection_ids: [c.id], p_owner: owner });
+        sel.disabled = false;
+        if (r.error) { tapid.setMessage($('candidateMessage'), r.error.message, 'error'); sel.value = c.owner_user_id || ''; return; }
+        c.owner_user_id = owner; const live = connections.find(x => x.id === c.id); if (live) live.owner_user_id = owner;
+        tapid.setMessage($('candidateMessage'), owner ? `Assigned to ${ownerName(owner)}.` : 'Owner removed.', 'success'); render();
+      };
+    }
+    sel.innerHTML = '<option value="">No owner</option>' + team.map(t => `<option value="${e(t.user_id)}">${e(t.is_me ? t.recruiter_name + ' (you)' : t.recruiter_name)}</option>`).join('');
+    sel.value = selected.owner_user_id || '';
+  }
+  const baseOpen = window.openCandidate;
+  if (typeof baseOpen === 'function') window.openCandidate = function (c) { const out = baseOpen.apply(this, arguments); try { ownerPicker(); } catch (_) {} return out; };
+
   /* Wait for the dashboard's first load, then fetch the extra facts. */
   (function wait() { if (typeof recruiter !== 'undefined' && recruiter && typeof company !== 'undefined' && company && document.body.classList.contains('em-ready')) { fillOptions(); render(); loadExtras(); } else setTimeout(wait, 200); })();
 })();
