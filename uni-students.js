@@ -80,7 +80,7 @@
     const group = (key, order) => {
       const m = new Map();
       D.students.forEach(s => { if (key === 'major' && st.yr && s.year !== st.yr) return; if (key === 'year' && st.major && s.major !== st.major) return; const k = s[key] || 'Unknown'; const x = m.get(k) || { k, students: 0, connected: new Set(), n: 0, iv: 0 }; x.students++; m.set(k, x); });
-      conns.forEach(c => { const s = sById.get(c.s); if (!s) return; const x = m.get(s[key] || 'Unknown'); if (!x) return; x.connected.add(c.s); x.n++; if (c.iv) x.iv++; });
+      conns.forEach(c => { const s = sById.get(c.s); if (!s) return; if (key === 'major' && st.yr && s.year !== st.yr) return; if (key === 'year' && st.major && s.major !== st.major) return; const x = m.get(s[key] || 'Unknown'); if (!x) return; x.connected.add(c.s); x.n++; if (c.iv) x.iv++; });
       const arr = [...m.values()];
       return order ? arr.sort((a, b) => order.indexOf(a.k) - order.indexOf(b.k)) : arr.sort((a, b) => b.students - a.students);
     };
