@@ -84,24 +84,15 @@
   @media print{.uw-filters,.uw-actions,.workspace-nav,.uw-admin{display:none!important}.uw-card{break-inside:avoid}}`;
   document.head.appendChild(css);
 
-  /* ---------- Administration notifications ---------- */
-  function adminMenu(n) {
+  /* ---------- Administration notification count ----------
+     The button keeps going straight to Administration; it just shows how many things are waiting there
+     (staff requests, employer approvals, students without a card). Each section there shows its own count. */
+  async function adminBadge() {
     const btn = document.querySelector('a[href="university-admin.html"].btn'); if (!btn) return;
-    const items = [
-      n.employer_approvals ? { t: `${plural(n.employer_approvals, 'employer')} waiting for approval`, s: 'Review company and recruiter details', href: 'university-employers.html?view=approvals', i: 'fa-building-circle-check' } : null,
-      n.staff_requests ? { t: `${plural(n.staff_requests, 'staff request')} to review`, s: 'Career services colleagues asking for access', href: 'university-admin.html', i: 'fa-user-shield' } : null,
-      n.fair_registrations ? { t: `${plural(n.fair_registrations, 'fair registration')} pending`, s: 'Employers asking to attend a career fair', href: 'university-fairs.html', i: 'fa-calendar-check' } : null
-    ].filter(Boolean);
-    const total = (n.employer_approvals || 0) + (n.staff_requests || 0) + (n.fair_registrations || 0);
-    const wrap = document.createElement('span'); wrap.className = 'uw-admin'; btn.replaceWith(wrap);
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-secondary'; b.setAttribute('aria-haspopup', 'true');
-    b.innerHTML = `Administration${total ? `<span class="uw-badge" aria-label="${total} notifications">${total}</span>` : ''}`;
-    const menu = document.createElement('div'); menu.className = 'uw-admin-menu'; menu.hidden = true;
-    menu.innerHTML = (items.length ? items.map(x => `<a href="${x.href}"><i class="fa-solid ${x.i}"></i><span><strong>${esc(x.t)}</strong><small>${esc(x.s)}</small></span></a>`).join('') : '<div class="none">Nothing waiting on you.</div>')
-      + '<hr><a class="plain" href="university-admin.html"><i class="fa-solid fa-gear"></i><span><strong>Open Administration</strong><small>Team, access and settings</small></span></a>';
-    wrap.append(b, menu);
-    b.onclick = ev => { ev.stopPropagation(); menu.hidden = !menu.hidden; };
-    document.addEventListener('click', ev => { if (!wrap.contains(ev.target)) menu.hidden = true; });
+    const r = await tapid.client.rpc('university_notice_counts'); if (r.error || !r.data) return;
+    const n = r.data, total = (n.staff_requests || 0) + (n.employer_approvals || 0) + (n.cards_unassigned || 0);
+    btn.querySelector('.uw-badge')?.remove();
+    if (total) btn.insertAdjacentHTML('beforeend', `<span class="uw-badge" title="${total} waiting for you">${total}</span>`);
   }
 
   /* ---------- page shell ---------- */
@@ -134,7 +125,7 @@
     let data;
     try { data = await load(); }
     catch (e) { root.innerHTML = `<div class="uw-card"><h2>Couldn't load data</h2><p class="uw-note">${esc(e.message)}</p></div>`; return; }
-    adminMenu(data.notices || {});
+    adminBadge();
     const draw = () => {
       root.innerHTML = `<div class="uw-title"><div><p class="eyebrow">${esc(ctx.admin.school_name)}</p><h1>${esc(title)}</h1></div><div class="uw-actions">${yearSelect(data)}${actions}</div></div><div id="uwBody"></div>`;
       $('uwYear').onchange = ev => {
@@ -172,5 +163,5 @@
     return `<span class="uw-delta ${d > 0 ? 'up' : 'down'}">${d > 0 ? '▲' : '▼'} ${Math.abs(d)}${unit} vs last fair</span>`;
   };
 
-  window.UW = { $, esc, pct, fmt, plural, day, median, start, range, inYear, yearText, ayLabel, get year() { return year; }, totals, delta, stageKey, stageLabel, STAGES };
+  window.UW = { adminBadge, $, esc, pct, fmt, plural, day, median, start, range, inYear, yearText, ayLabel, get year() { return year; }, totals, delta, stageKey, stageLabel, STAGES };
 })();

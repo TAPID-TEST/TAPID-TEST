@@ -1,13 +1,13 @@
-/* TapID university Students: one ranked list (replaces the separate leaderboard and directory),
-   filtered by career fair, major, year in school and search; then "What gets students hired" for the
-   selected major; then results by major and by year. */
+/* TapID university Students: the student directory (filters: search, career fair, college, major,
+   year in school, status; sortable), then "What gets students hired" for the selected major, then
+   results by major and by year. */
 (function () {
   'use strict';
   const { $, esc, pct, fmt, plural, day, inYear, yearText, range, stageKey, stageLabel } = UW;
   const q = new URLSearchParams(location.search);
-  const st = { fair: q.get('fair') || '', major: q.get('major') || '', yr: '', search: '', sort: q.get('sort') || 'connections', shown: 50, open: null };
-  const SORTS = [['connections', 'Most connections'], ['interviews', 'Most interviews'], ['rate', 'Interview rate'], ['offers', 'Most offers'], ['hired', 'Hired'], ['profile', 'Profile completeness'], ['name', 'Name A–Z']];
-  const RANKED = new Set(['connections', 'interviews', 'rate', 'offers', 'hired']);
+  const st = { fair: q.get('fair') || '', major: q.get('major') || '', college: '', yr: '', status: q.get('status') || '', search: '', sort: q.get('sort') || 'name', shown: 50, open: null };
+  const SORTS = [['name', 'Name A–Z'], ['newest', 'Newest'], ['connections', 'Most connections'], ['interviews', 'Most interviews'], ['hired', 'Hired'], ['profile', 'Profile completeness']];
+  const STATUS = [['active', 'Active profile'], ['connected', 'Has connections'], ['none', 'Active · no connections'], ['Activate profile', 'Needs to activate profile'], ['Finish basics', 'Needs to finish basics'], ['Confirm email', 'Needs to confirm email']];
   const YEARS = ['Freshman', 'Sophomore', 'Junior', 'Senior', 'Graduate Student'];
   let D = null, insightsKey = '';
 
@@ -16,31 +16,35 @@
     const conns = scopeConns(), by = new Map();
     conns.forEach(c => { const x = by.get(c.s) || []; x.push(c); by.set(c.s, x); });
     const s = st.search.toLowerCase();
-    return D.students.filter(p => (!st.major || p.major === st.major) && (!st.yr || p.year === st.yr) && (!s || [p.name, p.major, p.username].join(' ').toLowerCase().includes(s)) && (!st.fair || by.has(p.id)))
-      .map(p => { const cs = by.get(p.id) || []; return { p, cs, n: cs.length, iv: cs.filter(c => c.iv).length, of: cs.filter(c => c.offer).length, hi: cs.filter(c => c.accepted).length }; });
+    const okStatus = p => !st.status || (st.status === 'active' ? p.status === 'Active' : st.status === 'connected' ? by.has(p.id) : st.status === 'none' ? p.status === 'Active' && !by.has(p.id) : p.status === st.status);
+    return D.students.filter(p => (!st.major || p.major === st.major) && (!st.college || p.college === st.college) && (!st.yr || p.year === st.yr) && okStatus(p) && (!s || [p.name, p.major, p.username].join(' ').toLowerCase().includes(s)) && (!st.fair || by.has(p.id)))
+      .map(p => { const cs = by.get(p.id) || []; return { p, cs, last: cs.reduce((m, c) => c.at > m ? c.at : m, ''), n: cs.length, iv: cs.filter(c => c.iv).length, of: cs.filter(c => c.offer).length, hi: cs.filter(c => c.accepted).length }; });
   }
   function sorted(list) {
     const k = st.sort, r = x => x.n ? x.iv / x.n : -1;
     return [...list].sort((a, b) => k === 'name' ? a.p.name.localeCompare(b.p.name)
       : k === 'profile' ? b.p.complete - a.p.complete || b.n - a.n
+        : k === 'newest' ? String(b.p.joined).localeCompare(String(a.p.joined))
         : k === 'rate' ? r(b) - r(a) || b.n - a.n
           : k === 'interviews' ? b.iv - a.iv || b.n - a.n
             : k === 'offers' ? b.of - a.of || b.iv - a.iv
               : k === 'hired' ? b.hi - a.hi || b.of - a.of
                 : b.n - a.n || b.iv - a.iv || a.p.name.localeCompare(b.p.name));
   }
-  const metric = x => ({ connections: x.n, interviews: x.iv, rate: x.n ? 1 : 0, offers: x.of, hired: x.hi }[st.sort]);
 
   function filters() {
     const fairs = [...D.fairs].filter(f => new Date(f.starts) <= new Date()).sort((a, b) => new Date(b.starts) - new Date(a.starts));
-    const majors = [...new Set(D.students.map(s => s.major))].sort();
+    const majors = [...new Set(D.students.filter(s => !st.college || s.college === st.college).map(s => s.major))].sort();
+    const colleges = [...new Set(D.students.map(s => s.college).filter(Boolean))].sort();
     const yrs = YEARS.filter(y => D.students.some(s => s.year === y)).concat([...new Set(D.students.map(s => s.year))].filter(y => y && !YEARS.includes(y)));
     return `<div class="uw-filters" role="search">
       <label class="s"><i class="fa-solid fa-magnifying-glass"></i><input id="fSearch" type="search" placeholder="Search students" value="${esc(st.search)}"></label>
       <select id="fFair" aria-label="Career fair"><option value="">All career fairs &amp; sources</option>${fairs.map(f => `<option value="${f.id}" ${st.fair === String(f.id) ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}<option value="direct" ${st.fair === 'direct' ? 'selected' : ''}>Direct connections (no fair)</option></select>
       <select id="fMajor" aria-label="Major"><option value="">All majors</option>${majors.map(m => `<option ${st.major === m ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select>
+      ${colleges.length > 1 ? `<select id="fCollege" aria-label="College"><option value="">All colleges</option>${colleges.map(c => `<option ${st.college === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>` : ''}
       <select id="fYr" aria-label="Year in school"><option value="">All years in school</option>${yrs.map(y => `<option ${st.yr === y ? 'selected' : ''}>${esc(y)}</option>`).join('')}</select>
-      <button type="button" class="uw-clear" id="fClear" ${st.fair || st.major || st.yr || st.search ? '' : 'hidden'}>Clear</button></div>`;
+      <select id="fStatus" aria-label="Status"><option value="">All students</option>${STATUS.map(([k, l]) => `<option value="${esc(k)}" ${st.status === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
+      <button type="button" class="uw-clear" id="fClear" ${st.fair || st.major || st.college || st.yr || st.status || st.search ? '' : 'hidden'}>Clear</button></div>`;
   }
 
   function summary(list) {
@@ -50,25 +54,24 @@
   }
 
   function table(list) {
-    const ranked = RANKED.has(st.sort);
     const fairName = id => id ? ((D.fairs.find(f => f.id === id) || {}).name || 'Career fair') : 'Direct connection';
     const coName = id => (D.companies.find(c => c.id === id) || {}).name || 'Employer';
-    let rank = 0;
+    const z = v => v ? fmt(v) : '<span class="zero">0</span>';
+    const shortDay = v => v ? new Date(v).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : '<span class="zero">—</span>';
+    const statusChip = t => `<span class="uw-stage ${t === 'Active' ? 'contacted' : 'closed'}">${esc(t === 'Active' ? 'Active' : t)}</span>`;
     const body = list.slice(0, st.shown).map(x => {
-      const showRank = ranked && metric(x) > 0; if (showRank) rank++;
-      const z = v => v ? fmt(v) : '<span class="zero">0</span>';
       const open = st.open === x.p.id;
       const detail = open ? `<tr class="uw-detail"><td colspan="7"><div class="uw-detail-in">
           ${x.cs.length ? `<div class="uw-chips">${x.cs.sort((a, b) => new Date(b.at) - new Date(a.at)).map(c => { const k = stageKey(c); return `<span class="uw-chip grey">${esc(coName(c.c))} · ${esc(fairName(c.f))} · ${esc(day(c.at))} <span class="uw-stage ${k}">${stageLabel(k)}</span></span>`; }).join('')}</div>` : `<span class="uw-note" style="margin:0">No employer connections in ${esc(yearText())}${st.fair ? ' at this fair' : ''}.</span>`}
-          <div class="uw-btns">${x.p.username ? `<a class="btn btn-secondary" href="profile.html?u=${encodeURIComponent(x.p.username)}" target="_blank" rel="noopener">View TapID profile ↗</a>` : ''}<span class="uw-note" style="margin:0;align-self:center">Card ${x.p.card ? 'activated' : 'not activated'}${x.p.grad ? ' · Class of ' + esc(x.p.grad) : ''}</span></div></div></td></tr>` : '';
-      return `<tr class="row ${open ? 'open' : ''}" data-id="${esc(x.p.id)}"><td style="width:46px">${showRank ? `<span class="uw-rank">${rank}</span>` : ''}</td>
+          <div class="uw-btns">${x.p.username ? `<a class="btn btn-secondary" href="profile.html?u=${encodeURIComponent(x.p.username)}" target="_blank" rel="noopener">View TapID profile ↗</a>` : ''}<span class="uw-note" style="margin:0;align-self:center">Joined ${esc(day(x.p.joined))} · profile ${x.p.complete}% complete · card ${x.p.card ? 'activated' : 'not activated'}${x.p.grad ? ' · Class of ' + esc(x.p.grad) : ''}</span></div></div></td></tr>` : '';
+      return `<tr class="row ${open ? 'open' : ''}" data-id="${esc(x.p.id)}">
         <td><strong>${esc(x.p.name || 'Student')}</strong><small>${esc([x.p.major, x.p.year].filter(Boolean).join(' · '))}</small></td>
-        <td class="n">${z(x.n)}</td><td class="n">${z(x.iv)}</td><td class="n hide-sm">${z(x.of)}</td><td class="n">${z(x.hi)}</td>
-        <td class="hide-sm"><span class="uw-pbar"><i><b style="width:${x.p.complete}%"></b></i>${x.p.complete}%</span></td></tr>${detail}`;
+        <td class="hide-sm">${statusChip(x.p.status || 'Active')}</td><td class="hide-sm"><small style="color:inherit">${esc(x.p.college || '—')}</small></td>
+        <td class="n">${z(x.n)}</td><td class="n">${z(x.iv)}</td><td class="n">${z(x.hi)}</td><td class="hide-sm">${shortDay(x.last)}</td></tr>${detail}`;
     }).join('');
-    return `<div class="uw-card"><div class="uw-head"><div><h2>Students</h2><p>${plural(list.length, 'student')} · connections in ${esc(yearText())}. Click a student to see their employers.</p></div>
+    return `<div class="uw-card"><div class="uw-head"><div><h2>Student directory</h2><p>${plural(list.length, 'student')} · connection numbers for ${esc(yearText())}. Click a student to see their employers.</p></div>
       <div class="uw-btns"><label class="uw-sort">Sort <select id="fSort">${SORTS.map(([k, l]) => `<option value="${k}" ${st.sort === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label><button type="button" class="btn btn-secondary" id="fCsv"><i class="fa-solid fa-file-arrow-down"></i> CSV</button></div></div>
-      ${list.length ? `<div style="overflow-x:auto"><table class="uw-table"><thead><tr><th></th><th>Student</th><th class="n">Connections</th><th class="n">Interviews</th><th class="n hide-sm">Offers</th><th class="n">Hired</th><th class="hide-sm">Profile</th></tr></thead><tbody>${body}</tbody></table></div>
+      ${list.length ? `<div style="overflow-x:auto"><table class="uw-table"><thead><tr><th>Student</th><th class="hide-sm">Status</th><th class="hide-sm">College</th><th class="n">Connections</th><th class="n">Interviews</th><th class="n">Hired</th><th class="hide-sm">Last connection</th></tr></thead><tbody>${body}</tbody></table></div>
         ${list.length > st.shown ? `<button type="button" class="uw-more" id="fMore">Show ${Math.min(50, list.length - st.shown)} more</button>` : ''}` : '<div class="uw-empty">No students match these filters.</div>'}</div>`;
   }
 
@@ -130,9 +133,9 @@
   document.head.appendChild(css);
 
   function csv(list) {
-    const cols = ['Name', 'Major', 'Year in school', 'Graduation year', 'Connections', 'Interviews', 'Offers', 'Hired', 'Profile complete %', 'Card activated', 'TapID profile'];
+    const cols = ['Name', 'Status', 'College', 'Major', 'Year in school', 'Graduation year', 'Connections', 'Interviews', 'Offers', 'Hired', 'Profile complete %', 'Card activated', 'TapID profile'];
     const qv = v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
-    const lines = list.map(x => [x.p.name, x.p.major, x.p.year, x.p.grad, x.n, x.iv, x.of, x.hi, x.p.complete, x.p.card ? 'Yes' : 'No', x.p.username ? tapid.siteUrl('profile.html?u=' + encodeURIComponent(x.p.username)) : ''].map(qv).join(','));
+    const lines = list.map(x => [x.p.name, x.p.status, x.p.college, x.p.major, x.p.year, x.p.grad, x.n, x.iv, x.of, x.hi, x.p.complete, x.p.card ? 'Yes' : 'No', x.p.username ? tapid.siteUrl('profile.html?u=' + encodeURIComponent(x.p.username)) : ''].map(qv).join(','));
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + [cols.join(','), ...lines].join('\r\n')], { type: 'text/csv' }));
     a.download = `TapID-students-${new Date().toLocaleDateString('en-CA')}.csv`; document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 300);
   }
@@ -148,13 +151,15 @@
     $('fFair').onchange = ev => { st.fair = ev.target.value; re(); };
     $('fMajor').onchange = ev => { st.major = ev.target.value; re(); };
     $('fYr').onchange = ev => { st.yr = ev.target.value; re(); };
-    $('fClear').onclick = () => { st.fair = st.major = st.yr = st.search = ''; re(); };
+    $('fStatus').onchange = ev => { st.status = ev.target.value; re(); };
+    const fc = $('fCollege'); if (fc) fc.onchange = ev => { st.college = ev.target.value; st.major = ''; re(); };
+    $('fClear').onclick = () => { st.fair = st.major = st.college = st.yr = st.status = st.search = ''; re(); };
     const so = $('fSort'); if (so) so.onchange = ev => { st.sort = ev.target.value; re(); };
     const mo = $('fMore'); if (mo) mo.onclick = () => { st.shown += 50; draw(body); };
     const cv = $('fCsv'); if (cv) cv.onclick = () => csv(list);
     body.querySelectorAll('tr.row').forEach(tr => tr.onclick = () => { st.open = st.open === tr.dataset.id ? null : tr.dataset.id; draw(body); });
   }
-  function syncUrl() { const u = new URL(location.href); ['fair', 'major', 'sort'].forEach(k => st[k] && !(k === 'sort' && st[k] === 'connections') ? u.searchParams.set(k, st[k]) : u.searchParams.delete(k)); history.replaceState(null, '', u); }
+  function syncUrl() { const u = new URL(location.href); ['fair', 'major', 'sort', 'status'].forEach(k => st[k] && !(k === 'sort' && st[k] === 'name') ? u.searchParams.set(k, st[k]) : u.searchParams.delete(k)); history.replaceState(null, '', u); }
 
   UW.start({
     title: 'Students',
