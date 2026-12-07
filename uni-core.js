@@ -76,6 +76,10 @@
   .uw-admin-menu a{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:center;padding:10px;border-radius:10px;text-decoration:none;color:var(--ink)}.uw-admin-menu a:hover{background:var(--soft)}
   .uw-admin-menu a i{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:#fff1e6;color:#c2410c}.uw-admin-menu a.plain i{background:#eef2ee;color:var(--g)}
   .uw-admin-menu strong{display:block;font-size:.88rem}.uw-admin-menu small{color:var(--mut);font-size:.76rem}.uw-admin-menu .none{padding:12px;color:var(--mut);font-size:.86rem}.uw-admin-menu hr{border:0;border-top:1px solid var(--line);margin:6px 0}
+  .uw-count{display:inline-grid;place-items:center;min-width:28px;height:22px;padding:0 8px;margin-left:6px;border-radius:999px;background:#eef2ee;color:var(--g);font-size:.78rem;font-weight:900;vertical-align:2px}
+  .uw-morebtn{border:1px dashed #b9c8bc;background:#fff;border-radius:11px;padding:9px 12px;font-weight:800;color:var(--g);cursor:pointer}.uw-morebtn.on{border-style:solid;background:#eef5ef}
+  .uw-morerow{flex-basis:100%;display:flex;gap:8px;flex-wrap:wrap}
+  .uw-inslink{display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 18px;margin:0 0 16px;text-decoration:none;color:var(--ink)}.uw-inslink:hover{border-color:#a9c2ad}.uw-inslink>i:first-child{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#fff4d6;color:#8a6a10;font-size:1.1rem}.uw-inslink strong{display:block}.uw-inslink small{color:var(--mut)}.uw-inslink>i:last-child{color:var(--g)}
   .uw-loading{padding:40px;text-align:center;color:var(--mut)}
   .uw-note{color:var(--mut);font-size:.78rem;margin:10px 0 0}
   @media(max-width:1100px){.uw-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.uw-fstats{grid-template-columns:repeat(4,minmax(0,1fr))}.uw-sum{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -95,6 +99,14 @@
     if (total) btn.insertAdjacentHTML('beforeend', `<span class="uw-badge" title="${total} waiting for you">${total}</span>`);
   }
 
+  /* Insights tab in the main nav */
+  (function addInsightsTab() {
+    const nav = document.querySelector('.workspace-nav'); if (!nav || nav.querySelector('a[href="university-insights.html"]')) return;
+    const a = document.createElement('a'); a.href = 'university-insights.html'; a.textContent = 'Insights';
+    if (/university-insights\.html/.test(location.pathname)) a.className = 'active';
+    nav.appendChild(a);
+  })();
+
   /* ---------- page shell ---------- */
   function yearSelect(data) {
     const years = new Set([currentAY]);
@@ -112,7 +124,7 @@
     cache = r.data; return cache;
   }
 
-  async function start({ title, actions = '', render }) {
+  async function start({ title, actions = '', render, noYear = false }) {
     const main = document.querySelector('main.university-page');
     const root = document.createElement('div'); root.className = 'uw'; root.id = 'uw';
     main.appendChild(root);
@@ -127,8 +139,8 @@
     catch (e) { root.innerHTML = `<div class="uw-card"><h2>Couldn't load data</h2><p class="uw-note">${esc(e.message)}</p></div>`; return; }
     adminBadge();
     const draw = () => {
-      root.innerHTML = `<div class="uw-title"><div><p class="eyebrow">${esc(ctx.admin.school_name)}</p><h1>${esc(title)}</h1></div><div class="uw-actions">${yearSelect(data)}${actions}</div></div><div id="uwBody"></div>`;
-      $('uwYear').onchange = ev => {
+      root.innerHTML = `<div class="uw-title"><div><p class="eyebrow">${esc(ctx.admin.school_name)}</p><h1>${esc(title)}</h1></div><div class="uw-actions">${noYear ? '' : yearSelect(data)}${actions}</div></div><div id="uwBody"></div>`;
+      if ($('uwYear')) $('uwYear').onchange = ev => {
         year = ev.target.value === 'all' ? 'all' : Number(ev.target.value);
         try { localStorage.setItem('tapid-uni-year', String(year)); } catch (_) { }
         const u = new URL(location.href); u.searchParams.set('year', String(year)); history.replaceState(null, '', u);
@@ -159,8 +171,8 @@
   }
   const delta = (cur, prev, unit = '') => {
     if (prev == null) return '';
-    const d = cur - prev; if (!d) return '<span class="uw-delta same">no change</span>';
-    return `<span class="uw-delta ${d > 0 ? 'up' : 'down'}">${d > 0 ? '▲' : '▼'} ${Math.abs(d)}${unit} vs last fair</span>`;
+    const d = cur - prev; if (!d) return '<span class="uw-delta same">—</span>';
+    return `<span class="uw-delta ${d > 0 ? 'up' : 'down'}" title="vs the previous fair">${d > 0 ? '▲' : '▼'}${Math.abs(d)}${unit}</span>`;
   };
 
   window.UW = { adminBadge, $, esc, pct, fmt, plural, day, median, start, range, inYear, yearText, ayLabel, get year() { return year; }, totals, delta, stageKey, stageLabel, STAGES };

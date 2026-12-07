@@ -33,13 +33,13 @@
     const fairs = [...D.fairs].filter(f => new Date(f.starts) <= new Date()).sort((a, b) => new Date(b.starts) - new Date(a.starts));
     const majors = [...new Set(D.students.map(s => s.major))].sort();
     return `<div class="uw-filters" role="search"><label class="s"><i class="fa-solid fa-magnifying-glass"></i><input id="eSearch" type="search" placeholder="Search employers" value="${esc(st.search)}"></label>
-      <select id="eFair" aria-label="Career fair"><option value="">All career fairs &amp; sources</option>${fairs.map(f => `<option value="${f.id}" ${st.fair === String(f.id) ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}<option value="direct" ${st.fair === 'direct' ? 'selected' : ''}>Direct connections (no fair)</option></select>
+      <select id="eFair" aria-label="Career fair"><option value="">All career fairs</option>${fairs.map(f => `<option value="${f.id}" ${st.fair === String(f.id) ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}<option value="direct" ${st.fair === 'direct' ? 'selected' : ''}>Direct connections</option></select>
       <select id="eMajor" aria-label="Major"><option value="">All majors</option>${majors.map(m => `<option ${st.major === m ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select>
       <button type="button" class="uw-clear" id="eClear" ${st.fair || st.major || st.search ? '' : 'hidden'}>Clear</button></div>`;
   }
   function summary(list) {
     const all = totals(list.flatMap(x => x.cs)), active = list.filter(x => x.cs.length).length;
-    return `<div class="uw-sum"><div><strong>${fmt(active)}</strong><span>Active employers</span></div><div><strong>${fmt(all.students.size)}</strong><span>Students reached</span></div><div><strong>${fmt(all.connections)}</strong><span>Connections</span></div><div><strong>${fmt(all.interviews)}</strong><span>Interviews</span></div><div><strong>${fmt(all.accepted)}</strong><span>Hires</span></div><div><strong>${all.followRate == null ? '—' : all.followRate + '%'}</strong><span>Contacted within 7 days</span></div></div>`;
+    return `<div class="uw-sum"><div><strong>${fmt(active)}</strong><span>Recruiting</span></div><div><strong>${fmt(all.students.size)}</strong><span>Students reached</span></div><div><strong>${fmt(all.connections)}</strong><span>Connections</span></div><div><strong>${fmt(all.interviews)}</strong><span>Interviews</span></div><div><strong>${fmt(all.accepted)}</strong><span>Hires</span></div><div><strong>${all.followRate == null ? '—' : all.followRate + '%'}</strong><span>Contacted in 7 days</span></div></div>`;
   }
   function detail(x) {
     const sById = new Map(D.students.map(s => [s.id, s]));
@@ -65,7 +65,7 @@
         <td class="n">${z(x.t.interviews)}</td><td class="n hide-sm">${z(x.t.offers)}</td><td class="n">${z(x.t.accepted)}</td>
         <td class="n hide-sm">${x.t.medianDays == null ? '<span class="zero">—</span>' : x.t.medianDays + (x.t.medianDays === 1 ? ' day' : ' days')}</td></tr>${open ? detail(x) : ''}`;
     }).join('');
-    return `<div class="uw-card"><div class="uw-head"><div><h2>Employers</h2><p>${plural(list.length, 'employer')} · activity with your students in ${esc(yearText())}. Click an employer for details.</p></div>
+    return `<div class="uw-card"><div class="uw-head"><h2>Employers <span class="uw-count">${fmt(list.length)}</span></h2>
       <div class="uw-btns"><label class="uw-sort">Sort <select id="eSort">${SORTS.map(([k, l]) => `<option value="${k}" ${st.sort === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label><button type="button" class="btn btn-secondary" id="eCsv"><i class="fa-solid fa-file-arrow-down"></i> CSV</button></div></div>
       ${list.length ? `<div style="overflow-x:auto"><table class="uw-table"><thead><tr><th></th><th>Employer</th><th class="n">Students</th><th class="n hide-sm">Contacted</th><th class="n">Interviews</th><th class="n hide-sm">Offers</th><th class="n">Hires</th><th class="n hide-sm">Time to contact</th></tr></thead><tbody>${body}</tbody></table></div>
       ${list.length > st.shown ? `<button type="button" class="uw-more" id="eMore">Show more</button>` : ''}` : '<div class="uw-empty">No employers match these filters.</div>'}</div>`;

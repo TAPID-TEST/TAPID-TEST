@@ -27,22 +27,22 @@
     const now = new Date(), all = [...D.fairs].sort((a, b) => new Date(a.starts) - new Date(b.starts));
     const upcoming = all.filter(f => new Date(f.ends || f.starts) >= now);
     const past = all.filter(f => new Date(f.ends || f.starts) < now && (inYear(f.starts) || f.id === open)).reverse();
-    const up = `<div class="uw-card"><div class="uw-head"><div><h2>Upcoming</h2><p>Fairs that haven't happened yet. Connections made on the day are counted automatically.</p></div><a class="btn btn-primary" href="university-fair-setup.html">Add a career fair</a></div>
+    const up = `<div class="uw-card"><div class="uw-head"><h2>Upcoming</h2><a class="btn btn-primary" href="university-fair-setup.html">Add a career fair</a></div>
       ${upcoming.length ? `<div class="uf-up">${upcoming.map(f => { const days = Math.ceil((new Date(f.starts) - now) / 864e5); return `<div class="uf-upc"><div><strong>${esc(f.name)}</strong><small>${esc(new Date(f.starts).toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }))}${f.location ? ' · ' + esc(f.location) : ''}</small>
         <div class="uw-chips" style="margin-top:8px"><span class="uw-chip ${f.published ? '' : 'grey'}">${f.published ? 'Published to employers' : 'Draft'}</span><span class="uw-chip grey">${days <= 0 ? 'Happening now' : days === 1 ? 'Tomorrow' : `In ${days} days`}</span>${f.employers ? `<span class="uw-chip grey">${plural(f.employers, 'employer')} registered</span>` : ''}</div></div>
-        <a class="btn btn-secondary" href="university-fair-setup.html?fair=${f.id}">Edit setup</a></div>`; }).join('')}</div>` : '<div class="uw-empty">No upcoming fairs. Add one so connections made that day are tracked.</div>'}</div>`;
+        <a class="btn btn-secondary" href="university-fair-setup.html?fair=${f.id}">Edit setup</a></div>`; }).join('')}</div>` : '<div class="uw-empty">No upcoming fairs.</div>'}</div>`;
     const cards = past.map(f => {
       const t = totals(D.connections.filter(c => c.f === f.id));
       const prev = all.filter(x => new Date(x.starts) < new Date(f.starts)).pop();
       const p = prev ? totals(D.connections.filter(c => c.f === prev.id)) : null;
       const cell = (n, l, pv, unit = '') => `<div><strong>${n == null ? '—' : fmt(n) + unit}</strong><span>${l}</span>${p && n != null && pv != null ? delta(n, pv, unit === '%' ? ' pts' : '') : ''}</div>`;
       const isOpen = open === f.id;
-      return `<div class="uw-card ${isOpen ? 'uf-open' : ''}" id="fair-${f.id}"><div class="uw-fair"><div><h3>${esc(f.name)}</h3><p>${esc(day(f.starts))}${f.location ? ' · ' + esc(f.location) : ''}${prev ? ` · compared with ${esc(prev.name)}` : ''}</p></div>
+      return `<div class="uw-card ${isOpen ? 'uf-open' : ''}" id="fair-${f.id}"><div class="uw-fair"><div><h3>${esc(f.name)}</h3><p>${esc(day(f.starts))}${f.location ? ' · ' + esc(f.location) : ''}${prev ? ` · vs ${esc(prev.name.replace(/ Career Fair/i, ''))}` : ''}</p></div>
         <button type="button" class="btn ${isOpen ? 'btn-secondary' : 'btn-primary'}" data-open="${f.id}">${isOpen ? 'Close report' : 'View report'}</button></div>
-        <div class="uw-fstats">${cell(t.companies.size, 'Employers', p?.companies.size)}${cell(t.students.size, 'Students', p?.students.size)}${cell(t.connections, 'Connections', p?.connections)}${cell(t.followRate, 'Followed up in 7 days', p?.followRate, '%')}${cell(t.interviews, 'Interviews', p?.interviews)}${cell(t.offers, 'Offers', p?.offers)}${cell(t.accepted, 'Hired', p?.accepted)}</div>
+        <div class="uw-fstats">${cell(t.companies.size, 'Employers', p?.companies.size)}${cell(t.students.size, 'Students', p?.students.size)}${cell(t.connections, 'Connections', p?.connections)}${cell(t.followRate, 'Followed up', p?.followRate, '%')}${cell(t.interviews, 'Interviews', p?.interviews)}${cell(t.offers, 'Offers', p?.offers)}${cell(t.accepted, 'Hires', p?.accepted)}</div>
         ${isOpen ? fairDetail(f, t) : ''}</div>`;
     }).join('');
-    body.innerHTML = up + `<div class="uw-head" style="margin:22px 0 12px"><div><h2>Past fairs</h2><p>Results in ${esc(yearText())}, newest first. Changes compare each fair with the one before it.</p></div></div>`
+    body.innerHTML = up + `<div class="uw-head" style="margin:22px 0 12px"><h2>Past fairs</h2></div>`
       + (cards || `<div class="uw-card"><div class="uw-empty">No career fairs took place in ${esc(yearText())}. Try "All time" in the year menu.</div></div>`);
     body.querySelectorAll('[data-open]').forEach(b => b.onclick = () => { const id = Number(b.dataset.open); open = open === id ? null : id; const u = new URL(location.href); open ? u.searchParams.set('fair', open) : u.searchParams.delete('fair'); history.replaceState(null, '', u); render(body, D); if (open) $('fair-' + open)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
     if (open && !scrolled) { scrolled = true; setTimeout(() => $('fair-' + open)?.scrollIntoView({ block: 'start' }), 50); }

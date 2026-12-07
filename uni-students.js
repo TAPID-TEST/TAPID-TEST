@@ -37,20 +37,24 @@
     const majors = [...new Set(D.students.filter(s => !st.college || s.college === st.college).map(s => s.major))].sort();
     const colleges = [...new Set(D.students.map(s => s.college).filter(Boolean))].sort();
     const yrs = YEARS.filter(y => D.students.some(s => s.year === y)).concat([...new Set(D.students.map(s => s.year))].filter(y => y && !YEARS.includes(y)));
+    const extra = (st.college ? 1 : 0) + (st.yr ? 1 : 0) + (st.status ? 1 : 0);
     return `<div class="uw-filters" role="search">
       <label class="s"><i class="fa-solid fa-magnifying-glass"></i><input id="fSearch" type="search" placeholder="Search students" value="${esc(st.search)}"></label>
-      <select id="fFair" aria-label="Career fair"><option value="">All career fairs &amp; sources</option>${fairs.map(f => `<option value="${f.id}" ${st.fair === String(f.id) ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}<option value="direct" ${st.fair === 'direct' ? 'selected' : ''}>Direct connections (no fair)</option></select>
+      <select id="fFair" aria-label="Career fair"><option value="">All career fairs</option>${fairs.map(f => `<option value="${f.id}" ${st.fair === String(f.id) ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}<option value="direct" ${st.fair === 'direct' ? 'selected' : ''}>Direct connections</option></select>
       <select id="fMajor" aria-label="Major"><option value="">All majors</option>${majors.map(m => `<option ${st.major === m ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select>
-      ${colleges.length > 1 ? `<select id="fCollege" aria-label="College"><option value="">All colleges</option>${colleges.map(c => `<option ${st.college === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>` : ''}
-      <select id="fYr" aria-label="Year in school"><option value="">All years in school</option>${yrs.map(y => `<option ${st.yr === y ? 'selected' : ''}>${esc(y)}</option>`).join('')}</select>
-      <select id="fStatus" aria-label="Status"><option value="">All students</option>${STATUS.map(([k, l]) => `<option value="${esc(k)}" ${st.status === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
-      <button type="button" class="uw-clear" id="fClear" ${st.fair || st.major || st.college || st.yr || st.status || st.search ? '' : 'hidden'}>Clear</button></div>`;
+      <button type="button" class="uw-morebtn ${st.more || extra ? 'on' : ''}" id="fMoreF">More filters${extra ? ` · ${extra}` : ''}</button>
+      <button type="button" class="uw-clear" id="fClear" ${st.fair || st.major || extra || st.search ? '' : 'hidden'}>Clear</button>
+      <div class="uw-morerow" ${st.more || extra ? '' : 'hidden'}>
+        ${colleges.length > 1 ? `<select id="fCollege" aria-label="College"><option value="">All colleges</option>${colleges.map(c => `<option ${st.college === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>` : ''}
+        <select id="fYr" aria-label="Year in school"><option value="">All years in school</option>${yrs.map(y => `<option ${st.yr === y ? 'selected' : ''}>${esc(y)}</option>`).join('')}</select>
+        <select id="fStatus" aria-label="Status"><option value="">All statuses</option>${STATUS.map(([k, l]) => `<option value="${esc(k)}" ${st.status === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
+      </div></div>`;
   }
 
   function summary(list) {
     const n = list.length, connected = list.filter(x => x.n).length, conns = list.reduce((a, x) => a + x.n, 0), iv = list.reduce((a, x) => a + x.iv, 0), hi = list.reduce((a, x) => a + x.hi, 0);
     const prof = n ? Math.round(list.reduce((a, x) => a + x.p.complete, 0) / n) : 0;
-    return `<div class="uw-sum"><div><strong>${fmt(n)}</strong><span>Students</span></div><div><strong>${pct(connected, n)}%</strong><span>Connected (${fmt(connected)})</span></div><div><strong>${fmt(conns)}</strong><span>Connections</span></div><div><strong>${fmt(iv)}</strong><span>Interviews · ${pct(iv, conns)}% rate</span></div><div><strong>${fmt(hi)}</strong><span>Hired</span></div><div><strong>${prof}%</strong><span>Avg. profile complete</span></div></div>`;
+    return `<div class="uw-sum"><div><strong>${fmt(n)}</strong><span>Students</span></div><div><strong>${pct(connected, n)}%</strong><span>Connected</span></div><div><strong>${fmt(conns)}</strong><span>Connections</span></div><div><strong>${fmt(iv)}</strong><span>Interviews</span></div><div><strong>${fmt(hi)}</strong><span>Hired</span></div><div><strong>${prof}%</strong><span>Avg. profile</span></div></div>`;
   }
 
   function table(list) {
@@ -69,7 +73,7 @@
         <td class="hide-sm">${statusChip(x.p.status || 'Active')}</td><td class="hide-sm"><small style="color:inherit">${esc(x.p.college || '—')}</small></td>
         <td class="n">${z(x.n)}</td><td class="n">${z(x.iv)}</td><td class="n">${z(x.hi)}</td><td class="hide-sm">${shortDay(x.last)}</td></tr>${detail}`;
     }).join('');
-    return `<div class="uw-card"><div class="uw-head"><div><h2>Student directory</h2><p>${plural(list.length, 'student')} · connection numbers for ${esc(yearText())}. Click a student to see their employers.</p></div>
+    return `<div class="uw-card"><div class="uw-head"><h2>Student directory <span class="uw-count">${fmt(list.length)}</span></h2>
       <div class="uw-btns"><label class="uw-sort">Sort <select id="fSort">${SORTS.map(([k, l]) => `<option value="${k}" ${st.sort === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label><button type="button" class="btn btn-secondary" id="fCsv"><i class="fa-solid fa-file-arrow-down"></i> CSV</button></div></div>
       ${list.length ? `<div style="overflow-x:auto"><table class="uw-table"><thead><tr><th>Student</th><th class="hide-sm">Status</th><th class="hide-sm">College</th><th class="n">Connections</th><th class="n">Interviews</th><th class="n">Hired</th><th class="hide-sm">Last connection</th></tr></thead><tbody>${body}</tbody></table></div>
         ${list.length > st.shown ? `<button type="button" class="uw-more" id="fMore">Show ${Math.min(50, list.length - st.shown)} more</button>` : ''}` : '<div class="uw-empty">No students match these filters.</div>'}</div>`;
@@ -85,8 +89,8 @@
       return order ? arr.sort((a, b) => order.indexOf(a.k) - order.indexOf(b.k)) : arr.sort((a, b) => b.students - a.students);
     };
     const bars = arr => arr.map(x => `<div class="uw-bar"><strong>${esc(x.k)}</strong><div class="uw-track"><div class="uw-fill" style="width:${pct(x.connected.size, x.students)}%"></div></div><span>${pct(x.connected.size, x.students)}% connected · ${x.n ? pct(x.iv, x.n) + '% interview' : 'no connections'}</span></div>`).join('');
-    return `<div class="uw-two"><div class="uw-card"><div class="uw-head"><div><h2>By major</h2><p>Share of students connected, and interview rate.</p></div></div><div class="uw-bars">${bars(group('major'))}</div></div>
-      <div class="uw-card"><div class="uw-head"><div><h2>By year in school</h2><p>When students start connecting and interviewing.</p></div></div><div class="uw-bars">${bars(group('year', YEARS.concat(['Unknown', ''])))}</div></div></div>`;
+    return `<div class="uw-two"><div class="uw-card"><div class="uw-head"><h2>By major</h2></div><div class="uw-bars">${bars(group('major'))}</div></div>
+      <div class="uw-card"><div class="uw-head"><h2>By year in school</h2></div><div class="uw-bars">${bars(group('year', YEARS.concat(['Unknown', ''])))}</div></div></div>`;
   }
 
   /* ---------- What gets students hired (for the selected major) ---------- */
@@ -142,15 +146,13 @@
 
   function draw(body) {
     const list = sorted(rows());
-    const keepIns = $('uwIns') && $('uwIns').dataset.ready ? $('uwIns') : null;
-    body.innerHTML = filters() + summary(list) + table(list) + `<div class="uw-card" id="uwInsWrap"></div>` + breakdowns();
-    if (keepIns) $('uwInsWrap').appendChild(keepIns); else { const d = document.createElement('div'); d.id = 'uwIns'; $('uwInsWrap').appendChild(d); }
-    loadInsights();
+    body.innerHTML = filters() + summary(list) + table(list) + `<a class="uw-inslink" href="university-insights.html"><i class="fa-solid fa-lightbulb"></i><span><strong>What gets students hired</strong><small>See what separates students who land interviews</small></span><i class="fa-solid fa-arrow-right"></i></a>` + breakdowns();
     const re = () => { st.shown = 50; st.open = null; draw(body); syncUrl(); };
     $('fSearch').oninput = ev => { st.search = ev.target.value; const pos = ev.target.selectionStart; draw(body); const i = $('fSearch'); i.focus(); i.setSelectionRange(pos, pos); };
     $('fFair').onchange = ev => { st.fair = ev.target.value; re(); };
     $('fMajor').onchange = ev => { st.major = ev.target.value; re(); };
     $('fYr').onchange = ev => { st.yr = ev.target.value; re(); };
+    $('fMoreF').onclick = () => { st.more = !st.more; draw(body); };
     $('fStatus').onchange = ev => { st.status = ev.target.value; re(); };
     const fc = $('fCollege'); if (fc) fc.onchange = ev => { st.college = ev.target.value; st.major = ''; re(); };
     $('fClear').onclick = () => { st.fair = st.major = st.college = st.yr = st.status = st.search = ''; re(); };
