@@ -8,6 +8,13 @@
   <link rel="stylesheet" href="styles.css?v=20261206-ux6">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <style>.card-pause{color:#9a3b2f!important;border-color:#ecd2cc!important}.serial-locked{background:#f3f6f1!important;color:#3b4d44!important}[hidden]{display:none!important}</style>
+<style>
+.qr-src{position:absolute;left:-9999px;top:0}
+.wallet-card-img{display:block;width:100%;max-width:260px;margin:16px auto;border-radius:18px;box-shadow:0 10px 28px rgba(15,77,56,.22)}
+.wallet-steps{text-align:left;margin:12px 0 14px;padding-left:20px;color:var(--muted);font-size:.92rem;line-height:1.5}
+.wallet-steps li{margin-bottom:4px}
+#saveWalletBtn{margin-bottom:10px}
+</style>
 </head>
 <body class="card-page">
   <header class="shell topbar"><a class="brand" href="index.html">Tap<span>ID</span></a><div class="nav-actions"><a class="btn btn-secondary" href="dashboard.html">Dashboard</a><button id="logoutBtn" class="btn btn-secondary" type="button">Log Out</button></div></header>
@@ -38,8 +45,15 @@
       </section>
 
       <section class="card qr-card">
-        <div class="section-head"><div><h2>QR code</h2><p class="subtle">For phones that can't tap. Add it to your résumé or slides.</p></div></div>
-        <div id="qrCode" class="qr-box" aria-label="TapID public profile QR code"></div>
+        <div class="section-head"><div><h2>Your digital card</h2><p class="subtle">Keep it in Apple Wallet, or download the QR for your résumé.</p></div></div>
+        <img id="walletCardImg" class="wallet-card-img" alt="Your TapID card with QR code" hidden>
+        <div id="qrCode" class="qr-src" aria-hidden="true"></div>
+        <button id="saveWalletBtn" class="btn btn-primary btn-block" type="button"><i class="fa-brands fa-apple"></i> Save to Wallet</button>
+        <ol id="walletSteps" class="wallet-steps" hidden>
+          <li>Tap <strong>Save Image</strong> to put your card in Photos.</li>
+          <li>Open the photo, swipe up, and tap <strong>Add Pass to Wallet</strong>.</li>
+          <li>Add your name, pick green, and tap the checkmark.</li>
+        </ol>
         <button id="downloadQrBtn" class="btn btn-secondary btn-block" type="button">Download QR code</button>
       </section>
     </div>
@@ -94,7 +108,39 @@
       const holder = document.getElementById('qrCode');
       holder.innerHTML = '';
       if (!currentUrl || typeof QRCode === 'undefined') return;
-      new QRCode(holder, { text: currentUrl + (currentUrl.includes('?') ? '&' : '?') + 'src=qr', width: 220, height: 220, correctLevel: QRCode.CorrectLevel.H });
+      new QRCode(holder, { text: currentUrl + (currentUrl.includes('?') ? '&' : '?') + 'src=qr', width: 600, height: 600, correctLevel: QRCode.CorrectLevel.H });
+      renderWalletCard();
+    }
+
+    // Draws the student's TapID card (name, major, class, QR) as an image they can save and add to Apple Wallet.
+    let walletBlob = null;
+    function renderWalletCard() {
+      const qr = document.querySelector('#qrCode canvas');
+      if (!qr || !currentProfile) return;
+      const W = 900, H = 1300, c = document.createElement('canvas'); c.width = W; c.height = H;
+      const x = c.getContext('2d');
+      const rr = (X, Y, w, h, r) => { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); };
+      x.fillStyle = '#0F4D38'; rr(0, 0, W, H, 56); x.fill();
+      const font = (w, s) => `${w} ${s}px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif`;
+      x.textBaseline = 'alphabetic';
+      x.font = font(800, 64); x.fillStyle = '#fff'; x.fillText('Tap', 64, 120);
+      const tw = x.measureText('Tap').width; x.fillStyle = '#FFE08A'; x.fillText('ID', 64 + tw, 120);
+      const p = currentProfile;
+      const name = [p.first_name, p.last_name].filter(Boolean).join(' ') || p.full_name || p.username || 'TapID student';
+      const fit = (t, w, max) => { let s = max; x.font = font(800, s); while (x.measureText(t).width > w && s > 30) { s -= 2; x.font = font(800, s); } return s; };
+      x.fillStyle = '#FFE08A'; x.font = font(700, 26); x.fillText('STUDENT', 64, 230);
+      fit(name, W - 128, 72); x.fillStyle = '#fff'; x.fillText(name, 64, 306);
+      let y = 380;
+      const row = (label, val) => { if (!val) return; x.fillStyle = '#FFE08A'; x.font = font(700, 24); x.fillText(label, 64, y); x.fillStyle = '#fff'; x.font = font(600, 36); let v = String(val); while (x.measureText(v).width > W - 128 && v.length > 4) v = v.slice(0, -2); if (v !== String(val)) v += '…'; x.fillText(v, 64, y + 46); y += 100; };
+      row('MAJOR', p.major);
+      row('CLASS OF', p.graduation_year || p.grad_year);
+      const box = 560, bx = (W - box) / 2, by = H - box - 150;
+      x.fillStyle = '#fff'; rr(bx, by, box, box, 36); x.fill();
+      x.imageSmoothingEnabled = false; x.drawImage(qr, bx + 40, by + 40, box - 80, box - 80);
+      x.fillStyle = 'rgba(255,255,255,.85)'; x.font = font(600, 30); x.textAlign = 'center'; x.fillText('tapidcard.com', W / 2, H - 80); x.textAlign = 'left';
+      const img = document.getElementById('walletCardImg');
+      img.src = c.toDataURL('image/png'); img.hidden = false;
+      c.toBlob(b => { walletBlob = b; }, 'image/png');
     }
 
     function readinessItem(label, complete, note) {
@@ -188,6 +234,17 @@
       } catch (_) {
         window.prompt('Copy this TapID URL:', currentUrl);
       }
+    });
+
+    document.getElementById('saveWalletBtn').addEventListener('click', async () => {
+      if (!walletBlob) return tapid.setMessage(message, 'Your card is still loading. Try again in a second.', 'error');
+      document.getElementById('walletSteps').hidden = false;
+      const file = new File([walletBlob], `${currentProfile.username}-tapid-card.png`, { type: 'image/png' });
+      try {
+        if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return; }
+      } catch (e) { if (e && e.name === 'AbortError') return; }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name;
+      document.body.appendChild(a); a.click(); a.remove();
     });
 
     document.getElementById('downloadQrBtn').addEventListener('click', () => {
