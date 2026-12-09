@@ -1106,8 +1106,8 @@ textarea{field-sizing:content}
         rows.sort((a,b)=>{const favoriteA=currentCareerFairPlans.some(p=>p.career_fair_id===fair?.id&&p.company_id===a.company_id),favoriteB=currentCareerFairPlans.some(p=>p.career_fair_id===fair?.id&&p.company_id===b.company_id);return Number(favoriteB)-Number(favoriteA)||a.company_name.localeCompare(b.company_name);});
         rows.forEach(row => {
           const item=document.createElement('div'); item.className='career-employer-row';
-          const status=row.request_status;
-          item.innerHTML=`<div class="career-company-mark"><i class="fa-solid fa-building"></i></div><button class="editable-copy company-profile-link" type="button"><strong>${escapeHtml(row.company_name)}</strong><small>${status ? `Request: ${escapeHtml(requestStatusLabel(status))}` : 'Registered employer'} · View company</small></button><div class="career-request-action"></div>`;
+          const status=row.request_status||((typeof currentEmployerConnections!=='undefined'&&currentEmployerConnections.some(c=>c.company_id===row.company_id))?'accepted':null);
+          item.innerHTML=`<div class="career-company-mark"><i class="fa-solid fa-building"></i></div><button class="editable-copy company-profile-link" type="button"><strong>${escapeHtml(row.company_name)}</strong><small>${status==='accepted' ? 'You are connected' : status ? `Request: ${escapeHtml(requestStatusLabel(status))}` : 'Registered employer'} · View company</small></button><div class="career-request-action"></div>`;
           item.querySelector('.company-profile-link').addEventListener('click',()=>openCompanyPreview(row.company_id));
           const action=item.querySelector('.career-request-action');
           if (!status && row.can_connect) {
@@ -1352,6 +1352,7 @@ textarea{field-sizing:content}
         (companiesResult.data||[]).forEach(item=>currentMessageCompanies.set(item.id,item));currentStudentMessages=messagesResult.data||[];
       }
       renderStudentConversations();
+      try{renderCareerFairDirectory();}catch(_){}
     }
 
     function renderStudentConversations(){
