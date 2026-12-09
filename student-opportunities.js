@@ -16,7 +16,7 @@
   const css = document.createElement('style');
   css.textContent = `
   .so-sec{margin:18px 0 8px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}.so-sec h3{margin:0;font-size:1.02rem}.so-sec span{color:var(--muted,#66736d);font-size:.84rem}
-  .so-day{font-size:.72rem;font-weight:800;letter-spacing:.06em;color:#b88c2a;margin:12px 0 6px;text-transform:uppercase}
+  .so-day{display:flex;align-items:center;gap:10px;font-size:1rem;font-weight:800;color:#17211d;margin:16px 0 8px;padding-bottom:6px;border-bottom:2px solid #e3e8e0}
   .so-bar{background:#fff;border:1px solid var(--line,#e2e7e2);border-radius:14px;margin-bottom:8px;overflow:hidden}.so-bar.open{border-color:var(--green,#154734)}.so-bar.need{border-color:#e9c9a8;background:#fffdf9}
   .so-hd{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer}.so-hd:hover{background:#fafbf8}.so-hd:focus-visible{outline:2px solid var(--green,#154734);outline-offset:-2px}
   .so-row{display:flex;align-items:center;gap:12px;padding:12px 14px;flex-wrap:wrap}

@@ -21,7 +21,7 @@
   .hr-kpi{background:#fff;border:1px solid var(--line,#e2e7e2);border-radius:14px;padding:11px 13px}.hr-kpi b{display:block;font-size:1.45rem;color:var(--green,#154734)}.hr-kpi small{color:var(--muted,#66736d)}
   .hr-kpi.hot{border-color:#e9c9a8;background:#fff8f1}.hr-kpi.hot b{color:#c2410c}
   .hr-sec{margin:18px 0 8px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}.hr-sec h3{margin:0;font-size:1.02rem}.hr-sec span{color:var(--muted,#66736d);font-size:.84rem}
-  .hr-day{font-size:.72rem;font-weight:800;letter-spacing:.06em;color:#b88c2a;margin:12px 0 6px;text-transform:uppercase}
+  .hr-day{display:flex;align-items:center;gap:10px;font-size:1rem;font-weight:800;color:#17211d;margin:18px 0 8px;padding-bottom:6px;border-bottom:2px solid #e3e8e0}.hr-day i{color:#15533a}.hr-day span{font-size:.74rem;font-weight:800;padding:3px 9px;border-radius:999px;background:#eef3ef;color:#1d4d39}.hr-day span.now{background:#15533a;color:#fff}.hr-day.wait{color:#7a5a0c}.hr-day.wait i{color:#b88c2a}
   .hr-bar{background:#fff;border:1px solid var(--line,#e2e7e2);border-radius:14px;margin-bottom:8px;overflow:hidden}.hr-bar.open{border-color:var(--green,#154734)}.hr-bar.need{border-color:#e9c9a8}
   .hr-hd{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer}.hr-hd:hover{background:#fafbf8}.hr-hd:focus-visible{outline:2px solid var(--green,#154734);outline-offset:-2px}
   .hr-tm{min-width:78px;color:var(--green,#154734);font-weight:800;font-size:.92rem}
@@ -242,8 +242,9 @@
     h += `<div class="hr-sec"><h3>Interviews</h3><span>${sched.length} scheduled · ${waiting.length} waiting on student</span></div>`;
     if (!sched.length && !waiting.length) h += `<div class="hr-empty">No interviews yet. Open a candidate and choose <strong>Request interview</strong>.</div>`;
     let last = '';
-    sched.forEach(i => { const d = fmtDay(i.scheduled_at); if (d !== last) { h += `<div class="hr-day">${e(d)}</div>`; last = d; } h += interviewBar(i); });
-    if (waiting.length) h += `<div class="hr-day">Not scheduled yet</div>` + waiting.map(interviewBar).join('');
+    const rel = at => { const a = new Date(at), t = new Date(); a.setHours(0, 0, 0, 0); t.setHours(0, 0, 0, 0); const n = Math.round((a - t) / 864e5); return n === 0 ? ['Today', 1] : n === 1 ? ['Tomorrow', 1] : n > 1 ? [`In ${n} days`, 0] : ['Earlier', 0]; };
+    sched.forEach(i => { const d = fmtDay(i.scheduled_at); if (d !== last) { const r = rel(i.scheduled_at); h += `<div class="hr-day"><i class="fa-solid fa-calendar-day"></i>${e(d)}<span class="${r[1] ? 'now' : ''}">${r[0]}</span></div>`; last = d; } h += interviewBar(i); });
+    if (waiting.length) h += `<div class="hr-day wait"><i class="fa-solid fa-hourglass-half"></i>Not scheduled yet<span>Waiting on the student</span></div>` + waiting.map(interviewBar).join('');
     const closed = offs.filter(o => o.student_response);
     h += `<div class="hr-sec"><h3>Offers</h3><span>${openOffers.length} out · ${closed.filter(o => o.student_response === 'accepted').length} accepted · ${closed.filter(o => o.student_response === 'declined').length} declined</span></div>`;
     h += offs.length ? openOffers.map(offerBar).join('') + closed.map(offerBar).join('') : `<div class="hr-empty">No offers yet. Open a candidate and choose <strong>Send offer</strong>.</div>`;
