@@ -295,40 +295,42 @@
     return out;
   };
 
-  /* ---------- one Inbox instead of Notifications, Requests and Reminders ---------- */
-  function inbox() {
-    const GROUP = ['notifications', 'requests', 'reminders'];
+  /* ---------- four places: Home, Messages, Candidates, Hiring ----------
+     Requests live in Candidates (Requests tab); reminders and updates live on Home. */
+  function layout() {
     const btn = t => document.querySelector(`.dashboard-nav-item[data-target="${t}"]`);
-    const first = btn('notifications'); if (!first || btn('inbox') || typeof window.show !== 'function') return;
-    const ib = document.createElement('button'); ib.type = 'button'; ib.className = 'dashboard-nav-item'; ib.dataset.target = 'inbox';
-    ib.innerHTML = '<i class="fa-solid fa-inbox"></i><span>Inbox</span><b class="nav-count" id="inboxCount" hidden>0</b>';
-    first.parentNode.insertBefore(ib, first);
-    GROUP.forEach(t => { const b = btn(t); if (b) b.hidden = true; });
+    const secOf = t => document.querySelector(`.dashboard-section[data-section="${t}"]`);
+    if (document.getElementById('homeReminders') || typeof window.show !== 'function') return;
+    ['notifications', 'requests', 'reminders'].forEach(t => { const b = btn(t); if (b) b.hidden = true; });
+    const cb = btn('students');
+    if (cb && !document.getElementById('candReqCount')) cb.insertAdjacentHTML('beforeend', '<b class="nav-count" id="candReqCount" hidden>0</b>');
+    const home = secOf('home');
+    const card = (id, title, nodes, extra) => {
+      const c = document.createElement('div'); c.className = 'card home-panel'; c.id = id;
+      c.innerHTML = `<div class="hr-sec" style="margin-top:0"><h3>${title}</h3><span data-n></span></div>`;
+      nodes.filter(Boolean).forEach(n => c.appendChild(n)); if (extra) c.querySelector('.hr-sec').appendChild(extra);
+      home.appendChild(c); return c;
+    };
+    const rem = card('homeReminders', 'Reminders', [document.getElementById('reminderList')]);
+    const mark = document.getElementById('markEmployerFairRead'); if (mark) { mark.textContent = 'Mark all read'; mark.className = 'hr-link'; }
+    const upd = card('homeUpdates', 'Recent updates', [document.getElementById('notificationList')], mark);
+    const sync = () => {
+      [[rem, 'reminderList'], [upd, 'notificationList']].forEach(([c, id]) => { const l = document.getElementById(id), n = l ? l.children.length : 0; c.hidden = !n; const s = c.querySelector('[data-n]'); if (s) s.textContent = n ? String(n) : ''; });
+    };
+    ['reminderList', 'notificationList'].forEach(id => { const l = document.getElementById(id); if (l) new MutationObserver(sync).observe(l, { childList: true }); });
+    sync();
     const base = window.show;
     window.show = function (name) {
-      if (name === 'inbox' || GROUP.includes(name)) {
-        base('notifications');
-        const shown = !document.querySelector('.dashboard-section[data-section="notifications"]')?.hidden;
-        if (shown) { GROUP.forEach(t => { const s = document.querySelector(`.dashboard-section[data-section="${t}"]`); if (s) s.hidden = false; }); ib.classList.add('active'); if (history.replaceState) history.replaceState(null, '', '#inbox'); }
-        if (name !== 'inbox' && name !== 'notifications') document.querySelector(`.dashboard-section[data-section="${name}"]`)?.scrollIntoView({ block: 'start' });
-      } else { ib.classList.remove('active'); base(name); if (name === 'hiring') load(); }
+      if (name === 'requests') { base('students'); window.tapidCandidates?.showRequests(); return; }
+      if (['reminders', 'notifications', 'inbox'].includes(name)) { base('home'); const c = name === 'reminders' ? rem : upd; if (!c.hidden) c.scrollIntoView({ block: 'start' }); return; }
+      base(name); if (name === 'hiring') load();
     };
-    ib.onclick = () => window.show('inbox');
-    const sync = () => {
-      let n = 0; GROUP.forEach(t => { const c = btn(t)?.querySelector('.nav-count'); if (c && !c.hidden) n += parseInt(c.textContent, 10) || 0; });
-      const c = document.getElementById('inboxCount'); c.hidden = !n; c.textContent = n;
-      const msg = btn('messages'), mc = msg?.querySelector('.nav-count');
-      if (msg) msg.hidden = !msg.classList.contains('active') && (!mc || mc.hidden); // Messages only appears when something is unread
-    };
-    GROUP.concat('messages').forEach(t => { const c = btn(t)?.querySelector('.nav-count'); if (c) new MutationObserver(sync).observe(c, { attributes: true, childList: true, characterData: true, subtree: true }); });
-    document.addEventListener('click', () => setTimeout(sync, 0));
-    sync();
-    if (['#inbox', '#notifications', '#requests', '#reminders'].includes(location.hash)) window.show(location.hash.slice(1));
+    const h = location.hash.slice(1); if (['inbox', 'notifications', 'requests', 'reminders'].includes(h)) window.show(h);
   }
 
   (function wait() {
     let ok = false; try { ok = typeof recruiter !== 'undefined' && recruiter && recruiter.verification_status === 'verified'; } catch (_) { }
-    if (ok && section()) { inbox(); load(); if (location.hash === '#hiring' && typeof window.show === 'function') window.show('hiring'); }
+    if (ok && section()) { layout(); load(); if (location.hash === '#hiring' && typeof window.show === 'function') window.show('hiring'); }
     else setTimeout(wait, 400);
   })();
 })();

@@ -52,6 +52,7 @@
       <label class="cand-inline"><input type="checkbox" data-f="fav"> Favorites only</label>
     </div>
   </div>
+  <div id="candRequests" hidden><p class="subtle" style="margin:14px 0 10px">Students who asked to connect. They only join your candidates if you accept.</p></div>
   <div id="candDescribe" hidden></div>
   <div id="candFair"></div>
   <div class="cand-bar">
@@ -98,6 +99,14 @@
     const own = root.querySelector('[data-f=owner]'); const keep = own.value;
     own.innerHTML = '<option value="">Any owner</option><option value="me">Assigned to me</option><option value="none">Unassigned</option>' + team.filter(t => !t.is_me).map(t => `<option value="${e(t.user_id)}">${e(t.recruiter_name)}</option>`).join('');
     own.value = keep;
+  }
+
+  const REQ = '__requests';
+  { // The old Connection Requests page now lives here as a tab.
+    const box = $c('candRequests'), rl = document.getElementById('requestList'), re = document.getElementById('requestEmpty'), rb = document.getElementById('requestBadge');
+    if (rl) box.appendChild(rl); if (re) box.appendChild(re);
+    if (rb) new MutationObserver(() => { if (st.mode === 'filter') render(); }).observe(rb, { childList: true, characterData: true, subtree: true });
+    window.tapidCandidates = { showRequests() { st.f.fair = REQ; st.fairInit = true; render(); }, showAll() { if (st.f.fair === REQ) { st.f.fair = ''; render(); } } };
   }
 
   /* ---------- filtering ---------- */
@@ -190,9 +199,12 @@
     const fairs = [...latest.keys()].sort((a, b) => (a === 'Direct connection') - (b === 'Direct connection') || latest.get(b) - latest.get(a));
     if (!st.fairInit && connections.length) { st.fairInit = true; if (fairs.length > 1 && !st.f.fair) st.f.fair = fairs[0]; }
     const inPlay = list => new Set(list.filter(c => colOf(c.candidate_status) !== 'passed').map(c => c.student_user_id)).size;
-    const tabs = fairs.length > 1 ? [...fairs.map(f => [f, f === 'Direct connection' ? 'Direct connections' : f, inPlay(connections.filter(c => fairOf(c) === f))]), ['', 'All candidates', inPlay(connections)]] : [];
+    const reqN = parseInt(document.getElementById('requestBadge')?.textContent, 10) || 0;
+    const tabs = fairs.length > 1 ? [...fairs.map(f => [f, f === 'Direct connection' ? 'Direct connections' : f, inPlay(connections.filter(c => fairOf(c) === f))]), ['', 'All candidates', inPlay(connections)]] : (reqN || st.f.fair === REQ ? [['', 'All candidates', inPlay(connections)]] : []);
+    if (reqN || st.f.fair === REQ) tabs.unshift([REQ, 'Requests', reqN, true]);
+    const navCount = document.getElementById('candReqCount'); if (navCount) { navCount.hidden = !reqN; navCount.textContent = reqN; }
     const box = $c('candFairs'); box.hidden = !tabs.length;
-    box.innerHTML = tabs.map(([k, l, v]) => `<button type="button" role="tab" data-fair="${e(k)}" class="${(st.f.fair || '') === k ? 'on' : ''}" aria-selected="${(st.f.fair || '') === k}">${e(l)}<b>${v}</b></button>`).join('');
+    box.innerHTML = tabs.map(([k, l, v, hot]) => `<button type="button" role="tab" data-fair="${e(k)}" class="${(st.f.fair || '') === k ? 'on' : ''}" aria-selected="${(st.f.fair || '') === k}">${e(l)}<b class="${hot && v ? 'hot' : ''}">${v}</b></button>`).join('');
     const sel = root.querySelector('[data-f=fair]'); if (sel) sel.value = st.f.fair || '';
   }
   function fairSummary(list) {
@@ -207,6 +219,11 @@
   function render() {
     if (st.mode !== 'filter') return;
     renderFairs();
+    { // Requests tab: people asking to connect, shown in place of the list.
+      const req = st.f.fair === REQ; $c('candRequests').hidden = !req;
+      [root.querySelector('.cand-searchrow'), $c('candStages'), root.querySelector('.cand-basic'), $c('candMore'), $c('candFair'), root.querySelector('.cand-bar'), $c('candBulk'), $c('candList'), $c('candBoardWrap')].forEach(el => { if (el) el.style.display = req ? 'none' : ''; });
+      if (req) return;
+    }
     const list = visible();
     [...st.selected].forEach(id => { if (!connections.some(c => c.id === id)) st.selected.delete(id); });
     { const rc = document.getElementById('studentBadge'); if (rc) rc.textContent = String(studentTotal()); const hu = document.getElementById('homeUpcoming'); if (hu) { hu.textContent = String(studentTotal()); const lab = hu.nextElementSibling; if (lab) lab.textContent = studentTotal() === 1 ? 'Candidate' : 'Candidates'; } }
@@ -392,7 +409,7 @@
   #cand [hidden]{display:none!important}
   .cand-ask{flex:none;display:inline-flex;align-items:center;gap:8px;border:0;border-radius:12px;padding:0 16px;font-weight:800;background:#15533a;color:#fff;cursor:pointer}.cand-ask:hover{background:#1d6a4a}
   .cand-fairs{display:flex;gap:8px;overflow-x:auto;margin:0 0 14px;scrollbar-width:none}.cand-fairs button{flex:none;display:flex;align-items:center;gap:8px;border:1px solid #dfe5e1;background:#fff;border-radius:12px;padding:10px 14px;font-weight:800;color:#33453b;cursor:pointer}.cand-fairs button.on{background:#15533a;border-color:#15533a;color:#fff}
-  .cand-fairs b,.cand-stages button b{min-width:20px;height:20px;padding:0 6px;display:inline-grid;place-items:center;border-radius:999px;font-size:.72rem;font-weight:800;line-height:1}.cand-fairs b{background:#e7f1ea;color:#15533a}.cand-fairs button.on b{background:#fff;color:#15533a}
+  .cand-fairs b,.cand-stages button b{min-width:20px;height:20px;padding:0 6px;display:inline-grid;place-items:center;border-radius:999px;font-size:.72rem;font-weight:800;line-height:1}.cand-fairs b{background:#e7f1ea;color:#15533a}.cand-fairs button.on b{background:#fff;color:#15533a}.cand-fairs b.hot{background:#e5372b!important;color:#fff!important}
   .cand-stages button b.hot{background:#e5372b!important;color:#fff!important}
   .cand-x{flex:none;align-self:center;margin-right:10px;width:32px;height:32px;border-radius:50%;border:1px solid #dfe5e1;background:#fff;color:#7a8a80;cursor:pointer}.cand-x:hover{background:#fdeee4;border-color:#e9b9a0;color:#9a3412}
   .cand-closed-hint{text-align:center;padding:10px}
