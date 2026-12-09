@@ -189,10 +189,10 @@
     const left = sched ? e(fmtTime(i.scheduled_at)) : `<span class="hr-pill ${resch ? 'r' : 'y'}">${resch ? 'New times' : 'Waiting'}</span>`;
     const isLink = i.mode === 'video' && /^https:\/\//i.test(i.location || '');
     const acts = sched
-      ? `${isLink ? `<a class="btn btn-primary" target="_blank" rel="noopener noreferrer" href="${e(i.location)}">Join call</a>` : ''}${profileBtn(i)}<button class="btn btn-secondary" data-act="resched" data-c="${i.connection_id}" data-n="${e(i.name)}">Reschedule</button><button class="btn btn-secondary" data-act="cancel" data-c="${i.connection_id}" data-i="${i.id}" data-n="${e(i.name)}">Cancel</button>`
+      ? `${isLink ? `<a class="btn btn-primary" target="_blank" rel="noopener noreferrer" href="${e(i.location)}">Join call</a>` : ''}${profileBtn(i)}<button class="btn btn-secondary" data-act="resched" data-c="${i.connection_id}" data-n="${e(i.name)}">Reschedule</button>${i.legacy ? '' : `<button class="btn btn-secondary" data-act="cancel" data-c="${i.connection_id}" data-i="${i.id}" data-n="${e(i.name)}">Cancel</button>`}`
       : `<button class="btn btn-primary" data-act="resched" data-c="${i.connection_id}" data-n="${e(i.name)}">${resch ? 'Send new times' : 'Change times'}</button>${profileBtn(i)}<button class="btn btn-secondary" data-act="cancel" data-c="${i.connection_id}" data-i="${i.id}" data-n="${e(i.name)}">Cancel</button>`;
-    return `<div class="hr-bar${open.has(key) ? ' open' : ''}${resch ? ' need' : ''}" data-key="${key}"><button type="button" class="hr-hd" aria-expanded="${open.has(key)}"><span class="hr-tm">${left}</span><span class="hr-av">${e(initials(i.name))}</span><span class="hr-nm"><strong>Interview · ${e(i.name || 'Student')}</strong><small>${stuLine(i)}</small></span>${i.role_type ? `<span class="hr-pill g">${ROLE[i.role_type]}</span>` : ''}<span class="hr-pill">${MODE[i.mode]}</span><i class="fa-solid fa-chevron-down hr-ch"></i></button>
-      <div class="hr-dt"><div class="hr-grid"><div><small>When</small><span>${sched ? e(fmtDay(i.scheduled_at) + ' · ' + fmtTime(i.scheduled_at)) : resch ? 'Student asked for different times' : `Student has not picked yet (${i.open_slots} time${i.open_slots === 1 ? '' : 's'} open)`}</span></div><div><small>Interview for</small><span>${ROLE[i.role_type] || 'Not set'}</span></div><div><small>Length</small><span>${i.duration_min} min</span></div><div><small>${i.mode === 'video' ? 'Link' : i.mode === 'in_person' ? 'Where' : 'Phone'}</small><span>${e(i.location || 'Not added')}</span></div><div><small>How you met</small><span>${e(i.event_name || 'TapID')}</span></div></div>
+    return `<div class="hr-bar${open.has(key) ? ' open' : ''}${resch ? ' need' : ''}" data-key="${key}"><button type="button" class="hr-hd" aria-expanded="${open.has(key)}"><span class="hr-tm">${left}</span><span class="hr-av">${e(initials(i.name))}</span><span class="hr-nm"><strong>Interview · ${e(i.name || 'Student')}</strong><small>${stuLine(i)}</small></span>${i.role_type ? `<span class="hr-pill g">${ROLE[i.role_type]}</span>` : ''}${i.mode ? `<span class="hr-pill">${MODE[i.mode]}</span>` : ''}<i class="fa-solid fa-chevron-down hr-ch"></i></button>
+      <div class="hr-dt"><div class="hr-grid"><div><small>When</small><span>${sched ? e(fmtDay(i.scheduled_at) + ' · ' + fmtTime(i.scheduled_at)) : resch ? 'Student asked for different times' : `Student has not picked yet (${i.open_slots} time${i.open_slots === 1 ? '' : 's'} open)`}</span></div><div><small>Interview for</small><span>${ROLE[i.role_type] || 'Not set'}</span></div><div><small>Length</small><span>${i.duration_min ? i.duration_min + ' min' : 'Not added'}</span></div><div><small>${i.mode === 'video' ? 'Link' : i.mode === 'in_person' ? 'Where' : 'Phone'}</small><span>${e(i.location || 'Not added')}</span></div><div><small>How you met</small><span>${e(i.event_name || 'TapID')}</span></div></div>
       ${(i.skills || []).length ? `<div style="margin-bottom:12px"><small style="display:block;color:#778078;font-size:.74rem">Top skills</small>${i.skills.map(s => `<span class="hr-sk">${e(s)}</span>`).join('')}</div>` : ''}<div class="hr-acts">${acts}</div></div></div>`;
   }
 
@@ -279,14 +279,18 @@
     const out = baseOpen.apply(this, arguments);
     try {
       const d = document.getElementById('candidateDialog'); if (!d) return out;
-      d.querySelector('.hr-cbar')?.remove();
-      if (['accepted_offer', 'job', 'internship'].includes(c.candidate_status)) return out;
-      const bar = document.createElement('div'); bar.className = 'hr-cbar';
-      const nx = nextStep(c);
-      const items = [['interested', 'Interested'], ['interview', 'Request interview'], ['offer', 'Send offer'], ['pass', 'Not moving forward']].filter(x => !(x[0] === 'pass' && c.candidate_status === 'passed'));
-      bar.innerHTML = items.map(([k, l]) => `<button type="button" class="btn ${nx && nx[0] === k ? 'btn-primary' : 'btn-secondary'}" data-hire="${k}" data-id="${c.id}">${l}</button>`).join('');
-      const anchor = document.getElementById('candidateMeta') || document.getElementById('candidateName');
-      anchor?.parentNode.insertBefore(bar, anchor.nextSibling);
+      d.querySelectorAll('.hr-cbar').forEach(x => x.remove());
+      const s = c.candidate_status;
+      if (['accepted_offer', 'job', 'internship', 'offer', 'passed'].includes(s)) return out; // existing status text covers these
+      const nx = nextStep(c), first = (connName(c).split(' ')[0]) || 'this student';
+      const line = s === 'interview' && c.interview_at ? `Interview ${new Date(c.interview_at) > new Date() ? 'on' : 'was'} ${fmtDay(c.interview_at)} at ${fmtTime(c.interview_at)}.`
+        : s === 'screening' && c.next_action && /pick an interview time/i.test(c.next_action) ? `Interview times sent. Waiting for ${first} to pick one.`
+        : c.interested_at ? `You told ${first} you're interested on ${fmtShort(c.interested_at)}.` : `Let ${first} know you're interested, or go straight to an interview or offer.`;
+      const items = [['interested', 'Interested'], ['interview', s === 'interview' ? 'New interview times' : 'Request interview'], ['offer', 'Send offer'], ['pass', 'Not moving forward']].filter(x => !(x[0] === 'interested' && c.interested_at));
+      const html = `<div class="subtle">${e(line)}</div><div class="hr-cbar">${items.map(([k, l]) => `<button type="button" class="btn ${nx && nx[0] === k ? 'btn-primary' : 'btn-secondary'}" data-hire="${k}" data-id="${c.id}">${l}</button>`).join('')}</div>`;
+      const next = d.querySelector('#pipePanel .pipe-next');
+      if (next) next.innerHTML = '<h4>Next step</h4>' + html; // one set of actions instead of the older date-only forms
+      else { const bar = document.createElement('div'); bar.innerHTML = html; const anchor = document.getElementById('candidateMeta') || document.getElementById('candidateName'); anchor?.parentNode.insertBefore(bar, anchor.nextSibling); }
     } catch (_) { }
     return out;
   };

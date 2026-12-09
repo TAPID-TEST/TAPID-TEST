@@ -91,7 +91,7 @@
 
   async function loadXlsx() {
     if (window.XLSX) return;
-    await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; s.onload = ok; s.onerror = () => no(new Error('Could not load the spreadsheet reader. Check your connection and try again.')); document.head.appendChild(s); });
+    await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js'; s.onload = ok; s.onerror = () => no(new Error('Could not load the spreadsheet reader. Check your connection and try again.')); document.head.appendChild(s); });
   }
 
   function importer(cfg, after) {
