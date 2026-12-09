@@ -12,18 +12,18 @@
   #dash-home:not([hidden]){display:block!important}
   #dash-home .home-grid{display:contents}
   #dash-home .home-network{display:none!important}
-  .sp-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 16px}
+  .sp-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 14px}
   .sp-kpi{all:unset;box-sizing:border-box;cursor:pointer;background:#fff;border:1px solid var(--line,#e2e7e2);border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:12px;min-width:0}
   .sp-kpi:hover{border-color:#b9cdbf;box-shadow:0 2px 10px rgba(16,58,40,.06)}
   .sp-kpi i{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:#eef3ef;color:#1d4d39;flex:none}
   .sp-kpi>span,.sp-kpi>div{min-width:0}.sp-kpi strong{display:block;font-size:1.35rem;line-height:1.1}.sp-kpi small{display:block;color:var(--muted,#667);font-size:.76rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .sp-kpi.alert i{background:#fff1cf;color:#7a5600}
   .sp-cols{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:16px;align-items:start}
-  .sp-side{display:grid;gap:16px;min-width:0}
-  #dash-home .sp-side>.card{margin:0!important;padding:18px 20px!important}
-  #dash-home .sp-side .home-panel-heading{margin-bottom:6px}
-  #dash-home .sp-side h2{font-size:1.05rem!important}
-  #dash-home .sp-side .subtle:first-of-type{display:none}
+  .sp-side,.sp-main{display:grid;gap:16px;min-width:0}
+  #dash-home .sp-side>.card,#dash-home .sp-main>.card{margin:0!important;padding:16px 20px!important}
+  #dash-home .sp-side .home-panel-heading,#dash-home .sp-main .home-panel-heading{margin-bottom:6px}
+  #dash-home .sp-side h2,#dash-home .sp-main h2{font-size:1.05rem!important}
+  #dash-home .sp-side .subtle:first-of-type,#dash-home .sp-main .home-readiness .subtle:first-of-type{display:none}
   .sp-card{margin:0!important;padding:18px 20px!important}
   .sp-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}.sp-head h2{margin:0;font-size:1.05rem}
   .sp-sub{font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#667);margin:14px 0 4px}
@@ -36,7 +36,7 @@
   .sp-empty{display:grid;gap:10px;justify-items:start;padding:8px 0}.sp-empty p{margin:0;color:var(--muted,#667)}
   .sp-more{margin-top:8px}
   @media(max-width:980px){.sp-cols{grid-template-columns:minmax(0,1fr)}}
-  @media(max-width:1040px){.sp-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}`;
+  @media(max-width:640px){.sp-kpi i{display:none}.sp-kpi small{white-space:normal}}`;
   document.head.appendChild(style);
 
   async function render() {
@@ -55,10 +55,11 @@
     let wrap = document.getElementById('spHome');
     if (!wrap) {
       wrap = document.createElement('div'); wrap.id = 'spHome';
-      wrap.innerHTML = '<div class="sp-kpis" id="spKpis"></div><div class="sp-cols"><section class="card sp-card" id="studentPipelineCard"></section><div class="sp-side" id="spSide"></div></div>';
+      wrap.innerHTML = '<div class="sp-kpis" id="spKpis"></div><div class="sp-cols"><div class="sp-main" id="spMain"><section class="card sp-card" id="studentPipelineCard"></section></div><div class="sp-side" id="spSide"></div></div>';
       home.prepend(wrap);
       const side = wrap.querySelector('#spSide');
-      ['.home-readiness', '.home-fairs', '.sd-share'].forEach(sel => { const el = home.querySelector(sel); if (el) side.appendChild(el); });
+      ['.home-fairs', '.sd-share'].forEach(sel => { const el = home.querySelector(sel); if (el) side.appendChild(el); });
+      { const setup = home.querySelector('.home-readiness'); if (setup) wrap.querySelector('#spMain').prepend(setup); }
     }
     const card = document.getElementById('studentPipelineCard');
     const offers = rows.filter(r => r.offer_pending);
@@ -67,14 +68,13 @@
     document.getElementById('spKpis').innerHTML =
       kpi('fa-eye', s.views_total || 0, 'Profile views', 'share') +
       kpi('fa-user-tie', s.recruiter_views || 0, 'Viewed by recruiters', 'share') +
-      kpi('fa-building', rows.length, rows.length === 1 ? 'Employer connected' : 'Employers connected', 'connections') +
-      kpi('fa-comment', unread, unread === 1 ? 'Unread message' : 'Unread messages', 'messages', unread > 0);
+      kpi('fa-building', rows.length, rows.length === 1 ? 'Employer connected' : 'Employers connected', 'connections');
     const list = rows.slice().sort((a, b) => RANK(b) - RANK(a) || new Date(b.connected_at) - new Date(a.connected_at));
     card.innerHTML = `<div class="sp-head"><h2>What's happening</h2><small class="subtle">Only you see this</small></div>
       <div id="spTodo"></div>
       ${list.length ? `<div class="sp-sub">Employers you're connected with</div><div class="sp-list">${list.slice(0, 6).map(r => {
         const cls = r.status_label === 'Offer received' ? 'offer' : r.status_label === 'Offer accepted' ? 'ok' : '';
-        return `<div class="sp-item"><span><strong>${e(r.company_name)}</strong><br><small>${e(r._met.join(' · '))} · ${e(day(r.connected_at))}</small></span><span class="sp-badge ${cls}">${e(r.status_label)}</span></div>`;
+        return `<div class="sp-item"><span><strong>${e(r.company_name)}</strong><br><small>${e(r._met.join(' · '))} · ${e(day(r.connected_at))}</small></span><span class="sp-badge ${cls}" data-conn="${r.id}" data-co="${e(r.company_name)}">${e(r.status_label)}</span></div>`;
       }).join('')}</div>${list.length > 6 ? `<button type="button" class="text-action sp-more" data-jump="connections">See all ${list.length} employers <i class="fa-solid fa-arrow-right"></i></button>` : ''}`
       : `<div class="sp-empty"><p>No employer connections yet. When a recruiter taps your card or accepts your request, they show up here with where things stand.</p><button type="button" class="btn btn-secondary" data-jump="career-fairs">See employers at the next fair</button></div>`}`;
     card.querySelectorAll('[data-offer]').forEach(box => box.querySelectorAll('[data-resp]').forEach(b => b.onclick = async () => {

@@ -22,7 +22,7 @@
   .so-row{display:flex;align-items:center;gap:12px;padding:12px 14px;flex-wrap:wrap}
   .so-tm{min-width:78px;color:var(--green,#154734);font-weight:800;font-size:.92rem}
   .so-av{width:34px;height:34px;border-radius:50%;background:#e7f1ea;color:#154734;font-size:.78rem;font-weight:800;display:grid;place-items:center;flex:none}
-  .so-nm{flex:1;min-width:140px}.so-nm strong{display:block;font-size:.95rem}.so-nm small{color:var(--muted,#66736d)}
+  .so-nm{flex:1;min-width:140px}@media(max-width:640px){.so-hd{gap:8px!important;padding:10px!important}.so-nm{min-width:0}.so-tm{min-width:0}.so-hd>.so-nm~.so-pill{display:none}.so-av{display:none}}.so-nm strong{display:block;font-size:.95rem}.so-nm small{color:var(--muted,#66736d)}
   .so-pill{font-size:.74rem;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap;background:#eef1ee;color:#4a5650}.so-pill.g{background:#e7f1ea;color:#154734}.so-pill.y{background:#fbf1d8;color:#7a5a0c}.so-pill.r{background:#fdeee4;color:#9a3412}
   .so-ch{color:var(--muted,#66736d);transition:transform .15s}.open .so-ch{transform:rotate(180deg)}
   .so-dt{display:none;border-top:1px solid #eef1ee;padding:12px 14px 14px;background:#fcfdfb}.open .so-dt{display:block}
@@ -68,7 +68,7 @@
     if (b.dataset.armed) { delete b.dataset.armed; return true; }
     const old = b.textContent; b.dataset.armed = '1'; b.textContent = label; b.classList.add('so-armed');
     if (note) say(note, 'info');
-    setTimeout(() => { if (b.isConnected && b.dataset.armed) { delete b.dataset.armed; b.textContent = old; b.classList.remove('so-armed'); } }, 6000);
+    setTimeout(() => { if (b.isConnected && b.dataset.armed) { delete b.dataset.armed; b.textContent = old; b.classList.remove('so-armed'); } }, 12000);
     return false;
   }
   function showMe() {
@@ -86,6 +86,12 @@
     box.innerHTML = (todo ? `<div class="so-bar need"><div class="so-row"><span class="so-nm"><strong>${todo} thing${todo === 1 ? '' : 's'} to do</strong><small>An employer is waiting on you.</small></span><button type="button" class="btn btn-primary" data-so-open>See what's waiting</button></div></div>` : '')
       + (next ? `<div class="so-bar"><div class="so-row"><span class="so-nm"><strong>Interview with ${e(next.company)}</strong><small>${e(fmtDay(next.scheduled_at) + ' · ' + fmtTime(next.scheduled_at))}</small></span><button type="button" class="btn btn-secondary" data-so-open>Details</button></div></div>` : '');
     box.querySelectorAll('[data-so-open]').forEach(b => b.onclick = showMe);
+    // Say what each employer actually wants, instead of a generic status.
+    const want = new Map(), put = (x, label, cls, rank) => { [String(x.connection_id || ''), x.company].forEach(k => { if (k && (!want.has(k) || want.get(k)[2] < rank)) want.set(k, [label, cls, rank]); }); };
+    (data.interested || []).forEach(x => put(x, 'Interested in you', '', 1));
+    ints.forEach(i => { if (i.status === 'proposed') put(i, 'Wants to interview you', 'offer', 3); else if (i.status === 'reschedule_requested') put(i, 'Sending new times', '', 2); else if (i.status === 'scheduled') put(i, 'Interview booked', 'ok', 4); });
+    (data.offers || []).forEach(o => put(o, o.response === 'accepted' ? 'Offer accepted' : o.response === 'declined' ? 'Offer declined' : 'Offer waiting on you', o.response === 'accepted' ? 'ok' : o.response ? '' : 'offer', o.response ? 6 : 5));
+    document.querySelectorAll('#studentPipelineCard .sp-badge[data-conn]').forEach(b => { const w = want.get(b.dataset.conn) || want.get(b.dataset.co); if (w) { b.textContent = w[0]; b.className = 'sp-badge ' + w[1]; } });
   }
   // Shorter sidebar: profile sections tuck under Profile, and Messages only shows when there is something unread.
   function tidyNav() {
@@ -97,8 +103,7 @@
       const active = document.querySelector('.dashboard-nav-item.active')?.dataset.target;
       const openGroup = active === 'profile' || subs.includes(active);
       subs.forEach(t => { const b = btn(t); if (b) { b.classList.add('so-sub'); b.hidden = !openGroup; } });
-      const msg = btn('messages'), cnt = document.getElementById('messageNavCount');
-      if (msg) msg.hidden = active !== 'messages' && (!cnt || cnt.hidden);
+      const msg = btn('messages'); if (msg) msg.hidden = false;
     };
     document.addEventListener('click', () => setTimeout(sync, 0));
     const cnt = document.getElementById('messageNavCount'); if (cnt) new MutationObserver(sync).observe(cnt, { attributes: true });
@@ -119,7 +124,7 @@
       : dl == null ? '<span class="so-pill">Open</span>' : dl < 0 ? '<span class="so-pill r">Deadline passed</span>' : dl === 0 ? '<span class="so-pill y">Due today</span>' : `<span class="so-pill${dl <= 3 ? ' y' : ''}">${dl} day${dl === 1 ? '' : 's'} left</span>`;
     const sub = [ROLE[o.offer_type], money(o), o.start_date ? 'starts ' + fmtShort(o.start_date) : ''].filter(Boolean).join(' · ');
     const byEmp = o.response && o.closed_by === 'employer';
-    return `<div class="so-bar${open.has(key) ? ' open' : ''}" data-key="${key}"><button type="button" class="so-hd" aria-expanded="${open.has(key)}"><span class="so-tm">${pill}</span><span class="so-av">${e(initials(o.company))}</span><span class="so-nm"><strong>Offer · ${e(o.company)}</strong><small>${e(sub)}</small></span><i class="fa-solid fa-chevron-down so-ch"></i></button>
+    return `<div class="so-bar${open.has(key) ? ' open' : ''}" data-key="${key}"><button type="button" class="so-hd" aria-expanded="${open.has(key)}"><span class="so-tm">${pill}</span><span class="so-av">${e(initials(o.company))}</span><span class="so-nm"><strong>${e(o.title ? o.title + ' · ' + o.company : 'Offer · ' + o.company)}</strong><small>${e(sub)}</small></span><i class="fa-solid fa-chevron-down so-ch"></i></button>
       <div class="so-dt"><div class="so-grid"><div><small>Role</small><span>${e(o.title || ROLE[o.offer_type] || '')}</span></div><div><small>Pay</small><span>${e(money(o) || 'See your offer letter')}${o.salary != null && o.salary_period !== 'hour' ? ' per year' : ''}</span></div><div><small>Location</small><span>${e(o.location || 'See your offer letter')}</span></div><div><small>Start date</small><span>${o.start_date ? e(fmtShort(o.start_date)) : 'See your offer letter'}</span></div><div><small>Answer needed by</small><span>${o.deadline ? e(fmtDay(o.deadline)) : 'No deadline given'}</span></div></div>
       ${byEmp ? `<p class="subtle" style="margin:0 0 10px">${e(o.company)} marked this offer as ${e(o.response)}. If that is not right, you can change it.</p>` : ''}
       <div class="so-acts">${openOffer || byEmp ? `<button class="btn ${o.response === 'accepted' ? 'btn-secondary' : 'btn-primary'}" data-act="accept" data-c="${o.connection_id}" data-n="${e(o.company)}"${o.response === 'accepted' ? ' hidden' : ''}>Accept</button><button class="btn btn-secondary" data-act="decline" data-c="${o.connection_id}" data-n="${e(o.company)}"${o.response === 'declined' ? ' hidden' : ''}>${byEmp ? 'I declined this offer' : 'Decline'}</button>` : ''}</div></div></div>`;
@@ -138,7 +143,7 @@
     if (todo) {
       h += `<div class="so-sec" style="margin-top:4px"><h3>To do</h3><span>${todo}</span></div>`;
       h += toPick.map(i => `<div class="so-bar need"><div class="so-row"><span class="so-av">${e(initials(i.company))}</span><span class="so-nm"><strong>${e(i.company)} wants to interview you</strong><small>${[ROLE[i.role_type], MODE[i.mode], i.duration_min + ' min'].filter(Boolean).join(' · ')}</small></span>${(i.slots || []).length ? `<button class="btn btn-primary" data-act="pick" data-i="${i.id}">Pick a time</button>` : `<button class="btn btn-secondary" data-act="newtimes" data-i="${i.id}">Ask for new times</button>`}</div></div>`).join('');
-      h += openOffers.map(o => `<div class="so-bar need"><div class="so-row"><span class="so-av">${e(initials(o.company))}</span><span class="so-nm"><strong>Offer from ${e(o.company)}</strong><small>${e([ROLE[o.offer_type], money(o), o.deadline ? 'answer by ' + fmtShort(o.deadline) : ''].filter(Boolean).join(' · '))}</small></span><button class="btn btn-primary" data-act="accept" data-c="${o.connection_id}" data-n="${e(o.company)}">Accept</button><button class="btn btn-secondary" data-act="decline" data-c="${o.connection_id}" data-n="${e(o.company)}">Decline</button></div></div>`).join('');
+      h += openOffers.map(o => `<div class="so-bar need"><div class="so-row"><span class="so-av">${e(initials(o.company))}</span><span class="so-nm"><strong>Offer from ${e(o.company)}</strong><small>${e([o.title, ROLE[o.offer_type], money(o), o.deadline ? 'answer by ' + fmtShort(o.deadline) : ''].filter(Boolean).join(' · '))}</small></span><button class="btn btn-primary" data-act="accept" data-c="${o.connection_id}" data-n="${e(o.company)}">Accept</button><button class="btn btn-secondary" data-act="decline" data-c="${o.connection_id}" data-n="${e(o.company)}">Decline</button></div></div>`).join('');
     }
     h += `<div class="so-sec"><h3>Interviews</h3><span>${sched.length} coming up</span></div>`;
     if (!sched.length && !waitCo.length) h += `<div class="so-empty">${toPick.length ? 'Nothing scheduled yet. Pick a time above and it will show up here.' : 'No interviews scheduled yet. When an employer sends times, they show up here.'}</div>`;
