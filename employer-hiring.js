@@ -9,9 +9,9 @@
   const fmtDay = v => dOnly(v).toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
   const fmtShort = v => dOnly(v).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
   const fmtTime = v => new Date(v).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
-  const money = o => o.offer_salary == null ? '' : '$' + Number(o.offer_salary).toLocaleString(undefined, { maximumFractionDigits: 2 }) + (o.offer_salary_period === 'hour' ? '/hour' : '');
+  const money = o => o.offer_salary == null ? '' : '$' + Number(o.offer_salary).toLocaleString(undefined, { minimumFractionDigits: Number.isInteger(Number(o.offer_salary)) ? 0 : 2, maximumFractionDigits: 2 }) + (o.offer_salary_period === 'hour' ? '/hour' : '');
   const initials = n => (n || '?').split(/\s+/).map(x => x[0]).slice(0, 2).join('').toUpperCase();
-  const daysLeft = d => Math.ceil((dOnly(d).setHours(23, 59, 59) - Date.now()) / 864e5);
+  const daysLeft = d => Math.floor((dOnly(d).setHours(23, 59, 59) - Date.now()) / 864e5);
   const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   let board = { interviews: [], offers: [] }, open = new Set(), loaded = false;
 
@@ -48,6 +48,7 @@
   .cand-next{flex:none;align-self:center;margin-right:10px;border:1px solid var(--green,#154734);background:#fff;color:var(--green,#154734);border-radius:999px;padding:7px 13px;font-weight:800;font-size:.78rem;cursor:pointer;white-space:nowrap}.cand-next:hover{background:var(--green,#154734);color:#fff}
   .hr-cbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.hr-cbar .btn{width:auto;padding:7px 13px;font-size:.82rem}
   @media(max-width:700px){.hr-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.hr-two{grid-template-columns:1fr}.hr-tm{min-width:0}.cand-next{display:none}}`;
+  css.textContent += `.hr-nm strong,.hr-sec h3,.hr-grid span,.hr-tm{color:var(--ink,#17211d)}.hr-tm{color:var(--green,#154734)}`;
   document.head.appendChild(css);
 
   const toast = (m, kind) => { const g = document.getElementById('globalMessage'); if (g && window.tapid?.setMessage) tapid.setMessage(g, m, kind || 'success'); };
@@ -199,7 +200,7 @@
     const key = 'o' + o.connection_id, openOffer = !o.student_response;
     const dl = o.offer_deadline ? daysLeft(o.offer_deadline) : null;
     const pill = o.student_response === 'accepted' ? '<span class="hr-pill g">Accepted</span>' : o.student_response === 'declined' ? '<span class="hr-pill r">Declined</span>'
-      : dl == null ? '<span class="hr-pill">No deadline</span>' : dl < 1 ? '<span class="hr-pill r">Deadline passed</span>' : `<span class="hr-pill${dl <= 3 ? ' y' : ''}">${dl} day${dl === 1 ? '' : 's'} left</span>`;
+      : dl == null ? '<span class="hr-pill">No deadline</span>' : dl < 0 ? '<span class="hr-pill r">Deadline passed</span>' : dl === 0 ? '<span class="hr-pill y">Due today</span>' : `<span class="hr-pill${dl <= 3 ? ' y' : ''}">${dl} day${dl === 1 ? '' : 's'} left</span>`;
     const sub = [ROLE[o.offer_type], money(o), o.offer_start_date ? 'starts ' + fmtShort(o.offer_start_date) : ''].filter(Boolean).join(' · ');
     const answered = o.student_response ? `${o.student_response === 'accepted' ? 'Accepted' : 'Declined'} ${o.student_responded_at ? fmtShort(o.student_responded_at) : ''} · ${o.offer_closed_by === 'employer' ? 'marked by your team' : 'confirmed by the student'}` : 'Waiting for an answer';
     return `<div class="hr-bar${open.has(key) ? ' open' : ''}" data-key="${key}"><button type="button" class="hr-hd" aria-expanded="${open.has(key)}"><span class="hr-tm">${pill}</span><span class="hr-av">${e(initials(o.name))}</span><span class="hr-nm"><strong>Offer · ${e(o.name || 'Student')}</strong><small>${e(sub)}</small></span><i class="fa-solid fa-chevron-down hr-ch"></i></button>
@@ -212,7 +213,7 @@
     const body = s.querySelector('#hrBody');
     const ints = board.interviews || [], offs = board.offers || [];
     const sched = ints.filter(i => i.status === 'scheduled'), waiting = ints.filter(i => i.status === 'proposed'), resch = ints.filter(i => i.status === 'reschedule_requested');
-    const openOffers = offs.filter(o => !o.student_response), overdue = openOffers.filter(o => o.offer_deadline && daysLeft(o.offer_deadline) < 1);
+    const openOffers = offs.filter(o => !o.student_response), overdue = openOffers.filter(o => o.offer_deadline && daysLeft(o.offer_deadline) < 0);
     const week = sched.filter(i => new Date(i.scheduled_at) - Date.now() < 7 * 864e5).length;
     const need = overdue.length + resch.length;
     const cnt = document.getElementById('hiringCount'); if (cnt) { cnt.hidden = !need; cnt.textContent = need; }

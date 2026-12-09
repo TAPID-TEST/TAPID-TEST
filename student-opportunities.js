@@ -8,9 +8,9 @@
   const fmtDay = v => dOnly(v).toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
   const fmtShort = v => dOnly(v).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
   const fmtTime = v => new Date(v).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
-  const money = o => o.salary == null ? '' : '$' + Number(o.salary).toLocaleString(undefined, { maximumFractionDigits: 2 }) + (o.salary_period === 'hour' ? '/hour' : '');
+  const money = o => o.salary == null ? '' : '$' + Number(o.salary).toLocaleString(undefined, { minimumFractionDigits: Number.isInteger(Number(o.salary)) ? 0 : 2, maximumFractionDigits: 2 }) + (o.salary_period === 'hour' ? '/hour' : '');
   const initials = n => (n || '?').split(/\s+/).map(x => x[0]).slice(0, 2).join('').toUpperCase();
-  const daysLeft = d => Math.ceil((dOnly(d).setHours(23, 59, 59) - Date.now()) / 864e5);
+  const daysLeft = d => Math.floor((dOnly(d).setHours(23, 59, 59) - Date.now()) / 864e5);
   let data = { interested: [], interviews: [], offers: [] }, open = new Set(), sec, navBtn, dlg;
 
   const css = document.createElement('style');
@@ -33,6 +33,7 @@
   .so-slots{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}.so-slots button{border:1px solid #cfd8d2;background:#fff;border-radius:999px;padding:8px 14px;font-weight:700;cursor:pointer;font-size:.86rem}.so-slots button:hover{background:var(--green,#154734);color:#fff;border-color:var(--green,#154734)}
   .so-link{border:0;background:none;color:var(--green,#154734);font-weight:800;cursor:pointer;padding:0;font-size:.84rem}
   .so-err{color:#b42318;font-size:.86rem;margin-top:8px}`;
+  css.textContent += `.so-nm strong,.so-sec h3,.so-grid span,.so-tm{color:var(--ink,#17211d)}.so-tm{color:var(--green,#154734)}`;
   document.head.appendChild(css);
 
   const rpc = async (fn, args) => { const { data: d, error } = await tapid.client.rpc(fn, args); if (error) throw error; return d; };
@@ -74,7 +75,7 @@
   function offerBar(o) {
     const key = 'o' + o.connection_id, openOffer = !o.response, dl = o.deadline ? daysLeft(o.deadline) : null;
     const pill = o.response === 'accepted' ? '<span class="so-pill g">Accepted</span>' : o.response === 'declined' ? '<span class="so-pill r">Declined</span>'
-      : dl == null ? '<span class="so-pill">Open</span>' : dl < 1 ? '<span class="so-pill r">Deadline passed</span>' : `<span class="so-pill${dl <= 3 ? ' y' : ''}">${dl} day${dl === 1 ? '' : 's'} left</span>`;
+      : dl == null ? '<span class="so-pill">Open</span>' : dl < 0 ? '<span class="so-pill r">Deadline passed</span>' : dl === 0 ? '<span class="so-pill y">Due today</span>' : `<span class="so-pill${dl <= 3 ? ' y' : ''}">${dl} day${dl === 1 ? '' : 's'} left</span>`;
     const sub = [ROLE[o.offer_type], money(o), o.start_date ? 'starts ' + fmtShort(o.start_date) : ''].filter(Boolean).join(' · ');
     const byEmp = o.response && o.closed_by === 'employer';
     return `<div class="so-bar${open.has(key) ? ' open' : ''}" data-key="${key}"><button type="button" class="so-hd" aria-expanded="${open.has(key)}"><span class="so-tm">${pill}</span><span class="so-av">${e(initials(o.company))}</span><span class="so-nm"><strong>Offer · ${e(o.company)}</strong><small>${e(sub)}</small></span><i class="fa-solid fa-chevron-down so-ch"></i></button>
