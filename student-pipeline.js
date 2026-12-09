@@ -16,7 +16,7 @@
   .sp-kpi{all:unset;box-sizing:border-box;cursor:pointer;background:#fff;border:1px solid var(--line,#e2e7e2);border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:12px;min-width:0}
   .sp-kpi:hover{border-color:#b9cdbf;box-shadow:0 2px 10px rgba(16,58,40,.06)}
   .sp-kpi i{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:#eef3ef;color:#1d4d39;flex:none}
-  .sp-kpi strong{display:block;font-size:1.35rem;line-height:1.1}.sp-kpi small{display:block;color:var(--muted,#667);font-size:.76rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sp-kpi>span,.sp-kpi>div{min-width:0}.sp-kpi strong{display:block;font-size:1.35rem;line-height:1.1}.sp-kpi small{display:block;color:var(--muted,#667);font-size:.76rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .sp-kpi.alert i{background:#fff1cf;color:#7a5600}
   .sp-cols{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:16px;align-items:start}
   .sp-side{display:grid;gap:16px;min-width:0}
@@ -36,7 +36,7 @@
   .sp-empty{display:grid;gap:10px;justify-items:start;padding:8px 0}.sp-empty p{margin:0;color:var(--muted,#667)}
   .sp-more{margin-top:8px}
   @media(max-width:980px){.sp-cols{grid-template-columns:minmax(0,1fr)}}
-  @media(max-width:640px){.sp-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}`;
+  @media(max-width:1040px){.sp-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}`;
   document.head.appendChild(style);
 
   async function render() {

@@ -224,6 +224,7 @@
         tapid.setMessage(message, error.message, 'error');
       } finally {
         tapid.setBusy(btn, false);
+        if (currentProfile) { btn.textContent = !currentProfile.card_activated ? 'Activate my card' : (currentProfile.profile_active ? 'Pause Public Profile' : 'Reactivate Public Profile'); }
       }
     });
 

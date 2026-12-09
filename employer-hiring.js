@@ -10,7 +10,7 @@
   const fmtShort = v => dOnly(v).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
   const fmtTime = v => new Date(v).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
   const money = o => o.offer_salary == null ? '' : '$' + Number(o.offer_salary).toLocaleString(undefined, { minimumFractionDigits: Number.isInteger(Number(o.offer_salary)) ? 0 : 2, maximumFractionDigits: 2 }) + (o.offer_salary_period === 'hour' ? '/hour' : '');
-  const initials = n => (n || '?').split(/\s+/).map(x => x[0]).slice(0, 2).join('').toUpperCase();
+  const initials = n => ((n || '').replace(/\([^)]*\)/g, ' ').match(/[A-Za-z0-9]+/g) || ['?']).map(x => x[0]).slice(0, 2).join('').toUpperCase();
   const daysLeft = d => Math.floor((dOnly(d).setHours(23, 59, 59) - Date.now()) / 864e5);
   const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   let board = { interviews: [], offers: [] }, open = new Set(), loaded = false;

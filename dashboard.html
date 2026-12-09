@@ -46,10 +46,10 @@ body.student-dashboard-page #message.message:not([hidden]){position:fixed;left:5
 html:has(body.student-dashboard-page),body.student-dashboard-page{overflow-x:clip!important;overflow-y:visible!important}
 .dashboard-sidebar .dashboard-section-nav{justify-content:flex-start!important}
 .pf-chips{position:sticky;top:0;z-index:20;display:flex;gap:8px;overflow-x:auto;margin:0 0 12px;padding:10px 12px;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border:1px solid #e3e8e0;border-radius:14px;scrollbar-width:none}.pf-chips[hidden]{display:none!important}
-.pf-chips::-webkit-scrollbar{display:none}.pf-chips button{flex:none;border:1px solid #dfe6dc;background:#f7faf5;color:#1d3a2c;border-radius:999px;padding:7px 14px;font-weight:700;font-size:.85rem;cursor:pointer}.pf-chips button:hover{border-color:#15533a}
+.pf-chips button.done::before{content:'\2713';color:#1d6b3e;margin-right:6px}.pf-chips button.todo::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:#e0a100;margin-right:7px;vertical-align:middle}.pf-chips::-webkit-scrollbar{display:none}.pf-chips button{flex:none;border:1px solid #dfe6dc;background:#f7faf5;color:#1d3a2c;border-radius:999px;padding:7px 14px;font-weight:700;font-size:.85rem;cursor:pointer}.pf-chips button:hover{border-color:#15533a}
 [data-section="opportunities"],[data-section="resume"],[data-section="contact"],[data-section="links"],[data-section="share"]{scroll-margin-top:70px}
 
-#dash-home{grid-template-columns:minmax(0,1fr)!important;min-width:0}#dash-home>*,.home-grid>*{min-width:0;max-width:100%}.dashboard-main{min-width:0}.sd-link{min-width:0}
+html,body{overflow-x:clip}#dash-home{grid-template-columns:minmax(0,1fr)!important;min-width:0}#dash-home>*,.home-grid>*{min-width:0;max-width:100%}.dashboard-main{min-width:0}.sd-link{min-width:0}
 .pe2 [hidden],.sd-share [hidden],.sd-tabs [hidden],.sd-bell [hidden]{display:none!important}
 .rec-add{margin-top:16px}.rec-add>summary{list-style:none;display:inline-flex;cursor:pointer}.rec-add>summary::-webkit-details-marker{display:none}.rec-add[open]>summary{margin-bottom:14px}
 
@@ -113,10 +113,12 @@ textarea{field-sizing:content}
 
 <div class="home-grid"><div class="card home-panel home-readiness"><div class="home-panel-heading"><div><div class="eyebrow">Profile snapshot</div><h2>Your professional profile</h2></div><button class="text-action" data-jump="profile" type="button">Edit profile <i class="fa-solid fa-arrow-right"></i></button></div><p class="subtle">Your next steps</p><div class="profile-progress-copy"><strong id="homeProfileProgressLabel">Setup checklist</strong><span id="homeProfileProgressValue">0%</span></div><div class="profile-progress"><span id="homeProfileProgressBar"></span></div><div class="readiness-rows" id="homeReadinessRows"></div></div><div class="card home-panel home-network"><div class="home-panel-heading"><div><div class="eyebrow">Your network</div><h2>Connections</h2></div><button class="text-action" data-jump="connections" type="button"><span id="homeConnectionBig">0</span> <span id="homeConnectionLabel">connections</span></button></div><p class="subtle">Latest connections</p><div id="homeActivityList" class="home-activity-list"></div><button class="btn btn-primary btn-block" data-jump="connections" type="button" id="homeAllConnBtn">View all connections</button><button class="text-action centered" data-jump="career-fairs" type="button">Explore career fair employers <i class="fa-solid fa-arrow-right"></i></button><div hidden><span id="homeUnreadMessages">0</span><span id="homePendingRequestCount">0</span><span id="homeAcceptedRequestCount">0</span><span id="homeDeclinedRequestCount">0</span><span id="homeAcceptedBar"></span><span id="homePendingBar"></span><span id="homeDeclinedBar"></span></div></div></div>
 <div class="card home-panel sd-share"><div class="home-panel-heading"><div><div class="eyebrow">Your TapID link</div><h2>Share your profile</h2></div><a class="text-action" href="card.html">Card &amp; QR <i class="fa-solid fa-arrow-right"></i></a></div><div class="sd-link"><code id="sdLinkText">Loading…</code><button type="button" class="btn btn-primary" id="sdCopy">Copy</button></div><div class="sd-link-actions"><a id="sdView" class="btn btn-secondary" target="_blank" rel="noopener">View my profile</a><button type="button" class="btn btn-secondary" id="sdNativeShare" hidden>Share…</button></div></div>
-<div class="card home-panel home-fairs"><div class="home-panel-heading"><div><div class="eyebrow">Upcoming opportunity</div><h2>Next career fair</h2></div><button class="text-action" data-jump="career-fairs" type="button">View all fairs <i class="fa-solid fa-arrow-right"></i></button></div><div id="homeUpcomingFairs" class="home-fair-list"><div class="inline-empty">Checking for your next career fair…</div></div></div>
+<div class="card home-panel home-fairs"><div class="home-panel-heading"><div><div class="eyebrow">Coming up</div><h2>Next career fair</h2></div><button class="text-action" data-jump="career-fairs" type="button">View all fairs <i class="fa-solid fa-arrow-right"></i></button></div><div id="homeUpcomingFairs" class="home-fair-list"><div class="inline-empty">Checking for your next career fair…</div></div></div>
 </section>
 <section class="dashboard-section card sd-hub" data-section="edit" hidden id="dash-edit">
-<div class="section-head"><div><h2>Edit your TapID</h2><p class="subtle">Everything recruiters see on your profile.</p></div></div>
+<div class="section-head"><div><h2>Your TapID</h2><p class="subtle">Share it, and edit everything recruiters see.</p></div></div>
+<div class="sd-hub-group"><h3>Share</h3>
+<button type="button" data-jump="share"><i class="fa-solid fa-share-nodes"></i><span><strong>Share my TapID</strong><small>Your link and QR code</small></span><i class="fa-solid fa-chevron-right"></i></button></div>
 <div class="sd-hub-group"><h3>About you</h3>
 <button type="button" data-jump="profile"><i class="fa-solid fa-user"></i><span><strong>Profile basics</strong><small>Name, photo, major, bio</small></span><i class="fa-solid fa-chevron-right"></i></button>
 <button type="button" data-jump="opportunities"><i class="fa-solid fa-compass"></i><span><strong>Career interests</strong><small>What you're looking for</small></span><i class="fa-solid fa-chevron-right"></i></button>
@@ -131,17 +133,16 @@ textarea{field-sizing:content}
 <button type="button" data-jump="certifications"><i class="fa-solid fa-certificate"></i><span><strong>Certifications</strong><small>Licenses and training</small></span><i class="fa-solid fa-chevron-right"></i></button>
 <button type="button" data-jump="recommendations"><i class="fa-solid fa-quote-left"></i><span><strong>Recommendations</strong><small>Letters from mentors</small></span><i class="fa-solid fa-chevron-right"></i></button></div>
 <div class="sd-hub-group"><h3>Account</h3>
-<button type="button" data-jump="career-fairs"><i class="fa-solid fa-calendar-days"></i><span><strong>Career fairs</strong><small>Upcoming fairs and employers</small></span><i class="fa-solid fa-chevron-right"></i></button>
 <a href="card.html"><i class="fa-solid fa-id-card"></i><span><strong>Card &amp; QR code</strong><small>Activate your card, download QR</small></span><i class="fa-solid fa-chevron-right"></i></a>
 <a href="account.html"><i class="fa-solid fa-shield-halved"></i><span><strong>Account &amp; privacy</strong><small>Visibility and sign-in settings</small></span><i class="fa-solid fa-chevron-right"></i></a>
 <button type="button" id="sdLogout"><i class="fa-solid fa-arrow-right-from-bracket"></i><span><strong>Log out</strong></span></button></div>
 </section>
 <section class="dashboard-section card" data-section="notifications" hidden id="dash-notifications">
 <div class="section-head"><div><h2>Notifications</h2><p class="subtle">Updates about your connections, verified outcomes, career fairs, and TapID card.</p></div><button class="btn btn-secondary" id="markNotificationsRead" type="button">Mark All Read</button></div>
-<div class="notification-list" id="notificationList"></div><div class="inline-empty" id="notificationEmpty"><strong>You’re all caught up.</strong><br>Connection, career-fair, verified-outcome, and card updates will appear here.</div>
+<div class="notification-list" id="notificationList"></div><div class="inline-empty" id="notificationEmpty"><strong>You’re all caught up.</strong><br>You’ll hear here when an employer connects with you, wants an interview, or sends an offer, and when a new career fair is posted.</div>
 </section>
 
-<nav class="pf-chips" hidden aria-label="Profile sections"><button type="button" data-jump="profile">About</button><button type="button" data-jump="opportunities">Career interests</button><button type="button" data-jump="resume">Résumé</button><button type="button" data-jump="contact">Contact</button><button type="button" data-jump="links">Links</button><button type="button" data-jump="share">Share</button></nav>
+<nav class="pf-chips" hidden aria-label="Profile sections"><button type="button" data-jump="profile">About</button><button type="button" data-jump="opportunities">Career interests</button><button type="button" data-jump="contact">Contact</button><button type="button" data-jump="resume">Résumé</button><button type="button" data-jump="links">Links</button><button type="button" data-jump="share">Share</button></nav>
 <section class="dashboard-section card" data-section="profile" hidden id="dash-profile">
 <div class="section-head"><div><h2>Basic Profile</h2><p class="subtle">Your academic and professional introduction.</p></div></div>
 <div class="profile-photo-editor pe2"><div class="pe2-avatar"><img id="avatarPreview" class="avatar-preview" alt="Profile photo preview" hidden><span id="avatarInitials" aria-hidden="true"></span></div><div class="pe2-body"><h3>Profile photo</h3><p class="subtle">A clear, friendly headshot helps recruiters remember you. JPG, PNG or WebP, up to 5 MB.</p><input id="avatarFile" type="file" accept="image/jpeg,image/png,image/webp" hidden><div class="pe2-actions"><button id="choosePhoto" class="btn btn-primary" type="button">Upload photo</button><button id="deleteAvatar" class="btn btn-secondary" type="button" hidden>Remove</button><button id="uploadAvatar" type="button" hidden>Upload</button></div><label class="pe2-toggle"><input id="avatarPublic" type="checkbox"><span>Show photo on my public profile</span></label></div></div>
@@ -186,7 +187,7 @@ textarea{field-sizing:content}
 <p class="help">PDF only. Recruiters can open it with one tap from your profile.</p>
 </section>
 <section class="dashboard-section card" data-section="links" hidden="" id="dash-links">
-<div class="section-head"><div><h2>Professional &amp; Social Links</h2><p class="subtle">Add LinkedIn, Instagram, GitHub, a portfolio, or any other link you want to share.</p></div><button class="btn btn-secondary" id="addLinkBtn" type="button">+ Add Link</button></div>
+<div class="section-head"><div><h2>Professional &amp; Social Links</h2><p class="subtle">Add LinkedIn, Instagram, GitHub, a portfolio, or any other link you want to share.</p></div><button class="btn btn-secondary" id="addLinkBtn" type="button" style="white-space:nowrap">+ Add Link</button></div>
 <div class="item-list" id="linksList"></div>
 <div class="inline-empty" id="linksEmpty">No links added yet.</div>
 </section>
@@ -225,7 +226,7 @@ textarea{field-sizing:content}
 <section class="dashboard-section connections-card card" data-section="connections" hidden="" id="dash-connections">
 <div class="section-head"><div><h2>My Connections</h2><p class="subtle">Recruiters and people you've connected with through TapID. Any notes you add are private to you.</p></div><span class="badge" id="connectionCount">0</span></div>
 <div class="connections-list" id="connectionsList"></div>
-<div class="inline-empty" id="connectionsEmpty"><strong>No connections yet.</strong><br>Share your TapID at a career fair or networking event. Accepted employer requests and people who connect through your public profile will appear here.</div>
+<div class="inline-empty" id="connectionsEmpty"><strong>No connections yet.</strong><br>Employers you meet show up here. Tap your TapID card at a career fair, or ask to connect with a company before the fair.<br><button type="button" class="btn btn-primary" data-jump="career-fairs" style="margin-top:12px">See upcoming career fairs</button></div>
 </section>
 <section class="dashboard-section card" data-section="messages" hidden id="dash-messages"><div class="section-head"><div><h2>Employer Messages</h2><p class="subtle">Continue conversations with employers after you connect. Messages stay private between you and the connected company.</p></div></div><div class="messaging-layout"><div><div id="studentConversationList" class="conversation-list"></div><div id="studentConversationEmpty" class="inline-empty"><strong>No employer conversations yet.</strong><br>Messaging becomes available after an employer accepts your connection.</div></div><div id="studentThreadPanel" class="message-thread-panel"><div class="empty-state compact" id="studentThreadPlaceholder"><h3>Select a company</h3><p class="subtle">Choose a connected employer to read or send messages.</p></div><div id="studentThreadContent" hidden><div class="thread-heading"><div><h3 id="studentThreadCompany">Company</h3><small id="studentThreadMeta" class="subtle"></small></div></div><div id="studentMessageThread" class="message-thread"></div><form id="studentMessageForm" class="message-composer"><textarea id="studentMessageBody" maxlength="2000" rows="3" placeholder="Write a message…" required></textarea><button class="btn btn-primary" type="submit">Send Message</button></form></div></div></div></section>
 <section class="dashboard-section card" data-section="outcomes" hidden id="dash-outcomes"><div class="section-head"><div><h2>Recruiting updates</h2><button type="button" class="text-action" data-jump="connections">Back to connections</button><p class="subtle">These private milestones appear automatically when an employer connects, follows up, interviews, or advances your candidacy. Aggregate totals are reported to your university; individual student histories remain private.</p></div></div><div id="dashboardOutcomeList" class="item-list"></div><div id="dashboardOutcomeEmpty" class="inline-empty"><strong>No employer-reported outcomes yet.</strong><br>Interview, internship, offer, and hiring milestones will appear automatically.</div></section>
@@ -1276,6 +1277,7 @@ textarea{field-sizing:content}
         {label:'Public skills',hint:'List the tools and skills you use',complete:currentSkills.some(x=>x.is_public),target:'skills'},
         {label:'Career interests',hint:'Tell recruiters what roles you want',complete:Boolean(TapIDCareerInterests.fromStored(currentOpportunityPreferences).work),target:'opportunities'}
       ];
+      document.querySelectorAll('.pf-chips [data-jump]').forEach(b=>{const its=readinessItems.filter(i=>i.target===b.dataset.jump);if(!its.length)return;const ok=its.every(i=>i.complete);b.classList.toggle('done',ok);b.classList.toggle('todo',!ok);b.title=ok?'Complete':'Still to do: '+its.filter(i=>!i.complete).map(i=>i.label).join(', ');});
       const progress = Math.round(readinessItems.filter(item=>item.complete).length / readinessItems.length * 100);
       set('homeProfileProgressValue', `${progress}%`);
       document.getElementById('homeProfileProgressBar').style.width = `${progress}%`;
@@ -1837,23 +1839,23 @@ textarea{field-sizing:content}
     document.getElementById('logoutBtn').addEventListener('click', async () => { await tapid.client.auth.signOut(); window.location.replace('login.html'); });
     init();
   </script>
-  <script src="student-pipeline.js?v=20261208-s6"></script>
+  <script src="student-pipeline.js?v=20261209-s7"></script>
   <script src="wallet.js?v=20261208-w1"></script>
-  <script src="student-opportunities.js?v=20261208-o4"></script>
+  <script src="student-opportunities.js?v=20261209-o6"></script>
 
 <nav class="sd-tabs" aria-label="Main">
 <button type="button" data-jump="home" data-tab="home"><i class="fa-solid fa-house"></i><span>Home</span></button>
-<button type="button" data-jump="hiring" data-tab="hiring"><i class="fa-solid fa-briefcase"></i><span>Jobs</span><b id="sdOppDot" hidden></b></button>
+<button type="button" data-jump="career-fairs" data-tab="career-fairs"><i class="fa-solid fa-calendar-days"></i><span>Fairs</span></button>
+<button type="button" data-jump="hiring" data-tab="hiring"><i class="fa-solid fa-briefcase"></i><span>Interviews</span><b id="sdOppDot" hidden></b></button>
 <button type="button" data-jump="messages" data-tab="messages"><i class="fa-solid fa-message"></i><span>Messages</span><b id="sdMsgDot" hidden></b></button>
-<button type="button" data-jump="edit" data-tab="edit"><i class="fa-solid fa-pen-to-square"></i><span>Edit</span></button>
-<button type="button" data-jump="share" data-tab="share"><i class="fa-solid fa-share-nodes"></i><span>Share</span></button>
+<button type="button" data-jump="edit" data-tab="edit"><i class="fa-solid fa-user"></i><span>Profile</span></button>
 </nav>
 <button type="button" class="sd-bell" data-jump="notifications" aria-label="Notifications"><i class="fa-solid fa-bell"></i><b id="sdBellDot" hidden></b></button>
 <script>
 (function(){
-  const editSections=['edit','profile','opportunities','resume','contact','links','experience','projects','skills','organizations','certifications','recommendations','career-fairs'];
+  const editSections=['edit','profile','opportunities','resume','contact','links','experience','projects','skills','organizations','certifications','recommendations','share'];
   function sync(){const v=[...document.querySelectorAll('.dashboard-section')].find(x=>!x.hidden);const n=v?v.dataset.section:'home';if(n==='messages'){const items=document.querySelectorAll('#studentConversationList .conversation-item');const form=document.getElementById('studentMessageForm');if(items.length===1&&!items[0].classList.contains('active')&&(!form||form.hidden||form.offsetParent===null))setTimeout(()=>items[0].click(),50);}const t=editSections.includes(n)?'edit':(n==='outcomes'?'connections':n);document.querySelectorAll('.sd-tabs [data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
-    document.querySelectorAll('.dashboard-section:not([data-section=home]):not([data-section=edit]):not([data-section=connections]):not([data-section=hiring]):not([data-section=messages]):not([data-section=share]):not([data-section=opportunities]):not([data-section=resume]):not([data-section=contact]):not([data-section=links])').forEach(sec=>{if(!sec.querySelector('.sd-back')){const b=document.createElement('button');b.type='button';b.className='sd-back';b.innerHTML='<i class="fa-solid fa-chevron-left"></i> Back';b.dataset.jump=editSections.includes(sec.dataset.section)&&sec.dataset.section!=='career-fairs'?'edit':'home';sec.prepend(b);}});}
+    document.querySelectorAll('.dashboard-section:not([data-section=home]):not([data-section=edit]):not([data-section=connections]):not([data-section=hiring]):not([data-section=messages]):not([data-section=career-fairs]):not([data-section=share]):not([data-section=opportunities]):not([data-section=resume]):not([data-section=contact]):not([data-section=links])').forEach(sec=>{if(!sec.querySelector('.sd-back')){const b=document.createElement('button');b.type='button';b.className='sd-back';b.innerHTML='<i class="fa-solid fa-chevron-left"></i> Back';b.dataset.jump=editSections.includes(sec.dataset.section)?'edit':'home';sec.prepend(b);}});}
   document.addEventListener('click',()=>setTimeout(sync,0));
   function dots(){const a=document.getElementById('messageNavCount'),b=document.getElementById('notificationNavCount'),m=document.getElementById('sdMsgDot'),n=document.getElementById('sdBellDot');const hm=!a||a.hidden||!(a.textContent||'').trim()||a.textContent.trim()==='0',hn=!b||b.hidden||!(b.textContent||'').trim()||b.textContent.trim()==='0';if(m.hidden!==hm)m.hidden=hm;if(n.hidden!==hn)n.hidden=hn;}
   setInterval(dots,2000);

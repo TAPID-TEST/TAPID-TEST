@@ -13,7 +13,7 @@
   const schoolDomain = () => /polytechnic|cal poly/.test((document.getElementById('settingsSchool')?.textContent || '').toLowerCase()) ? 'calpoly.edu' : null;
 
   const STUDENTS = {
-    key: 'import', id: 'ri', symbol: '⇪', title: 'Import students', small: 'Upload a roster (CSV or Excel)', noun: 'student',
+    key: 'import', kind: 'students', listTitle: 'Students on your roster', id: 'ri', symbol: '⇪', title: 'Import students', small: 'Upload a roster (CSV or Excel)', noun: 'student',
     caption: 'Upload your student list. When a listed student signs up with their school email, TapID links them to your university and fills in their name, major, and class automatically. Nothing they enter is overwritten, and no emails are sent.',
     hint: 'Only an email column is required.', needs: 'email', needsMsg: 'Choose which column has the school email.',
     rpc: 'university_import_roster', summaryRpc: 'university_roster_summary',
@@ -43,7 +43,7 @@
   };
 
   const EMPLOYERS = {
-    key: 'import-employers', id: 'rie', symbol: '⇪', title: 'Import employers', small: 'Upload your employer list', noun: 'employer contact',
+    key: 'import-employers', kind: 'employers', listTitle: 'Employers on your list', id: 'rie', symbol: '⇪', title: 'Import employers', small: 'Upload your employer list', noun: 'employer contact',
     caption: 'Upload your employer and recruiter list. When a listed recruiter signs up with the same work email, they are approved for your university automatically and their company details are filled in. Recruiters who are not on the list still go through Approvals. No emails are sent.',
     hint: 'Only a company name is required. Add a recruiter email to pre-approve that person.', needs: 'company_name', needsMsg: 'Choose which column has the company name.',
     rpc: 'university_import_employers', summaryRpc: 'university_employer_roster_summary',
@@ -85,7 +85,7 @@
 
   function css() {
     const st = document.createElement('style');
-    st.textContent = `.ri-drop{display:block;border:1.5px dashed var(--line,#d6ddd6);border-radius:14px;padding:22px;text-align:center;background:#fbfcfb;cursor:pointer}.ri-drop.drag{border-color:var(--green,#0f4d38);background:#f1f7f3}.ri-drop strong{display:block;margin-bottom:4px}.ri-stats{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}.ri-stat{flex:1;min-width:120px;border:1px solid var(--line,#e3e8e3);border-radius:12px;padding:10px 12px}.ri-stat b{display:block;font-size:1.3rem}.ri-stat small{color:var(--muted,#667)}.ri-map{width:100%;border-collapse:collapse;margin:8px 0 14px;font-size:.92rem}.ri-map td,.ri-map th{padding:6px 8px;border-bottom:1px solid var(--line,#eee);text-align:left;vertical-align:middle}.ri-map select{width:100%}.ri-map small{color:var(--muted,#667)}.ri-prev{overflow:auto;max-height:260px;border:1px solid var(--line,#eee);border-radius:10px}.ri-prev table{border-collapse:collapse;font-size:.85rem;min-width:100%}.ri-prev td,.ri-prev th{padding:6px 8px;border-bottom:1px solid #f0f0f0;white-space:nowrap;text-align:left;max-width:220px;overflow:hidden;text-overflow:ellipsis}.ri-bad{color:#b42318}.ri-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}.ri-summary{display:flex;gap:18px;flex-wrap:wrap;margin:6px 0 16px;color:var(--muted,#667)}.ri-summary b{color:var(--ink,#111)}`;
+    st.textContent = `.ri-drop{display:block;border:1.5px dashed var(--line,#d6ddd6);border-radius:14px;padding:22px;text-align:center;background:#fbfcfb;cursor:pointer}.ri-drop.drag{border-color:var(--green,#0f4d38);background:#f1f7f3}.ri-drop strong{display:block;margin-bottom:4px}.ri-stats{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}.ri-stat{flex:1;min-width:120px;border:1px solid var(--line,#e3e8e3);border-radius:12px;padding:10px 12px}.ri-stat b{display:block;font-size:1.3rem}.ri-stat small{color:var(--muted,#667)}.ri-map{width:100%;border-collapse:collapse;margin:8px 0 14px;font-size:.92rem}.ri-map td,.ri-map th{padding:6px 8px;border-bottom:1px solid var(--line,#eee);text-align:left;vertical-align:middle}.ri-map select{width:100%}.ri-map small{color:var(--muted,#667)}.ri-prev{overflow:auto;max-height:260px;border:1px solid var(--line,#eee);border-radius:10px}.ri-prev table{border-collapse:collapse;font-size:.85rem;min-width:100%}.ri-prev td,.ri-prev th{padding:6px 8px;border-bottom:1px solid #f0f0f0;white-space:nowrap;text-align:left;max-width:220px;overflow:hidden;text-overflow:ellipsis}.ri-bad{color:#b42318}.ri-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}.ri-summary{display:flex;gap:18px;flex-wrap:wrap;margin:6px 0 16px;color:var(--muted,#667)}.ri-summary b{color:var(--ink,#111)}.ri-list{margin-top:26px;border-top:1px solid var(--line,#e3e8e3);padding-top:18px}.ri-list-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}.ri-list-head h3{margin:0}.ri-list-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}.ri-list-bar input[type=search]{flex:1;min-width:180px;padding:9px 12px;border:1px solid var(--line,#d6ddd6);border-radius:10px;font:inherit}.ri-check{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.ri-rows{max-height:420px}.ri-on{color:#1d6b3e;font-weight:700}.ri-danger{background:#b42318!important;border-color:#b42318!important;color:#fff!important}`;
     document.head.appendChild(st);
   }
 
@@ -119,12 +119,46 @@
         <div class="ri-stats" id="${cfg.id}Stats"></div>
         <div class="ri-prev" id="${cfg.id}Prev"></div>
         <div class="ri-actions"><button class="btn btn-primary" id="${cfg.id}Import" type="button">Import</button><button class="btn btn-secondary" id="${cfg.id}Reset" type="button">Choose another file</button><span id="${cfg.id}Progress" class="subtle" aria-live="polite"></span></div>
+      </div>
+      <div class="ri-list" id="${cfg.id}ListWrap" hidden>
+        <div class="ri-list-head"><h3>${cfg.listTitle}</h3><span class="subtle" id="${cfg.id}ListCount"></span></div>
+        <div class="ri-list-bar"><input type="search" id="${cfg.id}ListSearch" placeholder="Search name or email" aria-label="Search the list"><label class="ri-check"><input type="checkbox" id="${cfg.id}ListWaiting"> Not on TapID yet</label><button class="btn btn-secondary" id="${cfg.id}ListRemove" type="button" disabled>Remove selected</button></div>
+        <div class="ri-prev ri-rows"><table><thead><tr><th><input type="checkbox" id="${cfg.id}ListAll" aria-label="Select all shown"></th><th>${cfg.kind === 'students' ? 'Name' : 'Company'}</th><th>Email</th><th>${cfg.kind === 'students' ? 'Major and class' : 'Contact'}</th><th>Status</th><th>Imported</th></tr></thead><tbody id="${cfg.id}ListBody"></tbody></table></div>
+        <div class="ri-actions"><button class="btn btn-secondary" id="${cfg.id}ListMore" type="button" hidden>Show more</button><span class="subtle">Removing someone only takes them off this list. It never deletes a TapID account.</span></div>
       </div>`;
     anchor.parentNode.insertBefore(sec, anchor);
 
     async function loadSummary() {
       const { data, error } = await tapid.client.rpc(cfg.summaryRpc);
       $('Summary')[error ? 'textContent' : 'innerHTML'] = error ? error.message : cfg.summary(data);
+    }
+    const L = { rows: [], total: 0, sel: new Set(), t: 0 };
+    async function loadList(more) {
+      const { data, error } = await tapid.client.rpc('university_roster_list', { p_kind: cfg.kind, p_search: $('ListSearch').value.trim() || null, p_only_waiting: $('ListWaiting').checked, p_limit: 50, p_offset: more ? L.rows.length : 0 });
+      if (error) { $('ListCount').textContent = error.message; return; }
+      L.rows = more ? L.rows.concat(data.rows || []) : (data.rows || []); L.total = data.total || 0;
+      if (!more) L.sel.clear();
+      const filtered = $('ListSearch').value.trim() || $('ListWaiting').checked;
+      $('ListWrap').hidden = !L.total && !filtered;
+      drawList();
+    }
+    function drawList() {
+      $('ListCount').textContent = L.total ? `Showing ${L.rows.length.toLocaleString()} of ${L.total.toLocaleString()}` : 'No matches';
+      $('ListBody').innerHTML = L.rows.map(r => `<tr><td><input type="checkbox" data-rid="${r.id}" ${L.sel.has(r.id) ? 'checked' : ''} aria-label="Select ${esc(r.name || r.email || '')}"></td><td>${esc(r.name || '—')}</td><td>${esc(r.email || '—')}</td><td>${esc(r.detail || '—')}</td><td>${r.joined ? '<span class="ri-on">On TapID</span>' : '<span class="subtle">Not yet</span>'}</td><td>${new Date(r.imported_at).toLocaleDateString()}</td></tr>`).join('');
+      $('ListMore').hidden = L.rows.length >= L.total;
+      $('ListAll').checked = L.rows.length > 0 && L.rows.every(r => L.sel.has(r.id));
+      const b = $('ListRemove'); delete b.dataset.armed; b.classList.remove('ri-danger'); b.disabled = !L.sel.size; b.textContent = L.sel.size ? `Remove ${L.sel.size} selected` : 'Remove selected';
+    }
+    async function removeSelected() {
+      const ids = [...L.sel]; if (!ids.length) return;
+      const b0 = $('ListRemove');
+      if (!b0.dataset.armed) { b0.dataset.armed = '1'; b0.textContent = `Confirm: remove ${ids.length} from the list`; b0.classList.add('ri-danger'); clearTimeout(L.arm); L.arm = setTimeout(() => { delete b0.dataset.armed; b0.classList.remove('ri-danger'); drawList(); }, 5000); return; }
+      clearTimeout(L.arm); delete b0.dataset.armed; b0.classList.remove('ri-danger');
+      const b = $('ListRemove'); b.disabled = true;
+      const { data, error } = await tapid.client.rpc('university_roster_remove', { p_kind: cfg.kind, p_ids: ids });
+      if (error) { tapid.setMessage(msg(), error.message, 'error'); b.disabled = false; return; }
+      tapid.setMessage(msg(), `Removed ${data} ${cfg.noun}${data === 1 ? '' : 's'} from the list.`, 'success');
+      loadSummary(); loadList();
     }
     function reset() { headers = []; rows = []; prepared = null; $('Work').hidden = true; $('File').value = ''; $('Progress').textContent = ''; }
 
@@ -208,7 +242,7 @@
         }
         prog.textContent = '';
         tapid.setMessage(msg(), cfg.done(total), 'success');
-        reset(); loadSummary();
+        reset(); loadSummary(); loadList();
       } catch (e) {
         prog.textContent = '';
         tapid.setMessage(msg(), (e.message || 'Import failed.') + (total.added + total.updated ? ` ${total.added + total.updated} rows were saved before the error.` : ''), 'error');
@@ -219,7 +253,7 @@
     btn.addEventListener('click', () => {
       document.querySelectorAll('[data-admin-panel]').forEach(x => { x.classList.toggle('active', x === btn); x.setAttribute('aria-pressed', String(x === btn)); });
       document.querySelectorAll('[data-admin-section]').forEach(s => s.hidden = s.dataset.adminSection !== cfg.key);
-      loadSummary();
+      loadSummary(); loadList();
     });
     const drop = $('Drop'), file = $('File');
     file.addEventListener('change', () => file.files[0] && readFile(file.files[0]));
@@ -227,6 +261,12 @@
     ['dragleave', 'drop'].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.remove('drag'); }));
     drop.addEventListener('drop', ev => ev.dataTransfer.files[0] && readFile(ev.dataTransfer.files[0]));
     $('Reset').addEventListener('click', reset);
+    $('ListSearch').addEventListener('input', () => { clearTimeout(L.t); L.t = setTimeout(() => loadList(), 250); });
+    $('ListWaiting').addEventListener('change', () => loadList());
+    $('ListMore').addEventListener('click', () => loadList(true));
+    $('ListRemove').addEventListener('click', removeSelected);
+    $('ListAll').addEventListener('change', ev => { L.rows.forEach(r => ev.target.checked ? L.sel.add(r.id) : L.sel.delete(r.id)); drawList(); });
+    $('ListBody').addEventListener('change', ev => { const id = Number(ev.target.dataset.rid); if (!id) return; ev.target.checked ? L.sel.add(id) : L.sel.delete(id); drawList(); });
     $('Import').addEventListener('click', runImport);
     $('Template').addEventListener('click', ev => { ev.preventDefault(); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([cfg.template[1]], { type: 'text/csv' })); a.download = cfg.template[0]; a.click(); });
     if (location.hash === '#' + cfg.key) btn.click();
