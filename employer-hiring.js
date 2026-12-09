@@ -167,7 +167,7 @@
     const after = document.querySelector('.dashboard-section[data-section="pipeline"]') || document.querySelector('.dashboard-section[data-section="students"]');
     if (!after) return null;
     s = document.createElement('section'); s.className = 'dashboard-section'; s.dataset.section = 'hiring'; s.hidden = true;
-    s.innerHTML = `<div class="section-head"><div><div class="eyebrow">Recruiting</div><h2>Hiring</h2><p class="subtle">Interviews and offers in one place. Start from a candidate on the Connections page.</p></div></div><div id="hrBody"><div class="hr-empty">Loading…</div></div>`;
+    s.innerHTML = `<div class="section-head"><div><div class="eyebrow">Recruiting</div><h2>Hiring</h2><p class="subtle">Interviews and offers in one place. Start from a candidate on the Candidates page.</p></div></div><div id="hrBody"><div class="hr-empty">Loading…</div></div>`;
     after.parentNode.insertBefore(s, after.nextSibling);
     const nav = document.querySelector('.dashboard-nav-item[data-target="pipeline"]') || document.querySelector('.dashboard-nav-item[data-target="students"]');
     if (nav) {
