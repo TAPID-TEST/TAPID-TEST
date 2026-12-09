@@ -311,7 +311,7 @@
         const shown = !document.querySelector('.dashboard-section[data-section="notifications"]')?.hidden;
         if (shown) { GROUP.forEach(t => { const s = document.querySelector(`.dashboard-section[data-section="${t}"]`); if (s) s.hidden = false; }); ib.classList.add('active'); if (history.replaceState) history.replaceState(null, '', '#inbox'); }
         if (name !== 'inbox' && name !== 'notifications') document.querySelector(`.dashboard-section[data-section="${name}"]`)?.scrollIntoView({ block: 'start' });
-      } else { ib.classList.remove('active'); base(name); }
+      } else { ib.classList.remove('active'); base(name); if (name === 'hiring') load(); }
     };
     ib.onclick = () => window.show('inbox');
     const sync = () => {
