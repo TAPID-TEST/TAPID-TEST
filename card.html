@@ -39,6 +39,7 @@
           <input id="cardSerial" placeholder="Filled in automatically">
           <button id="activateBtn" class="btn btn-primary" type="button">Activate my card</button>
           <a id="viewProfileBtn" class="btn btn-secondary" href="#" target="_blank" rel="noopener">View my profile ↗</a>
+          <a id="goDashBtn" class="btn btn-primary" href="dashboard.html" hidden>Go to my dashboard →</a>
           <p class="help" id="skipCardNote" style="margin-top:10px">No card yet? <a href="dashboard.html"><strong>Skip for now and go to your dashboard →</strong></a></p>
         </div>
         
@@ -94,6 +95,7 @@
         activateBtn.textContent = profile.profile_active ? 'Pause Public Profile' : 'Reactivate Public Profile';
         activateBtn.className = profile.profile_active ? 'btn btn-secondary card-pause' : 'btn btn-primary';
         const skip=document.getElementById('skipCardNote'); if(skip) skip.hidden=true;
+        { const go=document.getElementById('goDashBtn'); if(go) go.hidden=false; }
         const serial=document.getElementById('cardSerial'); if(serial&&serial.value){serial.readOnly=true;serial.classList.add('serial-locked');}
       } else {
         status.textContent = 'NOT ACTIVATED';
