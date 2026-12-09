@@ -232,7 +232,7 @@ textarea{field-sizing:content}
 <section class="dashboard-section card" data-section="outcomes" hidden id="dash-outcomes"><div class="section-head"><div><h2>Recruiting updates</h2><button type="button" class="text-action" data-jump="connections">Back to connections</button><p class="subtle">These private milestones appear automatically when an employer connects, follows up, interviews, or advances your candidacy. Aggregate totals are reported to your university; individual student histories remain private.</p></div></div><div id="dashboardOutcomeList" class="item-list"></div><div id="dashboardOutcomeEmpty" class="inline-empty"><strong>No employer-reported outcomes yet.</strong><br>Interview, internship, offer, and hiring milestones will appear automatically.</div></section>
 <section class="dashboard-section card" data-section="career-fairs" hidden id="dash-career-fairs">
   <div class="section-head"><div><div class="eyebrow">Events</div><h2>Career Fairs</h2><p class="subtle">See companies currently registered for an event. If you miss a booth, you can send your public TapID as a connection request.</p></div></div>
-  <div class="career-fair-tools"><label class="candidate-search-wrap" for="careerFairEmployerSearch"><i class="fa-solid fa-magnifying-glass"></i><input id="careerFairEmployerSearch" type="search" placeholder="Search employers across career fairs…"></label><span class="subtle"><i class="fa-solid fa-star"></i> Favorites appear first</span></div>
+  <div class="career-fair-tools"><label class="candidate-search-wrap" for="careerFairEmployerSearch"><i class="fa-solid fa-magnifying-glass"></i><input id="careerFairEmployerSearch" type="search" placeholder="Search employers across career fairs…"></label><span class="subtle"><i class="fa-solid fa-star"></i> Favorites are private and appear first</span></div>
   <div id="careerFairMessage" class="message" hidden></div>
   <div id="careerFairDirectory" class="career-fair-directory"><div class="empty-state compact"><p class="subtle">Loading registered employers…</p></div></div>
 </section>
@@ -1082,7 +1082,7 @@ textarea{field-sizing:content}
     }
 
     function requestStatusLabel(status) {
-      return ({pending:'Pending',accepted:'Connected',declined:'Declined'})[status] || '';
+      return ({pending:'Pending',accepted:'Connected',declined:'Not connected'})[status] || '';
     }
 
     function renderCareerFairDirectory() {
@@ -1859,9 +1859,9 @@ textarea{field-sizing:content}
     document.getElementById('logoutBtn').addEventListener('click', async () => { await tapid.client.auth.signOut(); window.location.replace('login.html'); });
     init();
   </script>
-  <script src="student-pipeline.js?v=20261209-s9"></script>
+  <script src="student-pipeline.js?v=20261209-s10"></script>
   <script src="wallet.js?v=20261208-w1"></script>
-  <script src="student-opportunities.js?v=20261209-o9"></script>
+  <script src="student-opportunities.js?v=20261209-o10"></script>
 
 <nav class="sd-tabs" aria-label="Main">
 <button type="button" data-jump="home" data-tab="home"><i class="fa-solid fa-house"></i><span>Home</span></button>

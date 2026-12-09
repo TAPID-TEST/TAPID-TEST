@@ -28,7 +28,7 @@
   .so-dt{display:none;border-top:1px solid #eef1ee;padding:12px 14px 14px;background:#fcfdfb}.open .so-dt{display:block}
   .so-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}.so-grid small{display:block;color:#778078;font-size:.74rem}.so-grid span{overflow-wrap:anywhere}
   .so-acts{display:flex;gap:8px;flex-wrap:wrap}.so-acts .btn,.so-row .btn{width:auto;padding:7px 14px;font-size:.84rem}
-  .so-eyebrow{font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#8a6a10}.so-offer{margin:12px 0}.so-fine{font-size:.82rem;color:var(--muted,#66736d);margin:8px 0 0}.so-dlg-acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}.so-dlg-acts .btn{width:auto}.so-dlg .btn-danger{background:#b42318;border-color:#b42318;color:#fff}
+  .so-dlg textarea{width:100%;box-sizing:border-box;margin-top:6px;padding:10px;border:1px solid #dfe6dc;border-radius:10px;font:inherit}.so-none{margin-top:14px;border-top:1px solid #eef1ee;padding-top:12px}.so-others{display:grid;gap:8px;margin:12px 0}.so-others label{display:flex;gap:10px;align-items:center;border:1px solid #e3e8e0;border-radius:12px;padding:10px 12px;cursor:pointer}.so-others small{display:block;color:var(--muted,#66736d)}.so-eyebrow{font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#8a6a10}.so-offer{margin:12px 0}.so-fine{font-size:.82rem;color:var(--muted,#66736d);margin:8px 0 0}.so-dlg-acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}.so-dlg-acts .btn{width:auto}.so-dlg .btn-danger{background:#b42318;border-color:#b42318;color:#fff}
   .so-armed{outline:3px solid #f1d58a;outline-offset:2px}
   .so-start strong{display:block;color:var(--ink,#16241c);font-size:1.02rem}.so-start p{margin:6px 0 14px}
   .so-empty{border:1px dashed var(--line,#d6ddd6);border-radius:14px;padding:16px;color:var(--muted,#66736d);background:#fbfcfb}
@@ -115,9 +115,9 @@
   const where = i => i.mode === 'video' ? 'Link' : i.mode === 'in_person' ? 'Where' : 'Phone';
   function interviewBar(i) {
     const key = 'i' + i.id, isLink = i.mode === 'video' && /^https:\/\//i.test(i.location || '');
-    return `<div class="so-bar${open.has(key) ? ' open' : ''}" data-key="${key}"><button type="button" class="so-hd" aria-expanded="${open.has(key)}"><span class="so-tm">${e(fmtTime(i.scheduled_at))}</span><span class="so-av">${e(initials(i.company))}</span><span class="so-nm"><strong>Interview · ${e(i.company)}</strong><small>${e(MODE[i.mode])} · ${i.duration_min} min</small></span>${i.role_type ? `<span class="so-pill g">${ROLE[i.role_type]}</span>` : ''}<i class="fa-solid fa-chevron-down so-ch"></i></button>
+    return `<div class="so-bar${open.has(key) ? ' open' : ''}" data-key="${key}"><button type="button" class="so-hd" aria-expanded="${open.has(key)}"><span class="so-tm">${e(fmtTime(i.scheduled_at))}</span><span class="so-av">${e(initials(i.company))}</span><span class="so-nm"><strong>Interview · ${e(i.company)}</strong><small>${e(MODE[i.mode])} · ${i.duration_min} min${i.mode === 'in_person' && i.location ? ' · ' + e(i.location) : ''}</small></span>${i.role_type ? `<span class="so-pill g">${ROLE[i.role_type]}</span>` : ''}<i class="fa-solid fa-chevron-down so-ch"></i></button>
       <div class="so-dt"><div class="so-grid"><div><small>When</small><span>${e(fmtDay(i.scheduled_at) + ' · ' + fmtTime(i.scheduled_at))}</span></div><div><small>Interview for</small><span>${ROLE[i.role_type] || 'Not specified'}</span></div><div><small>Length</small><span>${i.duration_min} min</span></div><div><small>${where(i)}</small><span>${e(i.location || 'The company will share details')}</span></div></div>
-      <div class="so-acts">${isLink ? `<a class="btn btn-primary" target="_blank" rel="noopener noreferrer" href="${e(i.location)}">Join call</a>` : ''}<button class="btn btn-secondary" data-act="ics" data-i="${i.id}">Add to calendar</button><button class="btn btn-secondary" data-act="newtimes" data-i="${i.id}">Ask for a different time</button></div></div></div>`;
+      <div class="so-acts">${isLink ? `<a class="btn btn-primary" target="_blank" rel="noopener noreferrer" href="${e(i.location)}">Join call</a>` : ''}<button class="btn btn-secondary" data-act="ics" data-i="${i.id}">Add to calendar</button><button class="btn btn-secondary" data-act="newtimes" data-i="${i.id}">Ask for a different time</button><button class="so-link" data-act="withdraw" data-c="${i.connection_id}" data-n="${e(i.company)}">Withdraw</button></div></div></div>`;
   }
   function offerBar(o) {
     const key = 'o' + o.connection_id, openOffer = !o.response, dl = o.deadline ? daysLeft(o.deadline) : null;
@@ -165,27 +165,79 @@
     const byDay = {}; (i.slots || []).forEach(s => (byDay[fmtDay(s)] = byDay[fmtDay(s)] || []).push(s));
     dlg.innerHTML = `<h2>Pick a time with ${e(i.company)}</h2><p>${[ROLE[i.role_type], MODE[i.mode], i.duration_min + ' minutes'].filter(Boolean).join(' · ')}. Times are shown in your time zone.</p>
       ${Object.entries(byDay).map(([d, list]) => `<div class="so-day">${e(d)}</div><div class="so-slots">${list.map(s => `<button type="button" data-slot="${e(s)}">${e(fmtTime(s))}</button>`).join('')}</div>`).join('')}
-      <div class="so-err" role="alert" hidden></div><div style="display:flex;justify-content:space-between;gap:10px;margin-top:14px;flex-wrap:wrap"><button type="button" class="so-link" data-none>None of these work</button><button type="button" class="btn btn-secondary" style="width:auto" data-x>Cancel</button></div>`;
+      <div class="so-err" role="alert" hidden></div><div style="display:flex;justify-content:space-between;gap:10px;margin-top:14px;flex-wrap:wrap"><button type="button" class="so-link" data-none>None of these work</button><button type="button" class="btn btn-secondary" style="width:auto" data-x>Cancel</button></div>
+      <div class="so-none" hidden><label for="soAvail"><strong>When are you free?</strong></label><textarea id="soAvail" rows="3" maxlength="400" placeholder="For example: weekdays after 2 pm, or any time Friday."></textarea><div class="so-dlg-acts"><button type="button" class="btn btn-primary" data-send-none>Ask for new times</button><button type="button" class="so-link" data-wd>I'm no longer interested</button></div></div>`;
     const err = dlg.querySelector('.so-err');
     const run = async fn => { err.hidden = true; try { await fn(); dlg.close(); await load(); } catch (x) { err.textContent = x.message || 'Could not save that.'; err.hidden = false; } };
     dlg.querySelector('[data-x]').onclick = () => dlg.close();
-    dlg.querySelector('[data-none]').onclick = () => run(async () => { await rpc('student_interview_action', { p_interview_id: i.id, p_action: 'new_times' }); say(`${i.company} was asked for different times.`); });
+    dlg.querySelector('[data-none]').onclick = ev => { ev.currentTarget.hidden = true; dlg.querySelector('.so-none').hidden = false; dlg.querySelector('#soAvail').focus(); };
+    dlg.querySelector('[data-wd]').onclick = () => withdrawDialog(i.connection_id, i.company);
+    dlg.querySelector('[data-send-none]').onclick = () => run(async () => {
+      const note = dlg.querySelector('#soAvail').value.trim();
+      await rpc('student_interview_action', { p_interview_id: i.id, p_action: 'new_times' });
+      if (note) await sendNote(i.connection_id, 'Times that work for me: ' + note);
+      say(`${i.company} was asked for different times.`);
+    });
     dlg.querySelectorAll('[data-slot]').forEach(b => b.onclick = () => run(async () => { await rpc('student_interview_action', { p_interview_id: i.id, p_action: 'pick', p_slot: b.dataset.slot }); say(`Interview with ${i.company} booked for ${fmtDay(b.dataset.slot)} at ${fmtTime(b.dataset.slot)}.`); }));
     dlg.showModal();
+  }
+
+  // A typed note goes into the same message thread the company already reads.
+  async function sendNote(connectionId, text) {
+    try {
+      const list = (typeof currentEmployerConnections !== 'undefined' && currentEmployerConnections) || [];
+      const co = (list.find(x => String(x.id) === String(connectionId)) || {}).company_id, u = await tapid.getUser();
+      if (!co || !u) return;
+      await tapid.client.from('connection_messages').insert({ student_user_id: u.id, company_id: co, sender_user_id: u.id, sender_role: 'student', body: text.slice(0, 1900) });
+    } catch (_) { /* the request itself already went through */ }
+  }
+  function ensureDlg() { if (!dlg) { dlg = document.createElement('dialog'); dlg.className = 'so-dlg'; document.body.appendChild(dlg); } return dlg; }
+  function withdrawDialog(connectionId, company) {
+    ensureDlg();
+    dlg.innerHTML = `<h2>Withdraw from ${e(company)}?</h2><p>This cancels any interview with them and tells ${e(company)} you are no longer in the running. You stay connected and can still message them.</p>
+      <label for="soWdNote"><strong>Add a note</strong> <span class="so-fine" style="display:inline">(optional)</span></label><textarea id="soWdNote" rows="2" maxlength="300" placeholder="For example: I accepted another offer."></textarea>
+      <div class="so-err" role="alert" hidden></div><div class="so-dlg-acts"><button type="button" class="btn btn-danger" data-yes>Yes, withdraw</button><button type="button" class="btn btn-secondary" data-x>Keep it</button></div>`;
+    dlg.querySelector('[data-x]').onclick = () => dlg.close();
+    dlg.querySelector('[data-yes]').onclick = async ev => {
+      const b = ev.currentTarget, err = dlg.querySelector('.so-err'); b.disabled = true; err.hidden = true;
+      try { await rpc('student_withdraw', { p_connection_id: +connectionId, p_note: dlg.querySelector('#soWdNote').value.trim() || null }); dlg.close(); say(`You withdrew from ${company}.`); await load(); }
+      catch (x) { b.disabled = false; err.textContent = x.message || 'Could not save that.'; err.hidden = false; }
+    };
+    if (!dlg.open) dlg.showModal();
+  }
+  // After accepting one offer, offer to tell every other company still waiting on this student.
+  function othersDialog(acceptedId, acceptedCompany) {
+    const map = new Map();
+    (data.interviews || []).forEach(i => { if (String(i.connection_id) !== String(acceptedId)) map.set(String(i.connection_id), [i.company, i.status === 'scheduled' ? 'Interview booked' : 'Interview being scheduled']); });
+    (data.offers || []).forEach(o => { if (!o.response && String(o.connection_id) !== String(acceptedId)) map.set(String(o.connection_id), [o.company, 'Open offer']); });
+    if (!map.size) return;
+    ensureDlg();
+    dlg.innerHTML = `<h2>Let the other companies know?</h2><p>You accepted ${e(acceptedCompany)}. These are still waiting on you. Withdrawing is the courteous way to close them out.</p>
+      <div class="so-others">${[...map].map(([id, v]) => `<label><input type="checkbox" value="${e(id)}" checked> <span><strong>${e(v[0])}</strong><small>${e(v[1])}</small></span></label>`).join('')}</div>
+      <div class="so-err" role="alert" hidden></div><div class="so-dlg-acts"><button type="button" class="btn btn-primary" data-yes>Withdraw from selected</button><button type="button" class="btn btn-secondary" data-x>Not now</button></div>`;
+    dlg.querySelector('[data-x]').onclick = () => dlg.close();
+    dlg.querySelector('[data-yes]').onclick = async ev => {
+      const b = ev.currentTarget, err = dlg.querySelector('.so-err'), ids = [...dlg.querySelectorAll('.so-others input:checked')].map(x => x.value); b.disabled = true; err.hidden = true;
+      try { for (const id of ids) await rpc('student_withdraw', { p_connection_id: +id, p_note: 'I accepted another offer.' }); dlg.close(); if (ids.length) say(`${ids.length} compan${ids.length === 1 ? 'y was' : 'ies were'} told you withdrew.`); await load(); }
+      catch (x) { b.disabled = false; err.textContent = x.message || 'Could not save that.'; err.hidden = false; }
+    };
+    if (!dlg.open) dlg.showModal();
   }
 
   // One place to read an offer and answer it: details first, then a separate confirmation screen.
   function offerDialog(o, ask) {
     if (!dlg) { dlg = document.createElement('dialog'); dlg.className = 'so-dlg'; document.body.appendChild(dlg); }
-    const openOffer = !o.response, byEmp = o.response && o.closed_by === 'employer', dl = o.deadline ? daysLeft(o.deadline) : null;
+    const openOffer = !o.response, byEmp = o.response && o.closed_by === 'employer', mine = o.response && o.closed_by === 'student', dl = o.deadline ? daysLeft(o.deadline) : null;
     const row = (k, v) => `<div><small>${k}</small><span>${v}</span></div>`;
     const view = () => {
       dlg.innerHTML = `<div class="so-eyebrow">${openOffer ? 'Offer' : o.response === 'accepted' ? 'Offer · accepted' : 'Offer · declined'}</div><h2>${e(o.title || ROLE[o.offer_type] || 'Offer')}</h2><p>${e(o.company)}</p>
         <div class="so-grid so-offer">${row('Type', e(ROLE[o.offer_type] || 'Not specified'))}${row('Pay', e(money(o) || 'See your offer letter') + (o.salary != null && o.salary_period !== 'hour' ? ' per year' : ''))}${row('Location', e(o.location || 'See your offer letter'))}${row('Start date', o.start_date ? e(fmtDay(o.start_date)) : 'See your offer letter')}${row('Answer needed by', o.deadline ? e(fmtDay(o.deadline)) + (openOffer && dl != null ? ` <b class="so-pill${dl <= 3 ? ' y' : ''}${dl < 0 ? ' r' : ''}">${dl < 0 ? 'Deadline passed' : dl === 0 ? 'Due today' : dl + ' day' + (dl === 1 ? '' : 's') + ' left'}</b>` : '') : 'No deadline given')}${o.sent_at ? row('Sent', e(fmtDay(o.sent_at))) : ''}</div>
         <p class="so-fine">This is a summary. The official offer letter comes from ${e(o.company)}, and you still sign it with them. Your answer here tells ${e(o.company)} and your university. Your university sees pay only as part of an average, never next to your name.</p>
         ${byEmp ? `<p class="so-fine"><strong>${e(o.company)} recorded this as ${o.response}.</strong> If that is not right, you can change it.</p>` : ''}
+        ${openOffer && dl != null && dl < 0 ? `<p class="so-fine"><strong>The answer-by date has passed.</strong> You can still answer here unless ${e(o.company)} closes the offer, but check with them first.</p>` : ''}
+        ${mine ? `<p class="so-fine">You ${o.response} this offer. You can change your answer for 24 hours; after that, contact ${e(o.company)} directly.</p>` : ''}
         <div class="so-err" role="alert" hidden></div>
-        <div class="so-dlg-acts">${openOffer || byEmp ? `<button type="button" class="btn btn-primary" data-go="accept">${byEmp && o.response === 'accepted' ? 'Keep as accepted' : 'Accept offer'}</button><button type="button" class="btn btn-secondary" data-go="decline">${byEmp && o.response === 'declined' ? 'Keep as declined' : 'Decline'}</button>` : ''}<button type="button" class="so-link" data-x>Close</button></div>`;
+        <div class="so-dlg-acts">${mine ? `<button type="button" class="btn btn-secondary" data-go="${o.response === 'accepted' ? 'decline' : 'accept'}">Change my answer</button>` : ''}${openOffer || byEmp ? `<button type="button" class="btn btn-primary" data-go="accept">${byEmp && o.response === 'accepted' ? 'Keep as accepted' : 'Accept offer'}</button><button type="button" class="btn btn-secondary" data-go="decline">${byEmp && o.response === 'declined' ? 'Keep as declined' : 'Decline'}</button>` : ''}<button type="button" class="so-link" data-x>Close</button></div>`;
       dlg.querySelector('[data-x]').onclick = () => dlg.close();
       dlg.querySelectorAll('[data-go]').forEach(b => b.onclick = () => confirmStep(b.dataset.go === 'accept'));
     };
@@ -198,7 +250,7 @@
       dlg.querySelector('[data-back]').onclick = view;
       dlg.querySelector('[data-yes]').onclick = async ev => {
         const b = ev.currentTarget, err = dlg.querySelector('.so-err'); b.disabled = true; err.hidden = true;
-        try { await rpc('student_respond_offer', { p_connection_id: +o.connection_id, p_accept: yes }); dlg.close(); say(yes ? `You accepted the offer from ${o.company}. Congratulations!` : `You declined the offer from ${o.company}.`); await load(); }
+        try { await rpc('student_respond_offer', { p_connection_id: +o.connection_id, p_accept: yes }); dlg.close(); say(yes ? `You accepted the offer from ${o.company}. Congratulations!` : `You declined the offer from ${o.company}.`); await load(); if (yes) othersDialog(o.connection_id, o.company); }
         catch (x) { b.disabled = false; err.textContent = x.message || 'Could not save that.'; err.hidden = false; }
       };
     };
@@ -222,6 +274,7 @@
     try {
       if (act === 'pick' && i) return pickDialog(i);
       if (act === 'ics' && i) return ics(i);
+      if (act === 'withdraw') return withdrawDialog(b.dataset.c, b.dataset.n);
       if (act === 'newtimes' && i) { if (!sure(b, 'Yes, ask for new times')) return; b.disabled = true; await rpc('student_interview_action', { p_interview_id: i.id, p_action: 'new_times' }); say(`${i.company} was asked for different times.`); return load(); }
       if (act === 'offer' || act === 'accept' || act === 'decline') { const o = (data.offers || []).find(x => String(x.connection_id) === b.dataset.c); if (o) offerDialog(o, act === 'offer' ? null : act); return; }
     } catch (x) { b.disabled = false; say(x.message || 'Could not save that.', 'error'); }
