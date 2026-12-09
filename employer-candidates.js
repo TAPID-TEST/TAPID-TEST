@@ -161,6 +161,8 @@
   }
   const sourcesOf = c => [...new Set(connections.filter(x => x.student_user_id === c.student_user_id).map(fairOf))];
   const studentTotal = () => new Set(connections.map(c => c.student_user_id)).size;
+  // Candidates still in play (not closed), which is what the tabs and the list count.
+  const inPlayTotal = () => new Set(connections.filter(c => colOf(c.candidate_status) !== 'passed').map(c => c.student_user_id)).size;
   const visible = () => sorted(onePerStudent(connections.filter(matches)));
 
   /* ---------- render ---------- */
@@ -182,7 +184,7 @@
         <span class="cand-src"><small title="${e(src)}">${e(src)}</small><small>${e(when)}</small></span>
         <span class="cand-stage s-${stage}">${e(STAGE_LABEL[stage])}</span>
         <i class="fa-solid fa-chevron-right cand-go"></i>
-      </button>${(nx => nx ? `<button type="button" class="cand-next" data-hire="${nx[0]}" data-id="${c.id}">${nx[1]}</button>` : '')(window.tapidHiringNext ? window.tapidHiringNext(c) : null)}${stage === 'passed' ? `<button type="button" class="cand-next" data-reopen="${c.id}">Reopen</button>` : stage === 'hired' ? '' : `<button type="button" class="cand-x" data-quickpass="${c.id}" title="Not moving forward" aria-label="Not moving forward with ${e(nameOf(c))}"><i class="fa-solid fa-xmark"></i></button>`}</div>`;
+      </button>${(nx => nx ? `<button type="button" class="cand-next${nx[2] ? ' sent' : ''}" data-hire="${nx[0]}" data-id="${c.id}"${nx[2] ? ` title="Waiting for ${e(nameOf(c).split(' ')[0])} to pick a time. Click to change the times."` : ''}>${nx[1]}</button>` : '')(window.tapidHiringNext ? window.tapidHiringNext(c) : null)}${stage === 'passed' ? `<button type="button" class="cand-next" data-reopen="${c.id}">Reopen</button>` : stage === 'hired' ? '' : `<button type="button" class="cand-x" data-quickpass="${c.id}" title="Not moving forward" aria-label="Not moving forward with ${e(nameOf(c))}"><i class="fa-solid fa-xmark"></i></button>`}</div>`;
   }
   function renderStages() {
     const keep = st.f.stage; st.f.stage = ''; st.withClosed = true;
@@ -226,8 +228,8 @@
     }
     const list = visible();
     [...st.selected].forEach(id => { if (!connections.some(c => c.id === id)) st.selected.delete(id); });
-    { const rc = document.getElementById('studentBadge'); if (rc) rc.textContent = String(studentTotal()); const hu = document.getElementById('homeUpcoming'); if (hu) { hu.textContent = String(studentTotal()); const lab = hu.nextElementSibling; if (lab) lab.textContent = studentTotal() === 1 ? 'Candidate' : 'Candidates'; } }
-    $c('candCount').textContent = `${list.length} ${list.length === 1 ? 'student' : 'students'}${list.length !== studentTotal() ? ` of ${studentTotal()}` : ''}`;
+    { const rc = document.getElementById('studentBadge'); if (rc) rc.textContent = String(inPlayTotal()); const hu = document.getElementById('homeUpcoming'); if (hu) { hu.textContent = String(inPlayTotal()); const lab = hu.nextElementSibling; if (lab) lab.textContent = inPlayTotal() === 1 ? 'Candidate' : 'Candidates'; } }
+    { const total = st.f.stage === 'passed' ? st.closedCount || list.length : inPlayTotal(); $c('candCount').textContent = `${list.length} ${list.length === 1 ? 'student' : 'students'}${list.length !== total ? ` of ${total}` : ''}`; }
     $c('candAll').checked = list.length > 0 && list.every(c => st.selected.has(c.id));
     $c('candBulk').hidden = !st.selected.size; $c('candSelCount').textContent = `${st.selected.size} selected`;
     fairSummary(list); renderStages();
@@ -412,7 +414,7 @@
   .cand-fairs b,.cand-stages button b{min-width:20px;height:20px;padding:0 6px;display:inline-grid;place-items:center;border-radius:999px;font-size:.72rem;font-weight:800;line-height:1}.cand-fairs b{background:#e7f1ea;color:#15533a}.cand-fairs button.on b{background:#fff;color:#15533a}.cand-fairs b.hot{background:#e5372b!important;color:#fff!important}
   .cand-stages button b.hot{background:#e5372b!important;color:#fff!important}
   .cand-x{flex:none;align-self:center;margin-right:10px;width:32px;height:32px;border-radius:50%;border:1px solid #dfe5e1;background:#fff;color:#7a8a80;cursor:pointer}.cand-x:hover{background:#fdeee4;border-color:#e9b9a0;color:#9a3412}
-  .cand-closed-hint{text-align:center;padding:10px}
+  .cand-closed-hint{text-align:center;padding:10px}.cand-next.sent{border-color:#e3d6a8;background:#fbf1d8;color:#7a5a0c}.cand-next.sent:hover{background:#f5e6bd;color:#7a5a0c}
   .cand-toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;background:#17211d;color:#fff;border-radius:999px;padding:10px 16px;display:flex;gap:14px;align-items:center;font-size:.9rem;box-shadow:0 6px 24px rgba(0,0,0,.22)}.cand-toast[hidden]{display:none}.cand-toast button{border:0;background:none;color:#ffe08a;font-weight:800;cursor:pointer;padding:0}
   .cand-stages{display:flex;gap:4px;overflow-x:auto;margin:14px 0 2px;border-bottom:1px solid #e3e8e0;scrollbar-width:none}.cand-stages button{flex:none;border:0;background:none;padding:9px 12px 10px;font-weight:800;color:#5d6f65;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}.cand-stages button b{margin-left:4px;font-size:.74rem;padding:1px 7px;border-radius:999px;background:#eef2ec;color:#4c5e55}.cand-stages button.on{color:#15533a;border-bottom-color:#15533a}.cand-stages button.on b{background:#15533a;color:#fff}
   .cand-basic select{flex:0 1 190px!important}.cand-clear{align-self:center;font-weight:800;margin-left:4px}

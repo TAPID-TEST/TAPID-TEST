@@ -33,7 +33,7 @@
   }
 
   function filters() {
-    const fairs = [...D.fairs].filter(f => new Date(f.starts) <= new Date()).sort((a, b) => new Date(b.starts) - new Date(a.starts));
+    const fairs = [...D.fairs].filter(f => new Date(f.starts) <= new Date() || D.connections.some(c => c.f === f.id)).sort((a, b) => new Date(b.starts) - new Date(a.starts));
     const majors = [...new Set(D.students.filter(s => !st.college || s.college === st.college).map(s => s.major))].sort();
     const colleges = [...new Set(D.students.map(s => s.college).filter(Boolean))].sort();
     const yrs = YEARS.filter(y => D.students.some(s => s.year === y)).concat([...new Set(D.students.map(s => s.year))].filter(y => y && !YEARS.includes(y)));

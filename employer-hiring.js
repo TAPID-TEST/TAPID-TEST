@@ -217,6 +217,7 @@
     const week = sched.filter(i => new Date(i.scheduled_at) - Date.now() < 7 * 864e5).length;
     const need = overdue.length + resch.length;
     const cnt = document.getElementById('hiringCount'); if (cnt) { cnt.hidden = !need; cnt.textContent = need; }
+    { const hh = document.getElementById('homeHiring'); if (hh) hh.textContent = sched.length + waiting.length + openOffers.length; }
     const kpi = (n, l, hot) => `<div class="hr-kpi${hot && n ? ' hot' : ''}"><b>${n}</b><small>${l}</small></div>`;
     let h = `<div class="hr-kpis">${kpi(need, 'Need your answer', true)}${kpi(week, 'Interviews this week')}${kpi(waiting.length, 'Waiting on students')}${kpi(openOffers.length, 'Offers out')}</div>`;
     if (need) {
@@ -261,6 +262,7 @@
     const s = c.candidate_status;
     if (['accepted_offer', 'job', 'internship', 'offer', 'passed'].includes(s)) return null;
     if (s === 'interview') return ['offer', 'Send offer'];
+    if (s === 'screening' && /pick an interview time/i.test(c.next_action || '')) return ['interview', 'Times sent', true];
     if (c.interested_at || s === 'screening' || s === 'contacted') return ['interview', 'Request interview'];
     return ['interested', 'Interested'];
   }
@@ -270,7 +272,7 @@
     ev.preventDefault(); ev.stopPropagation();
     const c = connById(b.dataset.id); if (!c) return;
     if (b.closest('#candidateDialog')) document.getElementById('candidateDialog').close?.();
-    openAction(b.dataset.hire, { id: c.id, name: connName(c) });
+    openAction(b.dataset.hire, { id: c.id, name: connName(c) }, b.classList.contains('sent'));
   }, true);
 
   // Action bar inside the candidate dialog.
@@ -315,14 +317,18 @@
     const mark = document.getElementById('markEmployerFairRead'); if (mark) { mark.textContent = 'Mark all read'; mark.className = 'hr-link'; }
     const upd = card('homeUpdates', 'Recent updates', [document.getElementById('notificationList')], mark);
     const sync = () => {
-      [[rem, 'reminderList'], [upd, 'notificationList']].forEach(([c, id]) => { const l = document.getElementById(id), n = l ? l.children.length : 0; c.hidden = !n; const s = c.querySelector('[data-n]'); if (s) s.textContent = n ? String(n) : ''; });
+      rem.hidden = true; // due reminders now show inside "Needs your attention"; this list stays in the page so Done keeps working
+      { const l = document.getElementById('notificationList'); let n = 0;
+        // Unread messages already have their own red number on Messages, so they are not repeated here.
+        if (l) [...l.children].forEach(el => { const dup = /unread message/i.test(el.textContent), empty = el.classList.contains('inline-empty'); if (dup) el.hidden = true; if (!dup && !empty) n++; });
+        upd.hidden = !n; const s = upd.querySelector('[data-n]'); if (s) s.textContent = n ? String(n) : ''; }
     };
     ['reminderList', 'notificationList'].forEach(id => { const l = document.getElementById(id); if (l) new MutationObserver(sync).observe(l, { childList: true }); });
     sync();
     const base = window.show;
     window.show = function (name) {
       if (name === 'requests') { base('students'); window.tapidCandidates?.showRequests(); return; }
-      if (['reminders', 'notifications', 'inbox'].includes(name)) { base('home'); const c = name === 'reminders' ? rem : upd; if (!c.hidden) c.scrollIntoView({ block: 'start' }); return; }
+      if (['reminders', 'notifications', 'inbox'].includes(name)) { base('home'); const c = name === 'reminders' ? document.getElementById('pipeNudges') : upd; if (c && !c.hidden) c.scrollIntoView({ block: 'start' }); return; }
       base(name); if (name === 'hiring') load();
     };
     const h = location.hash.slice(1); if (['inbox', 'notifications', 'requests', 'reminders'].includes(h)) window.show(h);
