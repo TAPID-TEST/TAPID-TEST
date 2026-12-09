@@ -28,7 +28,7 @@
   .so-dt{display:none;border-top:1px solid #eef1ee;padding:12px 14px 14px;background:#fcfdfb}.open .so-dt{display:block}
   .so-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}.so-grid small{display:block;color:#778078;font-size:.74rem}.so-grid span{overflow-wrap:anywhere}
   .so-acts{display:flex;gap:8px;flex-wrap:wrap}.so-acts .btn,.so-row .btn{width:auto;padding:7px 14px;font-size:.84rem}
-  .so-dlg textarea{width:100%;box-sizing:border-box;margin-top:6px;padding:10px;border:1px solid #dfe6dc;border-radius:10px;font:inherit}.so-none{margin-top:14px;border-top:1px solid #eef1ee;padding-top:12px}.so-others{display:grid;gap:8px;margin:12px 0}.so-others label{display:flex;gap:10px;align-items:center;border:1px solid #e3e8e0;border-radius:12px;padding:10px 12px;cursor:pointer}.so-others small{display:block;color:var(--muted,#66736d)}.so-eyebrow{font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#8a6a10}.so-offer{margin:12px 0}.so-fine{font-size:.82rem;color:var(--muted,#66736d);margin:8px 0 0}.so-dlg-acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}.so-dlg-acts .btn{width:auto}.so-dlg .btn-danger{background:#b42318;border-color:#b42318;color:#fff}
+  .so-file{margin-top:12px}.so-file input{display:block;margin-top:6px;font:inherit;max-width:100%}.so-dlg textarea{width:100%;box-sizing:border-box;margin-top:6px;padding:10px;border:1px solid #dfe6dc;border-radius:10px;font:inherit}.so-none{margin-top:14px;border-top:1px solid #eef1ee;padding-top:12px}.so-others{display:grid;gap:8px;margin:12px 0}.so-others label{display:flex;gap:10px;align-items:center;border:1px solid #e3e8e0;border-radius:12px;padding:10px 12px;cursor:pointer}.so-others small{display:block;color:var(--muted,#66736d)}.so-eyebrow{font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#8a6a10}.so-offer{margin:12px 0}.so-fine{font-size:.82rem;color:var(--muted,#66736d);margin:8px 0 0}.so-dlg-acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}.so-dlg-acts .btn{width:auto}.so-dlg .btn-danger{background:#b42318;border-color:#b42318;color:#fff}
   .so-armed{outline:3px solid #f1d58a;outline-offset:2px}
   .so-start strong{display:block;color:var(--ink,#16241c);font-size:1.02rem}.so-start p{margin:6px 0 14px}
   .so-empty{border:1px dashed var(--line,#d6ddd6);border-radius:14px;padding:16px;color:var(--muted,#66736d);background:#fbfcfb}
@@ -244,14 +244,33 @@
     const confirmStep = yes => {
       dlg.innerHTML = `<h2>${yes ? 'Accept' : 'Decline'} the offer from ${e(o.company)}?</h2>
         <p>${e([o.title, ROLE[o.offer_type], money(o)].filter(Boolean).join(' · '))}</p>
-        <p class="so-fine">${yes ? `${e(o.company)} and your university will see that you accepted. Remember to sign the official offer with ${e(o.company)}.` : `${e(o.company)} will be told you declined. This closes the offer.`}</p>
+        <label for="soAnsNote"><strong>Message to ${e(o.company)}</strong> <span class="so-fine" style="display:inline">(optional)</span></label>
+        <textarea id="soAnsNote" rows="3" maxlength="600" placeholder="${yes ? 'For example: Thank you, I am excited to join the team.' : 'For example: Thank you for the offer. I have decided to go another direction.'}"></textarea>
+        ${yes ? `<div class="so-file"><label for="soAnsFile"><strong>Signed offer letter</strong> <span class="so-fine" style="display:inline">(optional)</span></label>
+          <input type="file" id="soAnsFile" accept="application/pdf,image/png,image/jpeg,image/webp">
+          <p class="so-fine">If ${e(o.company)} sent you a letter to sign, attach it here to return it. PDF or photo, up to 10 MB. Only you and ${e(o.company)} can open it. Your university never sees it.</p></div>` : ''}
+        <p class="so-fine">${yes ? `${e(o.company)} and your university will see that you accepted.` : `${e(o.company)} will be told you declined. This closes the offer.`}</p>
         <div class="so-err" role="alert" hidden></div>
-        <div class="so-dlg-acts"><button type="button" class="btn ${yes ? 'btn-primary' : 'btn-danger'}" data-yes>${yes ? 'Yes, accept' : 'Yes, decline'}</button><button type="button" class="btn btn-secondary" data-back>Go back</button></div>`;
+        <div class="so-dlg-acts"><button type="button" class="btn ${yes ? 'btn-primary' : 'btn-danger'}" data-yes>${yes ? 'Accept and send' : 'Decline and send'}</button><button type="button" class="btn btn-secondary" data-back>Go back</button></div>`;
       dlg.querySelector('[data-back]').onclick = view;
       dlg.querySelector('[data-yes]').onclick = async ev => {
-        const b = ev.currentTarget, err = dlg.querySelector('.so-err'); b.disabled = true; err.hidden = true;
-        try { await rpc('student_respond_offer', { p_connection_id: +o.connection_id, p_accept: yes }); dlg.close(); say(yes ? `You accepted the offer from ${o.company}. Congratulations!` : `You declined the offer from ${o.company}.`); await load(); if (yes) othersDialog(o.connection_id, o.company); }
-        catch (x) { b.disabled = false; err.textContent = x.message || 'Could not save that.'; err.hidden = false; }
+        const b = ev.currentTarget, err = dlg.querySelector('.so-err'), label = b.textContent; b.disabled = true; err.hidden = true;
+        try {
+          const note = dlg.querySelector('#soAnsNote').value.trim() || null, f = yes ? dlg.querySelector('#soAnsFile').files[0] : null;
+          let path = null;
+          if (f) {
+            if (f.size > 10 * 1024 * 1024) throw new Error('That file is larger than 10 MB. Try a smaller PDF or photo.');
+            if (!/^(application\/pdf|image\/(png|jpeg|webp))$/.test(f.type)) throw new Error('Attach a PDF or a photo (PNG or JPG).');
+            b.textContent = 'Uploading…';
+            const u = await tapid.getUser(); if (!u) throw new Error('Please sign in again.');
+            path = `${u.id}/${o.connection_id}/${Date.now()}-${f.name.replace(/[^A-Za-z0-9._-]+/g, '_').slice(-80)}`;
+            const up = await tapid.client.storage.from('offer-returns').upload(path, f, { contentType: f.type, upsert: false });
+            if (up.error) throw new Error('The file could not be uploaded. ' + (up.error.message || ''));
+          }
+          b.textContent = 'Sending…';
+          await rpc('student_respond_offer', { p_connection_id: +o.connection_id, p_accept: yes, p_note: note, p_file_path: path, p_file_name: f ? f.name.slice(0, 160) : null });
+          dlg.close(); say(yes ? `You accepted the offer from ${o.company}. Congratulations!` : `You declined the offer from ${o.company}.`); await load(); if (yes) othersDialog(o.connection_id, o.company);
+        } catch (x) { b.disabled = false; b.textContent = label; err.textContent = x.message || 'Could not save that.'; err.hidden = false; }
       };
     };
     if (ask === 'accept' || ask === 'decline') confirmStep(ask === 'accept'); else view();
