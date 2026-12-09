@@ -261,7 +261,7 @@
     const s = c.candidate_status;
     if (['accepted_offer', 'job', 'internship', 'offer', 'passed'].includes(s)) return null;
     if (s === 'interview') return ['offer', 'Send offer'];
-    if (c.interested_at || s === 'screening') return ['interview', 'Request interview'];
+    if (c.interested_at || s === 'screening' || s === 'contacted') return ['interview', 'Request interview'];
     return ['interested', 'Interested'];
   }
   window.tapidHiringNext = nextStep;

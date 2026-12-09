@@ -5,7 +5,7 @@
   const RATING = { strong: 'Strong', maybe: 'Maybe', not_fit: 'Not a fit' };
   const OFFER = { internship: 'Internship', full_time: 'Full-time', co_op: 'Co-op' };
   const COLS = [
-    ['connected', 'New'], ['contacted', 'Interested'], ['screening', 'Interviewing'],
+    ['connected', 'New'], ['contacted', 'Interested'], ['screening', 'Interested'],
     ['interview', 'Interviewing'], ['offer', 'Offer'], ['hired', 'Hired'], ['passed', 'Closed']
   ];
   const col = s => (['accepted_offer', 'job', 'internship'].includes(s) ? 'hired' : s === 'follow_up' ? 'connected' : s || 'connected');
