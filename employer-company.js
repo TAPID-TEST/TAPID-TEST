@@ -7,7 +7,7 @@
   const $ = id => document.getElementById(id);
   const say = (m, kind) => { const g = $('globalMessage'); if (g && tapid.setMessage) tapid.setMessage(g, m, kind || 'success'); };
   const logoUrl = p => p ? tapid.client.storage.from('company-logos').getPublicUrl(p).data.publicUrl : '';
-  const initials = n => (n || '?').split(/\s+/).map(x => x[0]).slice(0, 2).join('').toUpperCase();
+  const initials = n => ((n || '').split(/\s+/).filter(x => /^[\p{L}\p{N}]/u.test(x)).map(x => x[0]).slice(0, 2).join('') || '?').toUpperCase();
   const short = v => new Date(v).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
   let team = { members: [], invites: [], is_admin: false };
 
