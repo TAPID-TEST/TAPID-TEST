@@ -71,7 +71,7 @@
   .uw-bars{display:grid;gap:8px}.uw-bar{display:grid;grid-template-columns:minmax(120px,190px) 1fr 170px;gap:12px;align-items:center;font-size:.86rem}.uw-bar>span:last-child{text-align:right;color:var(--mut);font-size:.78rem}
   .uw-bar .uw-track{height:10px}
   .uw-tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:0 0 16px}.uw-tabs button{border:0;background:none;padding:10px 14px 11px;font-weight:800;color:var(--mut);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px;font-size:.95rem}.uw-tabs button.on{color:var(--g);border-bottom-color:var(--g)}
-  .uw-badge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#c2410c;color:#fff;font-size:.72rem;font-weight:900;margin-left:6px;vertical-align:1px}
+  .uw-badge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#e5372b;color:#fff;font-size:.72rem;font-weight:900;margin-left:6px;vertical-align:1px}
   .uw-admin{position:relative}.uw-admin-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:60;width:320px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 40px rgba(20,40,30,.16);padding:8px}
   .uw-admin-menu a{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:center;padding:10px;border-radius:10px;text-decoration:none;color:var(--ink)}.uw-admin-menu a:hover{background:var(--soft)}
   .uw-admin-menu a i{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:#fff1e6;color:#c2410c}.uw-admin-menu a.plain i{background:#eef2ee;color:var(--g)}

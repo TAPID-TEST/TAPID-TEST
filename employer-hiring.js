@@ -47,7 +47,7 @@
   .hr-foot{display:flex;gap:8px;justify-content:flex-end}.hr-foot .btn{width:auto}
   .cand-next{flex:none;align-self:center;margin-right:10px;border:1px solid var(--green,#154734);background:#fff;color:var(--green,#154734);border-radius:999px;padding:7px 13px;font-weight:800;font-size:.78rem;cursor:pointer;white-space:nowrap}.cand-next:hover{background:var(--green,#154734);color:#fff}
   .hr-cbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.hr-cbar .btn{width:auto;padding:7px 13px;font-size:.82rem}
-  @media(max-width:700px){.hr-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.hr-two{grid-template-columns:1fr}.hr-tm{min-width:0}.cand-next{display:none}}`;
+  @media(max-width:700px){.hr-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.hr-two{grid-template-columns:1fr}.hr-tm{min-width:0}.cand-row{flex-wrap:wrap}.cand-row .cand-x{order:2}.cand-row .cand-next{order:5;flex:1 1 100%;margin:0 12px 12px 12px;padding:9px 13px;font-size:.84rem}}`;
   css.textContent += `.hr-nm strong,.hr-sec h3,.hr-grid span,.hr-tm{color:var(--ink,#17211d)}.hr-tm{color:var(--green,#154734)}`;
   document.head.appendChild(css);
 
@@ -261,7 +261,7 @@
     const s = c.candidate_status;
     if (['accepted_offer', 'job', 'internship', 'offer', 'passed'].includes(s)) return null;
     if (s === 'interview') return ['offer', 'Send offer'];
-    if (c.interested_at || s === 'screening') return ['interview', 'Request interview'];
+    if (c.interested_at || s === 'screening' || s === 'contacted') return ['interview', 'Request interview'];
     return ['interested', 'Interested'];
   }
   window.tapidHiringNext = nextStep;
@@ -285,8 +285,8 @@
       const nx = nextStep(c), first = (connName(c).split(' ')[0]) || 'this student';
       const line = s === 'interview' && c.interview_at ? `Interview ${new Date(c.interview_at) > new Date() ? 'on' : 'was'} ${fmtDay(c.interview_at)} at ${fmtTime(c.interview_at)}.`
         : s === 'screening' && c.next_action && /pick an interview time/i.test(c.next_action) ? `Interview times sent. Waiting for ${first} to pick one.`
-        : c.interested_at ? `You told ${first} you're interested on ${fmtShort(c.interested_at)}.` : `Let ${first} know you're interested, or go straight to an interview or offer.`;
-      const items = [['interested', 'Interested'], ['interview', s === 'interview' ? 'New interview times' : 'Request interview'], ['offer', 'Send offer'], ['pass', 'Not moving forward']].filter(x => !(x[0] === 'interested' && c.interested_at));
+        : c.interested_at ? `You told ${first} you're interested on ${fmtShort(c.interested_at)}.` : ['contacted', 'screening'].includes(s) ? `${first} is marked as interested. Send interview times, or go straight to an offer.` : `Let ${first} know you're interested, or go straight to an interview or offer.`;
+      const items = [['interested', 'Interested'], ['interview', s === 'interview' ? 'New interview times' : 'Request interview'], ['offer', 'Send offer'], ['pass', 'Not moving forward']].filter(x => !(x[0] === 'interested' && (c.interested_at || ['contacted', 'screening', 'interview'].includes(s))));
       const html = `<div class="subtle">${e(line)}</div><div class="hr-cbar">${items.map(([k, l]) => `<button type="button" class="btn ${nx && nx[0] === k ? 'btn-primary' : 'btn-secondary'}" data-hire="${k}" data-id="${c.id}">${l}</button>`).join('')}</div>`;
       const next = d.querySelector('#pipePanel .pipe-next');
       if (next) next.innerHTML = '<h4>Next step</h4>' + html; // one set of actions instead of the older date-only forms
@@ -311,7 +311,7 @@
         const shown = !document.querySelector('.dashboard-section[data-section="notifications"]')?.hidden;
         if (shown) { GROUP.forEach(t => { const s = document.querySelector(`.dashboard-section[data-section="${t}"]`); if (s) s.hidden = false; }); ib.classList.add('active'); if (history.replaceState) history.replaceState(null, '', '#inbox'); }
         if (name !== 'inbox' && name !== 'notifications') document.querySelector(`.dashboard-section[data-section="${name}"]`)?.scrollIntoView({ block: 'start' });
-      } else { ib.classList.remove('active'); base(name); }
+      } else { ib.classList.remove('active'); base(name); if (name === 'hiring') load(); }
     };
     ib.onclick = () => window.show('inbox');
     const sync = () => {

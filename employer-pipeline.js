@@ -5,7 +5,7 @@
   const RATING = { strong: 'Strong', maybe: 'Maybe', not_fit: 'Not a fit' };
   const OFFER = { internship: 'Internship', full_time: 'Full-time', co_op: 'Co-op' };
   const COLS = [
-    ['connected', 'New'], ['contacted', 'Interested'], ['screening', 'Interviewing'],
+    ['connected', 'New'], ['contacted', 'Interested'], ['screening', 'Interested'],
     ['interview', 'Interviewing'], ['offer', 'Offer'], ['hired', 'Hired'], ['passed', 'Closed']
   ];
   const col = s => (['accepted_offer', 'job', 'internship'].includes(s) ? 'hired' : s === 'follow_up' ? 'connected' : s || 'connected');
@@ -202,7 +202,7 @@
     connections.forEach(c => {
       const f = first(c);
       if (c.candidate_status === 'interview' && c.interview_at && new Date(c.interview_at) < now && !c.interview_result)
-        out.push({ p: P_RESULT, t: `How did ${f}'s interview go?`, b: `Interview was ${day(c.interview_at)}`, c, btn: 'Record result' });
+        out.push({ p: P_RESULT, t: `${f}'s interview was ${day(c.interview_at)}`, b: 'Send an offer, new times, or close them out', c, btn: 'Next step' });
       if (c.candidate_status === 'offer' && !c.student_response && c.offer_deadline && (new Date(c.offer_deadline + 'T23:59:59') - now) / 864e5 <= 2)
         out.push({ p: P_OFFER, t: `${f}'s offer decision is due ${day(c.offer_deadline)}`, b: 'Check in before the deadline', c, btn: 'Open' });
       if (c.student_responded_at && daysSince(c.student_responded_at) <= 7)
