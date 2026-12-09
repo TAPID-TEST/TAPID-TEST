@@ -27,6 +27,7 @@
   .hr-tm{min-width:78px;color:var(--green,#154734);font-weight:800;font-size:.92rem}
   .hr-av{width:34px;height:34px;border-radius:50%;background:#e7f1ea;color:#154734;font-size:.78rem;font-weight:800;display:grid;place-items:center;flex:none}
   @media(max-width:700px){.hr-hd{gap:8px!important;padding:10px!important}.hr-hd>.hr-nm~.hr-pill,.hr-hd>.hr-av{display:none}.hr-tm{white-space:nowrap}}
+  .hr-opt{font-weight:500;color:var(--muted,#66736d)}.hr-fine{font-size:.8rem;color:var(--muted,#66736d);margin:4px 0 0}.hr-dlg input[type=file]{padding:8px 0;border:0;background:none}
   .hr-nm{flex:1;min-width:0}.hr-nm strong{display:block;font-size:.95rem}.hr-nm small{color:var(--muted,#66736d)}
   .hr-pill{font-size:.74rem;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap;background:#eef1ee;color:#4a5650}
   .hr-pill.g{background:#e7f1ea;color:#154734}.hr-pill.y{background:#fbf1d8;color:#7a5a0c}.hr-pill.r{background:#fdeee4;color:#9a3412}
@@ -73,8 +74,8 @@
   const roleSelect = (name, label, val) => `<label>${label}<select name="${name}" required><option value="">Choose…</option>${Object.entries(ROLE).map(([k, v]) => `<option value="${k}"${val === k ? ' selected' : ''}>${v}</option>`).join('')}</select></label>`;
 
   function dInterested(c) {
-    dialog(`Interested in ${c.first}`, `${c.first} gets a notice that your company is interested.`,
-      `<label>Add a note (optional)<textarea name="note" maxlength="300" rows="3" placeholder="We liked your project work. Interview times coming soon."></textarea></label>`,
+    dialog(`Interested in ${c.first}`, `${c.first} is marked Interested and gets a notification.`,
+      `<label>Your message to ${c.first} <span class="hr-opt">(optional)</span><textarea name="note" maxlength="800" rows="3" placeholder="Write it the way you would in an email."></textarea></label><p class="hr-fine">TapID never writes a message for you. With no message, ${c.first} only sees that the step happened.</p>`,
       'Send', async f => { await hire(c.id, 'interested', { note: f.note.value }); await afterChange(`${c.first} was told you're interested.`); });
   }
 
@@ -110,14 +111,15 @@
       <button type="button" class="hr-link" data-toggle>Pick exact times instead</button>
       <div class="hr-two"><label>Length<select name="duration_min"><option value="20">20 minutes</option><option value="30" selected>30 minutes</option><option value="45">45 minutes</option><option value="60">1 hour</option></select></label><div><span class="hr-count" data-count></span></div></div>
       <label>Where</label><div class="hr-seg">${Object.entries(MODE).map(([k, v], i) => `<label><input type="radio" name="mode" value="${k}"${i ? '' : ' checked'}><span>${v}</span></label>`).join('')}</div>
-      <label><span data-loclabel>Meeting link</span><input name="location" maxlength="500" placeholder="https://zoom.us/j/…"></label>`,
+      <label><span data-loclabel>Meeting link</span><input name="location" maxlength="500" placeholder="https://zoom.us/j/…"></label>
+      <label>Your message to ${c.first} <span class="hr-opt">(optional)</span><textarea name="note" maxlength="800" rows="3" placeholder="Write it the way you would in an email."></textarea></label><p class="hr-fine">TapID never writes a message for you. With no message, ${c.first} only sees that the step happened.</p>`,
       'Send times', async form => {
         const slots = buildSlots(form);
         if (!slots.length) throw new Error('Add at least one time in the future.');
         if (slots.length > 300) throw new Error('That is too many time slots. Shorten the dates or hours.');
         let loc = form.location.value.trim();
         if (form.mode.value === 'video' && loc && !/^https?:\/\//i.test(loc)) loc = 'https://' + loc;
-        await hire(c.id, 'request_interview', { slots: slots.map(d => d.toISOString()), mode: form.mode.value, location: loc.replace(/^http:/i, 'https:'), duration_min: +form.duration_min.value, role_type: form.role_type.value });
+        await hire(c.id, 'request_interview', { slots: slots.map(d => d.toISOString()), mode: form.mode.value, location: loc.replace(/^http:/i, 'https:'), duration_min: +form.duration_min.value, role_type: form.role_type.value, note: form.note.value.trim() });
         await afterChange(`Times sent to ${c.first}.`);
       });
     const list = f.querySelector('[data-list]'), count = f.querySelector('[data-count]');
@@ -139,14 +141,25 @@
   }
 
   function dOffer(c) {
-    dialog(`Send an offer to ${c.first}`, `${c.first} sees these details and can accept or decline here, with a message. Send the offer letter the way you normally do; they can attach the signed copy when they accept. Your university only sees pay as averages, never the letter.`,
+    dialog(`Send an offer to ${c.first}`, `${c.first} sees these details, your message and the letter, and answers here with their own message and the signed copy. Your university only sees pay as averages, never the letter or the messages.`,
       `${roleSelect('type', 'Offer type')}
       <label>Job title<input name="title" maxlength="120" placeholder="Project Engineer"></label>
       <div class="hr-two"><label>Pay<input name="salary" inputmode="decimal" placeholder="78,000"></label><label>Per<select name="salary_period"><option value="year">Year</option><option value="hour">Hour</option></select></label></div>
       <label>Location<input name="location" maxlength="120" placeholder="San Luis Obispo, CA"></label>
-      <div class="hr-two"><label>Start date<input type="date" name="start_date"></label><label>Answer needed by<input type="date" name="deadline" min="${ymd(new Date())}"></label></div>`,
+      <div class="hr-two"><label>Start date<input type="date" name="start_date"></label><label>Answer needed by<input type="date" name="deadline" min="${ymd(new Date())}"></label></div>
+      <label>Offer letter <span class="hr-opt">(optional, PDF or photo, up to 10 MB)</span><input type="file" name="letter" accept="application/pdf,image/png,image/jpeg,image/webp"></label>
+      <label>Your message to ${c.first} <span class="hr-opt">(optional)</span><textarea name="note" maxlength="800" rows="3" placeholder="Write it the way you would in an email."></textarea></label><p class="hr-fine">TapID never writes a message for you. With no message, ${c.first} only sees that the step happened.</p>`,
       'Send offer', async f => {
-        await hire(c.id, 'send_offer', { type: f.type.value, title: f.title.value, salary: f.salary.value, salary_period: f.salary_period.value, location: f.location.value, start_date: f.start_date.value, deadline: f.deadline.value });
+        const file = f.letter.files[0]; let path = null;
+        if (file) {
+          if (file.size > 10 * 1024 * 1024) throw new Error('That file is larger than 10 MB.');
+          if (!/^(application\/pdf|image\/(png|jpeg|webp))$/.test(file.type)) throw new Error('Attach a PDF or a photo (PNG or JPG).');
+          if (!c.sid) throw new Error('Could not attach the file for this candidate. Send the offer without it and message the letter.');
+          path = `${c.sid}/${c.id}/offer-${Date.now()}-${file.name.replace(/[^A-Za-z0-9._-]+/g, '_').slice(-80)}`;
+          const up = await tapid.client.storage.from('offer-returns').upload(path, file, { contentType: file.type, upsert: false });
+          if (up.error) throw new Error('The file could not be uploaded. ' + (up.error.message || ''));
+        }
+        await hire(c.id, 'send_offer', { note: f.note.value.trim(), file_path: path, file_name: file ? file.name.slice(0, 160) : null, type: f.type.value, title: f.title.value, salary: f.salary.value, salary_period: f.salary_period.value, location: f.location.value, start_date: f.start_date.value, deadline: f.deadline.value });
         await afterChange(`Offer sent to ${c.first}.`);
       });
   }
@@ -158,7 +171,7 @@
   }
 
   const DIALOGS = { interested: dInterested, interview: dInterview, offer: dOffer, pass: dPass };
-  function openAction(kind, conn, again) { const c = { id: conn.id, first: (conn.name || 'this student').split(' ')[0] || 'this student' }; DIALOGS[kind](c, again); }
+  function openAction(kind, conn, again) { const c = { id: conn.id, sid: conn.student_user_id || null, first: (conn.name || 'this student').split(' ')[0] || 'this student' }; DIALOGS[kind](c, again); }
   window.tapidHiring = { open: openAction, reload: () => load() };
 
   /* ---------- board ---------- */
@@ -273,7 +286,7 @@
     ev.preventDefault(); ev.stopPropagation();
     const c = connById(b.dataset.id); if (!c) return;
     if (b.closest('#candidateDialog')) document.getElementById('candidateDialog').close?.();
-    openAction(b.dataset.hire, { id: c.id, name: connName(c) }, b.classList.contains('sent'));
+    openAction(b.dataset.hire, { id: c.id, name: connName(c), student_user_id: c.student_user_id }, b.classList.contains('sent'));
   }, true);
 
   // Action bar inside the candidate dialog.
