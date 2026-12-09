@@ -139,7 +139,7 @@
   }
 
   function dOffer(c) {
-    dialog(`Send an offer to ${c.first}`, `${c.first} sees these details and can accept or decline. Send the offer letter the way you normally do. Your university only sees pay as averages.`,
+    dialog(`Send an offer to ${c.first}`, `${c.first} sees these details and can accept or decline here, with a message. Send the offer letter the way you normally do; they can attach the signed copy when they accept. Your university only sees pay as averages, never the letter.`,
       `${roleSelect('type', 'Offer type')}
       <label>Job title<input name="title" maxlength="120" placeholder="Project Engineer"></label>
       <div class="hr-two"><label>Pay<input name="salary" inputmode="decimal" placeholder="78,000"></label><label>Per<select name="salary_period"><option value="year">Year</option><option value="hour">Hour</option></select></label></div>
