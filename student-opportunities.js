@@ -52,7 +52,11 @@
     navAfter.parentNode.insertBefore(navBtn, navAfter.nextSibling);
     navBtn.addEventListener('click', ev => { ev.stopPropagation(); showMe(); });
     // The base page does not know this section, so hide it whenever another section is opened.
-    document.addEventListener('click', ev => { const t = ev.target.closest('.dashboard-nav-item,[data-jump],.sp-kpi'); if (t && t !== navBtn && !sec.contains(t)) { sec.hidden = true; navBtn.classList.remove('active'); } }, true);
+    document.addEventListener('click', ev => {
+      const t = ev.target.closest('.dashboard-nav-item,[data-jump],.sp-kpi'); if (!t || t === navBtn || sec.contains(t)) return;
+      if (t.dataset.jump === 'hiring') { ev.preventDefault(); ev.stopPropagation(); showMe(); return; } // phone bottom bar
+      sec.hidden = true; navBtn.classList.remove('active');
+    }, true);
     window.addEventListener('hashchange', () => { if (location.hash === '#hiring') showMe(); });
     sec.addEventListener('click', onClick);
     return true;
@@ -118,6 +122,7 @@
     const openOffers = offs.filter(o => !o.response), closed = offs.filter(o => o.response);
     const todo = toPick.length + openOffers.length;
     const cnt = document.getElementById('soCount'); if (cnt) { cnt.hidden = !todo; cnt.textContent = todo; }
+    const dot = document.getElementById('sdOppDot'); if (dot) dot.hidden = !todo;
     let h = '';
     if (todo) {
       h += `<div class="so-sec" style="margin-top:4px"><h3>To do</h3><span>${todo}</span></div>`;
