@@ -32,7 +32,8 @@
   .so-dlg{border:0;border-radius:18px;padding:20px;width:min(460px,94vw);max-height:90vh}.so-dlg::backdrop{background:rgba(16,32,24,.45)}.so-dlg h2{margin:0 0 4px;font-size:1.15rem}.so-dlg p{margin:0 0 8px;color:var(--muted,#66736d);font-size:.9rem}
   .so-slots{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}.so-slots button{border:1px solid #cfd8d2;background:#fff;border-radius:999px;padding:8px 14px;font-weight:700;cursor:pointer;font-size:.86rem}.so-slots button:hover{background:var(--green,#154734);color:#fff;border-color:var(--green,#154734)}
   .so-link{border:0;background:none;color:var(--green,#154734);font-weight:800;cursor:pointer;padding:0;font-size:.84rem}
-  .so-err{color:#b42318;font-size:.86rem;margin-top:8px}`;
+  .so-err{color:#b42318;font-size:.86rem;margin-top:8px}
+  .dashboard-nav-item.so-sub{padding-left:30px;font-size:.92em}#spTodo .so-bar{margin:8px 0}`;
   css.textContent += `.so-nm strong,.so-sec h3,.so-grid span,.so-tm{color:var(--ink,#17211d)}.so-tm{color:var(--green,#154734)}`;
   document.head.appendChild(css);
 
@@ -63,7 +64,33 @@
     if (history.replaceState) history.replaceState(null, '', '#hiring');
     window.scrollTo({ top: 0, behavior: 'auto' }); load();
   }
-  window.tapidOpportunities = { show: showMe };
+  // Home shows one line that points here, instead of a second copy of offers and interviews.
+  function homeSummary() {
+    const box = document.getElementById('spTodo'); if (!box) return;
+    const ints = data.interviews || [], todo = ints.filter(i => i.status === 'proposed').length + (data.offers || []).filter(o => !o.response).length;
+    const next = ints.filter(i => i.status === 'scheduled').sort((a, b) => new Date(a.scheduled_at) - new Date(b.scheduled_at))[0];
+    box.innerHTML = (todo ? `<div class="so-bar need"><div class="so-row"><span class="so-nm"><strong>${todo} thing${todo === 1 ? '' : 's'} to do</strong><small>An employer is waiting on you.</small></span><button type="button" class="btn btn-primary" data-so-open>Open Opportunities</button></div></div>` : '')
+      + (next ? `<div class="so-bar"><div class="so-row"><span class="so-nm"><strong>Interview with ${e(next.company)}</strong><small>${e(fmtDay(next.scheduled_at) + ' · ' + fmtTime(next.scheduled_at))}</small></span><button type="button" class="btn btn-secondary" data-so-open>Details</button></div></div>` : '');
+    box.querySelectorAll('[data-so-open]').forEach(b => b.onclick = showMe);
+  }
+  // Shorter sidebar: profile sections tuck under Profile, and Messages only shows when there is something unread.
+  function tidyNav() {
+    const subs = ['experience', 'projects', 'skills', 'organizations', 'certifications', 'recommendations'];
+    const btn = t => document.querySelector(`.dashboard-nav-item[data-target="${t}"]`);
+    const prof = btn('profile'); if (!prof) return;
+    const label = prof.querySelector('span'); if (label) label.textContent = 'Profile';
+    const sync = () => {
+      const active = document.querySelector('.dashboard-nav-item.active')?.dataset.target;
+      const openGroup = active === 'profile' || subs.includes(active);
+      subs.forEach(t => { const b = btn(t); if (b) { b.classList.add('so-sub'); b.hidden = !openGroup; } });
+      const msg = btn('messages'), cnt = document.getElementById('messageNavCount');
+      if (msg) msg.hidden = active !== 'messages' && (!cnt || cnt.hidden);
+    };
+    document.addEventListener('click', () => setTimeout(sync, 0));
+    const cnt = document.getElementById('messageNavCount'); if (cnt) new MutationObserver(sync).observe(cnt, { attributes: true });
+    sync();
+  }
+  window.tapidOpportunities = { show: showMe, homeSummary };
 
   const where = i => i.mode === 'video' ? 'Link' : i.mode === 'in_person' ? 'Where' : 'Phone';
   function interviewBar(i) {
@@ -152,12 +179,12 @@
   }
 
   async function load() {
-    try { data = await rpc('student_opportunities') || data; render(); }
+    try { data = await rpc('student_opportunities') || data; render(); homeSummary(); }
     catch (x) { const b = document.getElementById('soBody'); if (b) b.innerHTML = `<div class="so-empty">${e(x.message || 'Could not load opportunities.')}</div>`; }
   }
 
   (function wait(n) {
-    if (window.tapid && document.getElementById('dash-home')) { if (build()) { load(); if (location.hash === '#hiring') setTimeout(showMe, 300); } }
+    if (window.tapid && document.getElementById('dash-home')) { if (build()) { tidyNav(); load(); if (location.hash === '#hiring') setTimeout(showMe, 300); } }
     else if (n < 40) setTimeout(() => wait(n + 1), 250);
   })(0);
 })();

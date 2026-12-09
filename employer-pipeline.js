@@ -5,8 +5,8 @@
   const RATING = { strong: 'Strong', maybe: 'Maybe', not_fit: 'Not a fit' };
   const OFFER = { internship: 'Internship', full_time: 'Full-time', co_op: 'Co-op' };
   const COLS = [
-    ['connected', 'New'], ['contacted', 'Contacted'], ['screening', 'Under review'],
-    ['interview', 'Interview'], ['offer', 'Offer'], ['hired', 'Hired'], ['passed', 'Closed']
+    ['connected', 'New'], ['contacted', 'Interested'], ['screening', 'Interviewing'],
+    ['interview', 'Interviewing'], ['offer', 'Offer'], ['hired', 'Hired'], ['passed', 'Closed']
   ];
   const col = s => (['accepted_offer', 'job', 'internship'].includes(s) ? 'hired' : s === 'follow_up' ? 'connected' : s || 'connected');
   const nameOf = c => { const p = profiles.get(c.student_user_id); return [p?.first_name, p?.last_name].filter(Boolean).join(' ') || 'Student'; };

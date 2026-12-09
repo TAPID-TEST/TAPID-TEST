@@ -295,9 +295,40 @@
     return out;
   };
 
+  /* ---------- one Inbox instead of Notifications, Requests and Reminders ---------- */
+  function inbox() {
+    const GROUP = ['notifications', 'requests', 'reminders'];
+    const btn = t => document.querySelector(`.dashboard-nav-item[data-target="${t}"]`);
+    const first = btn('notifications'); if (!first || btn('inbox') || typeof window.show !== 'function') return;
+    const ib = document.createElement('button'); ib.type = 'button'; ib.className = 'dashboard-nav-item'; ib.dataset.target = 'inbox';
+    ib.innerHTML = '<i class="fa-solid fa-inbox"></i><span>Inbox</span><b class="nav-count" id="inboxCount" hidden>0</b>';
+    first.parentNode.insertBefore(ib, first);
+    GROUP.forEach(t => { const b = btn(t); if (b) b.hidden = true; });
+    const base = window.show;
+    window.show = function (name) {
+      if (name === 'inbox' || GROUP.includes(name)) {
+        base('notifications');
+        const shown = !document.querySelector('.dashboard-section[data-section="notifications"]')?.hidden;
+        if (shown) { GROUP.forEach(t => { const s = document.querySelector(`.dashboard-section[data-section="${t}"]`); if (s) s.hidden = false; }); ib.classList.add('active'); if (history.replaceState) history.replaceState(null, '', '#inbox'); }
+        if (name !== 'inbox' && name !== 'notifications') document.querySelector(`.dashboard-section[data-section="${name}"]`)?.scrollIntoView({ block: 'start' });
+      } else { ib.classList.remove('active'); base(name); }
+    };
+    ib.onclick = () => window.show('inbox');
+    const sync = () => {
+      let n = 0; GROUP.forEach(t => { const c = btn(t)?.querySelector('.nav-count'); if (c && !c.hidden) n += parseInt(c.textContent, 10) || 0; });
+      const c = document.getElementById('inboxCount'); c.hidden = !n; c.textContent = n;
+      const msg = btn('messages'), mc = msg?.querySelector('.nav-count');
+      if (msg) msg.hidden = !msg.classList.contains('active') && (!mc || mc.hidden); // Messages only appears when something is unread
+    };
+    GROUP.concat('messages').forEach(t => { const c = btn(t)?.querySelector('.nav-count'); if (c) new MutationObserver(sync).observe(c, { attributes: true, childList: true, characterData: true, subtree: true }); });
+    document.addEventListener('click', () => setTimeout(sync, 0));
+    sync();
+    if (['#inbox', '#notifications', '#requests', '#reminders'].includes(location.hash)) window.show(location.hash.slice(1));
+  }
+
   (function wait() {
     let ok = false; try { ok = typeof recruiter !== 'undefined' && recruiter && recruiter.verification_status === 'verified'; } catch (_) { }
-    if (ok && section()) { load(); if (location.hash === '#hiring' && typeof window.show === 'function') window.show('hiring'); }
+    if (ok && section()) { inbox(); load(); if (location.hash === '#hiring' && typeof window.show === 'function') window.show('hiring'); }
     else setTimeout(wait, 400);
   })();
 })();

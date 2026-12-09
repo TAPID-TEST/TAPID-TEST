@@ -4,8 +4,8 @@
    Loaded after employer-dashboard.html's main script and employer-pipeline.js; reuses their globals. */
 (function () {
   'use strict';
-  const COLS = [['connected', 'New'], ['contacted', 'Contacted'], ['screening', 'Under review'], ['interview', 'Interview'], ['offer', 'Offer'], ['hired', 'Hired'], ['passed', 'Closed']];
-  const colOf = s => (['accepted_offer', 'job', 'internship'].includes(s) ? 'hired' : s === 'follow_up' ? 'connected' : s || 'connected');
+  const COLS = [['connected', 'New'], ['contacted', 'Interested'], ['interview', 'Interviewing'], ['offer', 'Offer'], ['hired', 'Hired'], ['passed', 'Closed']];
+  const colOf = s => (['accepted_offer', 'job', 'internship'].includes(s) ? 'hired' : s === 'follow_up' ? 'connected' : s === 'screening' ? 'interview' : s || 'connected');
   const STAGE_LABEL = Object.fromEntries(COLS);
   const RATING = { strong: 'Strong', maybe: 'Maybe', not_fit: 'Not a fit' };
   const AUTH = { authorized_no_sponsorship: 'Authorized, no sponsorship', will_need_sponsorship: 'Needs sponsorship', prefer_not_to_say: 'Prefer not to say' };
@@ -134,7 +134,7 @@
   }
   /* One row per student. A student met at two fairs (or saved and also accepted) has two
      connections; show the furthest-along one and list every place you met them. */
-  const RANKS = { passed: 0, connected: 1, contacted: 2, screening: 3, interview: 4, offer: 5, hired: 6 };
+  const RANKS = { passed: 0, connected: 1, contacted: 2, interview: 4, offer: 5, hired: 6 };
   // On a tie, keep the record that holds your team's work (rating, notes, owner, reminder), else the original one.
   const weight = c => (c.rating ? 1 : 0) + (c.private_notes ? 1 : 0) + (c.owner_user_id ? 1 : 0) + (c.next_follow_up_at ? 1 : 0);
   function onePerStudent(list) {

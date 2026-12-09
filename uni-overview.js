@@ -4,6 +4,17 @@
   'use strict';
   const { esc, pct, fmt, plural, day, totals, delta, inYear, yearText } = UW;
 
+  async function loadPay() {
+    try {
+      const all = UW.year === 'all', [a, b] = all ? [null, null] : UW.range();
+      const { data, error } = await tapid.client.rpc('university_offer_pay', { p_from: a ? a.toISOString() : null, p_to: b ? b.toISOString() : null });
+      if (error || !data) return;
+      const y = document.querySelector('#uwPayYear strong'), h = document.querySelector('#uwPayHour strong');
+      if (y && data.salary_avg != null) y.textContent = '$' + Number(data.salary_avg).toLocaleString();
+      if (h && data.hourly_avg != null) h.textContent = '$' + Number(data.hourly_avg).toFixed(2);
+    } catch (_) { }
+  }
+
   function render(body, d) {
     const conns = d.connections.filter(c => inYear(c.at));
     const t = totals(conns);
@@ -21,7 +32,7 @@
       <a class="uw-kpi" href="university-employers.html" title="Employers that saved at least one student · ${fmt(companies)} on TapID"><strong>${fmt(t.companies.size)}</strong><span>Employers recruiting</span></a>
       <a class="uw-kpi" href="university-students.html?sort=connections" title="${t.students.size ? (t.connections / t.students.size).toFixed(1) : 0} per connected student"><strong>${fmt(t.connections)}</strong><span>Connections</span></a>
       <a class="uw-kpi" href="university-students.html?sort=interviews" title="${pct(t.interviews, t.connections)}% of connections"><strong>${fmt(t.interviews)}</strong><span>Interviews</span></a>
-      <a class="uw-kpi" href="university-students.html?sort=hired" title="Offers accepted, confirmed by the student"><strong>${fmt(t.accepted)}</strong><span>Hires</span></a>
+      <a class="uw-kpi" href="university-students.html?sort=hired" title="Offers accepted, confirmed by the student or the employer"><strong>${fmt(t.accepted)}</strong><span>Hires</span></a>
     </div>`;
 
     /* 2. funnel + follow-through */
@@ -32,7 +43,10 @@
     const follow = `<div class="uw-card"><div class="uw-head"><h2>Employer follow-through</h2></div>
       <div class="uw-stat" title="${t.eligible ? `${t.onTime} of ${t.eligible} connections at least a week old` : ''}"><strong>${t.followRate == null ? '—' : t.followRate + '%'}</strong><span>Contacted within 7 days</span></div>
       <div class="uw-stat"><strong>${t.medianDays == null ? '—' : t.medianDays + (t.medianDays === 1 ? ' day' : ' days')}</strong><span>Typical time to contact</span></div>
-      <div class="uw-stat" title="${t.offers ? `${t.accepted} of ${t.offers} offers` : ''}"><strong>${t.offers ? pct(t.accepted, t.offers) + '%' : '—'}</strong><span>Offers accepted</span></div></div>`;
+      <div class="uw-stat" title="${t.offers ? `${t.accepted} of ${t.offers} offers` : ''}"><strong>${t.offers ? pct(t.accepted, t.offers) + '%' : '—'}</strong><span>Offers accepted</span></div>
+      <div class="uw-stat" id="uwPayYear" title="Average of salaried offers sent in this period. Shown once there are at least 3."><strong>—</strong><span>Average salary offered</span></div>
+      <div class="uw-stat" id="uwPayHour" title="Average of hourly offers sent in this period. Shown once there are at least 3."><strong>—</strong><span>Average hourly pay offered</span></div></div>`;
+    setTimeout(loadPay, 0);
 
     /* 3. last career fair */
     let fairCard;
