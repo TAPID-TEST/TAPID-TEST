@@ -30,7 +30,7 @@
   const root = document.createElement('div'); root.id = 'cand'; sec.insertBefore(root, legacy);
   root.innerHTML = `
   <div id="candFilterUi">
-    <div class="cand-fairs" id="candFairs" role="tablist" aria-label="Where you met"></div>
+    <div class="cand-fairs" id="candFairs" aria-label="Career fair"></div>
     <div class="cand-searchrow"><label class="candidate-search-wrap"><i class="fa-solid fa-magnifying-glass"></i><input id="candQ" type="search" placeholder="Search name, major, skill, role or note"></label><button type="button" class="cand-filter-toggle" id="candFilterToggle"><i class="fa-solid fa-sliders"></i> <span>Filters</span></button><button type="button" class="cand-ask" id="candAskBtn"><i class="fa-solid fa-wand-magic-sparkles"></i> <span>Find best fit</span></button></div>
     <div class="cand-stages" id="candStages" role="tablist"></div>
     <div class="cand-filters cand-basic">
@@ -206,7 +206,10 @@
     if (reqN || st.f.fair === REQ) tabs.unshift([REQ, 'Requests', reqN, true]);
     const navCount = document.getElementById('candReqCount'); if (navCount) { navCount.hidden = !reqN; navCount.textContent = reqN; }
     const box = $c('candFairs'); box.hidden = !tabs.length;
-    box.innerHTML = tabs.map(([k, l, v, hot]) => `<button type="button" role="tab" data-fair="${e(k)}" class="${(st.f.fair || '') === k ? 'on' : ''}" aria-selected="${(st.f.fair || '') === k}">${e(l)}<b class="${hot && v ? 'hot' : ''}">${v}</b></button>`).join('');
+    const cur = st.f.fair || '';
+    box.innerHTML = `<label class="cand-fairlabel" for="candFairSel"><i class="fa-solid fa-calendar-days"></i> Career fair</label>
+      <select id="candFairSel" class="cand-fairsel" aria-label="Select a career fair">${tabs.filter(t => t[0] !== REQ).map(([k, l, v]) => `<option value="${e(k)}"${cur === k ? ' selected' : ''}>${e(l)} (${v})</option>`).join('')}${cur === REQ ? '<option value="' + REQ + '" selected>Requests to connect</option>' : ''}</select>
+      ${reqN || cur === REQ ? `<button type="button" data-fair="${REQ}" class="cand-reqbtn${cur === REQ ? ' on' : ''}">Requests to connect${reqN ? `<b class="hot">${reqN}</b>` : ''}</button>` : ''}`;
     const sel = root.querySelector('[data-f=fair]'); if (sel) sel.value = st.f.fair || '';
   }
   function fairSummary(list) {
@@ -263,6 +266,7 @@
   $c('candSort').onchange = ev => { st.sort = ev.target.value; render(); };
   root.querySelectorAll('[data-view]').forEach(b => b.onclick = () => { st.view = b.dataset.view; root.querySelectorAll('[data-view]').forEach(x => x.classList.toggle('on', x === b)); render(); });
   $c('candFairs').addEventListener('click', ev => { const b = ev.target.closest('[data-fair]'); if (!b) return; st.f.fair = b.dataset.fair; st.selected.clear(); render(); });
+  $c('candFairs').addEventListener('change', ev => { if (ev.target.id !== 'candFairSel') return; st.f.fair = ev.target.value; st.selected.clear(); render(); });
   let toastTimer;
   function toast(text, undo) {
     let t = document.getElementById('candToast');
@@ -416,7 +420,7 @@
   .cand-x{flex:none;align-self:center;margin-right:10px;width:32px;height:32px;border-radius:50%;border:1px solid #dfe5e1;background:#fff;color:#7a8a80;cursor:pointer}.cand-x:hover{background:#fdeee4;border-color:#e9b9a0;color:#9a3412}
   .cand-closed-hint{text-align:center;padding:10px}.cand-next.sent{border-color:#e3d6a8;background:#fbf1d8;color:#7a5a0c}.cand-next.sent:hover{background:#f5e6bd;color:#7a5a0c}
   .cand-toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;background:#17211d;color:#fff;border-radius:999px;padding:10px 16px;display:flex;gap:14px;align-items:center;font-size:.9rem;box-shadow:0 6px 24px rgba(0,0,0,.22)}.cand-toast[hidden]{display:none}.cand-toast button{border:0;background:none;color:#ffe08a;font-weight:800;cursor:pointer;padding:0}
-  .cand-stages{display:flex;gap:4px;overflow-x:auto;margin:14px 0 2px;border-bottom:1px solid #e3e8e0;scrollbar-width:none}.cand-stages button{flex:none;border:0;background:none;padding:9px 12px 10px;font-weight:800;color:#5d6f65;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}.cand-stages button b{margin-left:4px;font-size:.74rem;padding:1px 7px;border-radius:999px;background:#eef2ec;color:#4c5e55}.cand-stages button.on{color:#15533a;border-bottom-color:#15533a}.cand-stages button.on b{background:#15533a;color:#fff}
+  .cand-stages{display:flex;gap:8px;overflow-x:auto;margin:14px 0 6px;scrollbar-width:none;padding:2px}.cand-stages button{flex:1 0 auto;min-width:96px;display:flex;flex-direction:column-reverse;align-items:flex-start;gap:2px;border:1px solid #dfe5e1;background:#fff;border-radius:14px;padding:10px 14px;font-weight:700;font-size:.86rem;color:#4c5e55;cursor:pointer;text-align:left}.cand-stages button:hover{border-color:#15533a}.cand-stages button b{margin:0!important;min-width:0!important;height:auto!important;padding:0!important;background:none!important;color:#17211d;font-size:1.45rem!important;font-weight:800;line-height:1.1;border-radius:0!important;display:block!important}.cand-stages button b.hot{color:#e5372b!important;background:none!important}.cand-stages button.on{background:#15533a;border-color:#15533a;color:#dfeee6}.cand-stages button.on b,.cand-stages button.on b.hot{color:#fff!important}.cand-fairs{align-items:center;flex-wrap:wrap}.cand-fairlabel{font-weight:800;color:#17211d;display:inline-flex;align-items:center;gap:8px;font-size:.95rem}.cand-fairlabel i{color:#15533a}.cand-fairsel{flex:1 1 260px;max-width:440px;min-height:46px;padding:0 14px;border:1.5px solid #15533a;border-radius:12px;background:#fff;font:inherit;font-weight:800;color:#15533a}.cand-reqbtn{margin-left:auto}.cand-reqbtn.on{background:#15533a!important;color:#fff!important;border-color:#15533a!important}
   .cand-basic select{flex:0 1 190px!important}.cand-clear{align-self:center;font-weight:800;margin-left:4px}
   .cand-ask-head{display:grid;gap:4px;margin-bottom:12px}.cand-ask-head .linkish{justify-self:start;font-weight:800}.cand-ask-head p{margin:0}
   #candDescribe .match-hard-filters{display:none!important}
