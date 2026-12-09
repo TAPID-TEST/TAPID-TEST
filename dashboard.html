@@ -103,9 +103,9 @@ textarea{field-sizing:content}
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 </head>
 <body class="sd-loading-state dashboard-page student-dashboard-page workspace-tight">
-<header class="shell topbar workspace-topbar"><a class="brand" href="index.html">Tap<span>ID</span></a><div class="workspace-identity"><h1 id="welcome">Your TapID</h1></div><div class="nav-actions"><a class="btn btn-secondary" href="account.html">Account &amp; Privacy</a><button class="btn btn-secondary" id="logoutBtn" type="button">Log Out</button></div></header>
+<header class="shell topbar workspace-topbar"><a class="brand" href="index.html">Tap<span>ID</span></a><div class="workspace-identity"><h1 id="welcome">Your TapID</h1></div><div class="nav-actions"><a class="btn btn-secondary" href="account.html">Account &amp; privacy</a><button class="btn btn-secondary" id="logoutBtn" type="button">Log out</button></div></header>
 <main class="dashboard-shell dashboard shell">
-<a hidden href="#" id="publicBtn" rel="noopener" target="_blank">View Public Profile</a>
+<a hidden href="#" id="publicBtn" rel="noopener" target="_blank">View public profile</a>
 <div class="message" hidden="" id="message" role="alert" aria-live="assertive"></div>
 <div class="dashboard-grid">
 <div class="dashboard-main">
@@ -138,7 +138,7 @@ textarea{field-sizing:content}
 <button type="button" id="sdLogout"><i class="fa-solid fa-arrow-right-from-bracket"></i><span><strong>Log out</strong></span></button></div>
 </section>
 <section class="dashboard-section card" data-section="notifications" hidden id="dash-notifications">
-<div class="section-head"><div><h2>Notifications</h2><p class="subtle">Updates about your connections, verified outcomes, career fairs, and TapID card.</p></div><button class="btn btn-secondary" id="markNotificationsRead" type="button">Mark All Read</button></div>
+<div class="section-head"><div><h2>Notifications</h2><p class="subtle">Updates about your connections, verified outcomes, career fairs, and TapID card.</p></div><button class="btn btn-secondary" id="markNotificationsRead" type="button">Mark all read</button></div>
 <div class="notification-list" id="notificationList"></div><div class="inline-empty" id="notificationEmpty"><strong>You’re all caught up.</strong><br>You’ll hear here when an employer connects with you, wants an interview, or sends an offer, and when a new career fair is posted.</div>
 </section>
 
@@ -154,7 +154,7 @@ textarea{field-sizing:content}
 <div class="form-grid"><div class="field"><label for="schoolYear">Year in school</label><select id="schoolYear" required=""><option value="">Select…</option><option>Freshman</option><option>Sophomore</option><option>Junior</option><option>Senior</option><option>Graduate Student</option><option>Alumni</option></select></div><div class="field"><label for="graduationYear">Graduation year</label><input id="graduationYear" max="2100" min="2000" required="" type="number"/></div></div>
 <div class="field" id="alumniSinceField" hidden><label for="alumniSince">Alumni since</label><input id="alumniSince" max="2100" min="1900" type="number"/><div class="help">Keeps your TapID useful after graduation while preserving your permanent profile URL.</div></div>
 <div class="field"><label for="bio">Short bio</label><textarea id="bio" maxlength="700"></textarea></div>
-<div class="form-actions"><button class="btn btn-primary" id="saveProfileBtn" type="submit">Save Profile</button></div>
+<div class="form-actions"><button class="btn btn-primary" id="saveProfileBtn" type="submit">Save profile</button></div>
 </form>
 </section>
 <section class="dashboard-section card career-interests-editor" data-section="opportunities" hidden id="dash-opportunities">
@@ -177,17 +177,17 @@ textarea{field-sizing:content}
 <label class="toggle-row"><input id="showPhone" type="checkbox"/><span>Show phone publicly</span></label>
 <label class="toggle-row"><input id="showWebsite" type="checkbox"/><span>Show website publicly</span></label>
 </div>
-<div class="form-actions"><button class="btn btn-primary" id="saveContactBtn" type="submit">Save Contact Info</button><button class="btn btn-danger" id="deleteContactBtn" type="button">Delete Contact Info</button></div>
+<div class="form-actions"><button class="btn btn-primary" id="saveContactBtn" type="submit">Save contact info</button><button class="btn btn-danger" id="deleteContactBtn" type="button">Delete contact info</button></div>
 </form>
 </section>
 <section class="dashboard-section card" data-section="resume" hidden="" id="dash-resume">
 <div class="section-head"><div><h2>Résumé</h2><p class="subtle" id="resumeStatus">Checking résumé…</p></div></div>
 <input accept="application/pdf,.pdf" class="hidden-input" id="resumeFile" type="file"/>
-<div class="action-row"><button class="btn btn-primary" id="resumeActionBtn" type="button">Upload Résumé</button><button class="btn btn-secondary" hidden id="viewResumeBtn" type="button">View Résumé</button><button class="btn btn-danger" hidden="" id="deleteResumeBtn" type="button">Delete Résumé</button></div>
+<div class="action-row"><button class="btn btn-primary" id="resumeActionBtn" type="button">Upload résumé</button><button class="btn btn-secondary" hidden id="viewResumeBtn" type="button">View Résumé</button><button class="btn btn-danger" hidden="" id="deleteResumeBtn" type="button">Delete Résumé</button></div>
 <p class="help">PDF only. Recruiters can open it with one tap from your profile.</p>
 </section>
 <section class="dashboard-section card" data-section="links" hidden="" id="dash-links">
-<div class="section-head"><div><h2>Professional &amp; Social Links</h2><p class="subtle">Add LinkedIn, Instagram, GitHub, a portfolio, or any other link you want to share.</p></div><button class="btn btn-secondary" id="addLinkBtn" type="button" style="white-space:nowrap">+ Add Link</button></div>
+<div class="section-head"><div><h2>Professional &amp; Social Links</h2><p class="subtle">Add LinkedIn, Instagram, GitHub, a portfolio, or any other link you want to share.</p></div><button class="btn btn-secondary" id="addLinkBtn" type="button" style="white-space:nowrap">+ add link</button></div>
 <div class="item-list" id="linksList"></div>
 <div class="inline-empty" id="linksEmpty">No links added yet.</div>
 </section>
@@ -198,37 +198,37 @@ textarea{field-sizing:content}
 <div class="profile-ready-state"><span><i class="fa-solid fa-circle-check"></i></span><div><strong>One link stays current</strong><small>Update your profile or résumé anytime without changing the link printed on your card or QR code.</small></div></div>
 </section>
 <section class="dashboard-section card" data-section="experience" hidden="" id="dash-experience">
-<div class="section-head"><div><h2>Experience</h2><p class="subtle">Jobs, internships and work. Go deeper than your résumé: what you did, the problems you solved, and what you learned.</p></div><button class="btn btn-secondary" id="addExperienceBtn" type="button">+ Add Experience</button></div>
+<div class="section-head"><div><h2>Experience</h2><p class="subtle">Jobs, internships and work. Go deeper than your résumé: what you did, the problems you solved, and what you learned.</p></div><button class="btn btn-secondary" id="addExperienceBtn" type="button">+ add experience</button></div>
 <div class="item-list" id="experiencesList"></div>
 <div class="inline-empty" id="experiencesEmpty">No experiences added yet.</div>
 </section>
 <section class="dashboard-section card" data-section="projects" hidden="" id="dash-projects">
-<div class="section-head"><div><h2>Projects</h2><p class="subtle">Turn class, club, personal, and professional work into detailed evidence of what you have done.</p></div><button class="btn btn-secondary" id="addProjectBtn" type="button">+ Add Project</button></div>
+<div class="section-head"><div><h2>Projects</h2><p class="subtle">Turn class, club, personal, and professional work into detailed evidence of what you have done.</p></div><button class="btn btn-secondary" id="addProjectBtn" type="button">+ add project</button></div>
 <div class="item-list" id="projectsList"></div>
 <div class="inline-empty" id="projectsEmpty">No projects added yet.</div>
 </section>
 <section class="dashboard-section card" data-section="skills" hidden="" id="dash-skills">
-<div class="section-head"><div><h2>Skills</h2><p class="subtle">List a skill, then connect it to the experiences and projects where you actually used it.</p></div><button class="btn btn-secondary" id="addSkillBtn" type="button">+ Add Skill</button></div>
+<div class="section-head"><div><h2>Skills</h2><p class="subtle">List a skill, then connect it to the experiences and projects where you actually used it.</p></div><button class="btn btn-secondary" id="addSkillBtn" type="button">+ add skill</button></div>
 <div class="item-list" id="skillsList"></div>
 <div class="inline-empty" id="skillsEmpty">No skills added yet.</div>
 </section>
 <section class="dashboard-section card" data-section="organizations" hidden="" id="dash-organizations">
-<div class="section-head"><div><h2>Organizations</h2><p class="subtle">Document clubs, teams, research groups, professional societies, and leadership involvement.</p></div><button class="btn btn-secondary" id="addOrganizationBtn" type="button">+ Add Organization</button></div>
+<div class="section-head"><div><h2>Organizations</h2><p class="subtle">Document clubs, teams, research groups, professional societies, and leadership involvement.</p></div><button class="btn btn-secondary" id="addOrganizationBtn" type="button">+ add organization</button></div>
 <div class="item-list" id="organizationsList"></div>
 <div class="inline-empty" id="organizationsEmpty">No organizations added yet.</div>
 </section>
 <section class="dashboard-section card" data-section="certifications" hidden="" id="dash-certifications">
-<div class="section-head"><div><h2>Certifications &amp; Training</h2><p class="subtle">Add credentials, exams, and training that strengthen your professional identity.</p></div><button class="btn btn-secondary" id="addCertificationBtn" type="button">+ Add Certification</button></div>
+<div class="section-head"><div><h2>Certifications &amp; Training</h2><p class="subtle">Add credentials, exams, and training that strengthen your professional identity.</p></div><button class="btn btn-secondary" id="addCertificationBtn" type="button">+ add certification</button></div>
 <div class="item-list" id="certificationsList"></div>
 <div class="inline-empty" id="certificationsEmpty">No certifications added yet.</div>
 </section>
-<section class="dashboard-section card" data-section="recommendations" hidden id="dash-recommendations"><div class="section-head"><div><h2>Recommendations</h2><p class="subtle">Letters from supervisors, professors and mentors. Upload the original PDF.</p></div></div><div class="dashboard-subsection"><h3>Your recommendation letters</h3><div id="dashboardRecommendationList" class="item-list"></div><div id="dashboardRecommendationEmpty" class="inline-empty"><strong>No recommendation letters yet.</strong><br>Upload an original PDF letter when a professor, supervisor, or mentor provides one.</div></div><details class="rec-add"><summary class="btn btn-secondary">+ Add a letter</summary><form id="dashboardRecommendationForm"><div class="form-grid"><div class="field"><label for="dashboardAuthorName">Writer’s name</label><input id="dashboardAuthorName" required></div><div class="field"><label for="dashboardAuthorEmail">Writer’s contact email</label><input id="dashboardAuthorEmail" type="email" required></div></div><div class="form-grid"><div class="field"><label for="dashboardAuthorTitle">Title or position</label><input id="dashboardAuthorTitle" required placeholder="Professor, Project Manager, Supervisor"></div><div class="field"><label for="dashboardAuthorOrganization">Organization</label><input id="dashboardAuthorOrganization" placeholder="University or company"></div></div><div class="field"><label for="dashboardRelationship">Relationship to you</label><input id="dashboardRelationship" placeholder="Professor, internship supervisor, mentor…"></div><div class="field"><label for="dashboardRecommendationParent">Related experience or project</label><select id="dashboardRecommendationParent"><option value="">General professional recommendation</option></select></div><div class="field"><label for="dashboardRecommendationLetter">Recommendation letter (PDF)</label><input id="dashboardRecommendationLetter" type="file" accept="application/pdf,.pdf" required><div class="help">PDF only, up to 10 MB. The writer’s contact information is stored for reference but is not displayed publicly.</div></div><label class="toggle-row"><input id="dashboardRecommendationPublic" type="checkbox"><span>Show this letter on my public profile</span></label><button class="btn btn-primary" type="submit">Upload Letter</button></form></details></section>
+<section class="dashboard-section card" data-section="recommendations" hidden id="dash-recommendations"><div class="section-head"><div><h2>Recommendations</h2><p class="subtle">Letters from supervisors, professors and mentors. Upload the original PDF.</p></div></div><div class="dashboard-subsection"><h3>Your recommendation letters</h3><div id="dashboardRecommendationList" class="item-list"></div><div id="dashboardRecommendationEmpty" class="inline-empty"><strong>No recommendation letters yet.</strong><br>Upload an original PDF letter when a professor, supervisor, or mentor provides one.</div></div><details class="rec-add"><summary class="btn btn-secondary">+ Add a letter</summary><form id="dashboardRecommendationForm"><div class="form-grid"><div class="field"><label for="dashboardAuthorName">Writer’s name</label><input id="dashboardAuthorName" required></div><div class="field"><label for="dashboardAuthorEmail">Writer’s contact email</label><input id="dashboardAuthorEmail" type="email" required></div></div><div class="form-grid"><div class="field"><label for="dashboardAuthorTitle">Title or position</label><input id="dashboardAuthorTitle" required placeholder="Professor, Project Manager, Supervisor"></div><div class="field"><label for="dashboardAuthorOrganization">Organization</label><input id="dashboardAuthorOrganization" placeholder="University or company"></div></div><div class="field"><label for="dashboardRelationship">Relationship to you</label><input id="dashboardRelationship" placeholder="Professor, internship supervisor, mentor…"></div><div class="field"><label for="dashboardRecommendationParent">Related experience or project</label><select id="dashboardRecommendationParent"><option value="">General professional recommendation</option></select></div><div class="field"><label for="dashboardRecommendationLetter">Recommendation letter (PDF)</label><input id="dashboardRecommendationLetter" type="file" accept="application/pdf,.pdf" required><div class="help">PDF only, up to 10 MB. The writer’s contact information is stored for reference but is not displayed publicly.</div></div><label class="toggle-row"><input id="dashboardRecommendationPublic" type="checkbox"><span>Show this letter on my public profile</span></label><button class="btn btn-primary" type="submit">Upload letter</button></form></details></section>
 <section class="dashboard-section connections-card card" data-section="connections" hidden="" id="dash-connections">
 <div class="section-head"><div><h2>My Connections</h2><p class="subtle">Recruiters and people you've connected with through TapID. Any notes you add are private to you.</p></div><span class="badge" id="connectionCount">0</span></div>
 <div class="connections-list" id="connectionsList"></div>
 <div class="inline-empty" id="connectionsEmpty"><strong>No connections yet.</strong><br>Employers you meet show up here. Tap your TapID card at a career fair, or ask to connect with a company before the fair.<br><button type="button" class="btn btn-primary" data-jump="career-fairs" style="margin-top:12px">See upcoming career fairs</button></div>
 </section>
-<section class="dashboard-section card" data-section="messages" hidden id="dash-messages"><div class="section-head"><div><h2>Employer Messages</h2><p class="subtle">Continue conversations with employers after you connect. Messages stay private between you and the connected company.</p></div></div><div class="messaging-layout"><div><div id="studentConversationList" class="conversation-list"></div><div id="studentConversationEmpty" class="inline-empty"><strong>No employer conversations yet.</strong><br>Messaging becomes available after an employer accepts your connection.</div></div><div id="studentThreadPanel" class="message-thread-panel"><div class="empty-state compact" id="studentThreadPlaceholder"><h3>Select a company</h3><p class="subtle">Choose a connected employer to read or send messages.</p></div><div id="studentThreadContent" hidden><div class="thread-heading"><div><h3 id="studentThreadCompany">Company</h3><small id="studentThreadMeta" class="subtle"></small></div></div><div id="studentMessageThread" class="message-thread"></div><form id="studentMessageForm" class="message-composer"><textarea id="studentMessageBody" maxlength="2000" rows="3" placeholder="Write a message…" required></textarea><button class="btn btn-primary" type="submit">Send Message</button></form></div></div></div></section>
+<section class="dashboard-section card" data-section="messages" hidden id="dash-messages"><div class="section-head"><div><h2>Messages</h2><p class="subtle">Continue conversations with employers after you connect. Messages stay private between you and the connected company.</p></div></div><div class="messaging-layout"><div><div id="studentConversationList" class="conversation-list"></div><div id="studentConversationEmpty" class="inline-empty"><strong>No employer conversations yet.</strong><br>Messaging becomes available after an employer accepts your connection.</div></div><div id="studentThreadPanel" class="message-thread-panel"><div class="empty-state compact" id="studentThreadPlaceholder"><h3>Select a company</h3><p class="subtle">Choose a connected employer to read or send messages.</p></div><div id="studentThreadContent" hidden><div class="thread-heading"><div><h3 id="studentThreadCompany">Company</h3><small id="studentThreadMeta" class="subtle"></small></div></div><div id="studentMessageThread" class="message-thread"></div><form id="studentMessageForm" class="message-composer"><textarea id="studentMessageBody" maxlength="2000" rows="3" placeholder="Write a message…" required></textarea><button class="btn btn-primary" type="submit">Send message</button></form></div></div></div></section>
 <section class="dashboard-section card" data-section="outcomes" hidden id="dash-outcomes"><div class="section-head"><div><h2>Recruiting updates</h2><button type="button" class="text-action" data-jump="connections">Back to connections</button><p class="subtle">These private milestones appear automatically when an employer connects, follows up, interviews, or advances your candidacy. Aggregate totals are reported to your university; individual student histories remain private.</p></div></div><div id="dashboardOutcomeList" class="item-list"></div><div id="dashboardOutcomeEmpty" class="inline-empty"><strong>No employer-reported outcomes yet.</strong><br>Interview, internship, offer, and hiring milestones will appear automatically.</div></section>
 <section class="dashboard-section card" data-section="career-fairs" hidden id="dash-career-fairs">
   <div class="section-head"><div><div class="eyebrow">Events</div><h2>Career Fairs</h2><p class="subtle">See companies currently registered for an event. If you miss a booth, you can send your public TapID as a connection request.</p></div></div>
@@ -241,8 +241,8 @@ textarea{field-sizing:content}
 <h2>Card status</h2>
 <div class="status-badges"><span class="badge off" id="cardBadge">CARD NOT ACTIVATED</span><span class="badge off" id="activeBadge">PROFILE OFF</span></div>
 <div class="profile-summary"><strong id="summaryName">Loading…</strong><span class="subtle" id="summaryMajor"></span><span class="subtle" id="summarySchool"></span><span class="subtle" id="summaryUsername"></span></div>
-<a class="btn btn-gold btn-block" href="card.html" id="manageCardBtn">Manage Card &amp; QR</a>
-<a class="btn btn-secondary btn-block" href="#" id="publicBtnSide" target="_blank" rel="noopener">View Public Profile</a>
+<a class="btn btn-gold btn-block" href="card.html" id="manageCardBtn">Manage card &amp; QR</a>
+<a class="btn btn-secondary btn-block" href="#" id="publicBtnSide" target="_blank" rel="noopener">View public profile</a>
 </aside>
 </div>
 </main>
@@ -252,24 +252,24 @@ textarea{field-sizing:content}
   <p class="subtle">The employer will receive your public TapID profile and this message. You will not receive recruiter contact information unless they accept.</p>
   <div class="field"><label for="requestEmployerMessage">Why would you like to connect?</label><textarea id="requestEmployerMessage" maxlength="500" rows="4" placeholder="Remind them who you are: We talked about… / I didn't get to your booth, but I'm interested in…"></textarea><small class="subtle">Keep it short and specific. Maximum 500 characters.</small></div>
   <div id="requestEmployerMessageBox" class="message" hidden></div>
-  <div class="dialog-actions"><button id="sendEmployerRequest" class="btn btn-primary" type="button">Send Request</button><button id="cancelEmployerRequest" class="btn btn-secondary" type="button">Cancel</button></div>
+  <div class="dialog-actions"><button id="sendEmployerRequest" class="btn btn-primary" type="button">Send request</button><button id="cancelEmployerRequest" class="btn btn-secondary" type="button">Cancel</button></div>
 </dialog>
 <dialog id="companyPreviewDialog" class="dialog-card dialog-wide"><div class="section-head"><div><div class="eyebrow">Employer profile</div><h2 id="companyPreviewName">Company</h2><p id="companyPreviewIndustries" class="subtle"></p></div><button id="closeCompanyPreview" class="icon-btn" type="button">×</button></div><p id="companyPreviewDescription"></p><div id="companyPreviewDetails" class="connection-details"></div><div class="candidate-actions"><a id="companyPreviewWebsite" class="btn btn-secondary" target="_blank" rel="noopener" hidden>Visit Website ↗</a></div></dialog>
 
 <dialog class="dialog-card" id="linkDialog">
 <form id="linkForm" method="dialog">
-<div class="section-head"><div><h2 id="linkDialogTitle">Add Link</h2><p class="subtle">In the dashboard this item edits the link; on the public profile it opens the link.</p></div><button aria-label="Close" class="icon-btn" id="closeLinkDialog" type="button">×</button></div>
+<div class="section-head"><div><h2 id="linkDialogTitle">Add link</h2><p class="subtle">In the dashboard this item edits the link; on the public profile it opens the link.</p></div><button aria-label="Close" class="icon-btn" id="closeLinkDialog" type="button">×</button></div>
 <input id="linkId" type="hidden"/>
 <div class="field"><label for="linkPlatform">Platform</label><select id="linkPlatform" required=""><option value="linkedin">LinkedIn</option><option value="instagram">Instagram</option><option value="github">GitHub</option><option value="tiktok">TikTok</option><option value="youtube">YouTube</option><option value="x">X</option><option value="facebook">Facebook</option><option value="portfolio">Portfolio</option><option value="website">Website</option><option value="other">Other</option></select></div>
 <div class="field"><label for="linkLabel">Label</label><input id="linkLabel" placeholder="Optional custom label"/></div>
 <div class="field"><label for="linkUrl">URL</label><input id="linkUrl" placeholder="https://..." required="" type="url"/></div>
 <label class="toggle-row field"><input checked="" id="linkPublic" type="checkbox"/><span>Show on public profile</span></label>
-<div class="form-actions"><button class="btn btn-primary" id="saveLinkBtn" type="submit">Save Link</button><button class="btn btn-danger" hidden="" id="deleteLinkDialogBtn" type="button">Delete Link</button></div>
+<div class="form-actions"><button class="btn btn-primary" id="saveLinkBtn" type="submit">Save link</button><button class="btn btn-danger" hidden="" id="deleteLinkDialogBtn" type="button">Delete link</button></div>
 </form>
 </dialog>
 <dialog class="dialog-card dialog-wide" id="experienceDialog">
 <form id="experienceForm" method="dialog">
-<div class="section-head"><div><h2 id="experienceDialogTitle">Add Experience</h2><p class="subtle">Use the fields that add context beyond your résumé. Leave anything irrelevant blank.</p></div><button aria-label="Close" class="icon-btn" id="closeExperienceDialog" type="button">×</button></div>
+<div class="section-head"><div><h2 id="experienceDialogTitle">Add experience</h2><p class="subtle">Use the fields that add context beyond your résumé. Leave anything irrelevant blank.</p></div><button aria-label="Close" class="icon-btn" id="closeExperienceDialog" type="button">×</button></div>
 <input id="experienceId" type="hidden"/>
 <div class="form-grid"><div class="field"><label for="experienceTitle">Position / title</label><input id="experienceTitle" required=""/></div><div class="field"><label for="experienceCompany">Company / organization</label><input id="experienceCompany"/></div></div>
 <div class="form-grid"><div class="field"><label for="experienceLocation">Location</label><input id="experienceLocation"/></div><div class="field"><label for="experienceType">Experience type</label><select id="experienceType"><option value="Internship">Internship</option><option value="Job">Job</option><option value="Research">Research</option><option value="Volunteer">Volunteer</option><option value="Leadership">Leadership</option><option value="Other">Other</option></select></div></div>
@@ -285,12 +285,12 @@ textarea{field-sizing:content}
 <label class="toggle-row field feature-toggle"><input id="experienceFeatured" type="checkbox"/><span><strong>Feature this experience</strong><small>Featured experiences show first on your profile. Use the arrows in the list to set their order.</small></span></label>
 <div class="field"><label for="experienceMediaFiles">Photos / visual evidence</label><input accept="image/jpeg,image/png,image/webp" id="experienceMediaFiles" multiple="" type="file"/><p class="help">JPEG, PNG, or WebP. Up to 8 images per experience, 20 MB each.</p></div>
 <div class="media-manager" id="experienceMediaExisting"></div>
-<div class="form-actions"><button class="btn btn-primary" id="saveExperienceBtn" type="submit">Save Experience</button><button class="btn btn-danger" hidden="" id="deleteExperienceBtn" type="button">Delete Experience</button></div>
+<div class="form-actions"><button class="btn btn-primary" id="saveExperienceBtn" type="submit">Save experience</button><button class="btn btn-danger" hidden="" id="deleteExperienceBtn" type="button">Delete experience</button></div>
 </form>
 </dialog>
 <dialog class="dialog-card dialog-wide" id="projectDialog">
 <form id="projectForm" method="dialog">
-<div class="section-head"><div><h2 id="projectDialogTitle">Add Project</h2><p class="subtle">Show the problem, your contribution, the process, and the result.</p></div><button aria-label="Close" class="icon-btn" id="closeProjectDialog" type="button">×</button></div>
+<div class="section-head"><div><h2 id="projectDialogTitle">Add project</h2><p class="subtle">Show the problem, your contribution, the process, and the result.</p></div><button aria-label="Close" class="icon-btn" id="closeProjectDialog" type="button">×</button></div>
 <input id="projectId" type="hidden"/>
 <div class="form-grid"><div class="field"><label for="projectTitle">Project title</label><input id="projectTitle" required=""/></div><div class="field"><label for="projectCourseOrg">Course / organization</label><input id="projectCourseOrg"/></div></div>
 <div class="form-grid"><div class="field"><label for="projectStart">Start date</label><input id="projectStart" type="date"/></div><div class="field"><label for="projectEnd">End date</label><input id="projectEnd" type="date"/></div></div>
@@ -305,12 +305,12 @@ textarea{field-sizing:content}
 <label class="toggle-row field feature-toggle"><input id="projectFeatured" type="checkbox"/><span><strong>Feature this project</strong><small>Featured projects show first on your profile. Use the arrows in the list to set their order.</small></span></label>
 <div class="field"><label for="projectMediaFiles">Photos / visual evidence</label><input accept="image/jpeg,image/png,image/webp" id="projectMediaFiles" multiple="" type="file"/><p class="help">JPEG, PNG, or WebP. Up to 8 images per project, 20 MB each.</p></div>
 <div class="media-manager" id="projectMediaExisting"></div>
-<div class="form-actions"><button class="btn btn-primary" id="saveProjectBtn" type="submit">Save Project</button><button class="btn btn-danger" hidden="" id="deleteProjectBtn" type="button">Delete Project</button></div>
+<div class="form-actions"><button class="btn btn-primary" id="saveProjectBtn" type="submit">Save project</button><button class="btn btn-danger" hidden="" id="deleteProjectBtn" type="button">Delete project</button></div>
 </form>
 </dialog>
 <dialog class="dialog-card dialog-wide" id="skillDialog">
 <form id="skillForm" method="dialog">
-<div class="section-head"><div><h2 id="skillDialogTitle">Add Skill</h2><p class="subtle">A skill is more useful when you can show where you demonstrated it.</p></div><button aria-label="Close" class="icon-btn" id="closeSkillDialog" type="button">×</button></div>
+<div class="section-head"><div><h2 id="skillDialogTitle">Add skill</h2><p class="subtle">A skill is more useful when you can show where you demonstrated it.</p></div><button aria-label="Close" class="icon-btn" id="closeSkillDialog" type="button">×</button></div>
 <input id="skillId" type="hidden"/>
 <div class="form-grid"><div class="field"><label for="skillName">Skill</label><input id="skillName" placeholder="AutoCAD" required=""/></div><div class="field"><label for="skillCategory">Category</label><select id="skillCategory"><option value="Technical">Technical</option><option value="Software">Software</option><option value="Professional">Professional</option><option value="Language">Language</option><option value="Other">Other</option></select></div></div>
 <label class="toggle-row field"><input checked="" id="skillPublic" type="checkbox"/><span>Show this skill on my public profile</span></label>
@@ -318,12 +318,12 @@ textarea{field-sizing:content}
 <div><h3>Evidence from Experiences</h3><p class="help">Select the experiences where you used or demonstrated this skill.</p><div class="evidence-options" id="skillExperienceEvidence"></div></div>
 <div><h3>Evidence from Projects</h3><p class="help">Select the projects where you used or demonstrated this skill.</p><div class="evidence-options" id="skillProjectEvidence"></div></div>
 </div>
-<div class="form-actions"><button class="btn btn-primary" id="saveSkillBtn" type="submit">Save Skill</button><button class="btn btn-danger" hidden="" id="deleteSkillBtn" type="button">Delete Skill</button></div>
+<div class="form-actions"><button class="btn btn-primary" id="saveSkillBtn" type="submit">Save skill</button><button class="btn btn-danger" hidden="" id="deleteSkillBtn" type="button">Delete skill</button></div>
 </form>
 </dialog>
 <dialog class="dialog-card dialog-wide" id="organizationDialog">
 <form id="organizationForm" method="dialog">
-<div class="section-head"><div><h2 id="organizationDialogTitle">Add Organization</h2><p class="subtle">Show involvement, leadership, responsibilities, and accomplishments.</p></div><button aria-label="Close" class="icon-btn" id="closeOrganizationDialog" type="button">×</button></div>
+<div class="section-head"><div><h2 id="organizationDialogTitle">Add organization</h2><p class="subtle">Show involvement, leadership, responsibilities, and accomplishments.</p></div><button aria-label="Close" class="icon-btn" id="closeOrganizationDialog" type="button">×</button></div>
 <input id="organizationId" type="hidden"/>
 <div class="form-grid"><div class="field"><label for="organizationName">Organization</label><input id="organizationName" required=""/></div><div class="field"><label for="organizationRole">Role</label><input id="organizationRole"/></div></div>
 <div class="form-grid"><div class="field"><label for="organizationStart">Start date</label><input id="organizationStart" type="date"/></div><div class="field"><label for="organizationEnd">End date</label><input id="organizationEnd" type="date"/></div></div>
@@ -331,12 +331,12 @@ textarea{field-sizing:content}
 <div class="field"><label for="organizationDescription">Description / responsibilities</label><textarea id="organizationDescription"></textarea></div>
 <div class="field"><label for="organizationAccomplishments">Accomplishments</label><textarea id="organizationAccomplishments"></textarea></div>
 <label class="toggle-row field"><input checked="" id="organizationPublic" type="checkbox"/><span>Show this organization on my public profile</span></label>
-<div class="form-actions"><button class="btn btn-primary" id="saveOrganizationBtn" type="submit">Save Organization</button><button class="btn btn-danger" hidden="" id="deleteOrganizationBtn" type="button">Delete Organization</button></div>
+<div class="form-actions"><button class="btn btn-primary" id="saveOrganizationBtn" type="submit">Save organization</button><button class="btn btn-danger" hidden="" id="deleteOrganizationBtn" type="button">Delete organization</button></div>
 </form>
 </dialog>
 <dialog class="dialog-card dialog-wide" id="certificationDialog">
 <form id="certificationForm" method="dialog">
-<div class="section-head"><div><h2 id="certificationDialogTitle">Add Certification</h2><p class="subtle">Document credentials, exams, and professional training.</p></div><button aria-label="Close" class="icon-btn" id="closeCertificationDialog" type="button">×</button></div>
+<div class="section-head"><div><h2 id="certificationDialogTitle">Add certification</h2><p class="subtle">Document credentials, exams, and professional training.</p></div><button aria-label="Close" class="icon-btn" id="closeCertificationDialog" type="button">×</button></div>
 <input id="certificationId" type="hidden"/>
 <div class="form-grid"><div class="field"><label for="certificationName">Certification / training</label><input id="certificationName" required=""/></div><div class="field"><label for="certificationIssuer">Issuer</label><input id="certificationIssuer"/></div></div>
 <div class="form-grid"><div class="field"><label for="certificationIssueDate">Issue date</label><input id="certificationIssueDate" type="date"/></div><div class="field"><label for="certificationExpirationDate">Expiration date</label><input id="certificationExpirationDate" type="date"/></div></div>
@@ -345,7 +345,7 @@ textarea{field-sizing:content}
 <div class="field"><label for="certificationDocument">Certificate document</label><input accept="image/jpeg,image/png,image/webp,application/pdf" id="certificationDocument" type="file"/><small class="subtle">Upload one signed certificate as JPG, PNG, WebP, or PDF. Uploading a new file replaces the current document.</small></div>
 <div class="media-manager" id="certificationMediaExisting"></div>
 <label class="toggle-row field"><input checked="" id="certificationPublic" type="checkbox"/><span>Show this certification on my public profile</span></label>
-<div class="form-actions"><button class="btn btn-primary" id="saveCertificationBtn" type="submit">Save Certification</button><button class="btn btn-danger" hidden="" id="deleteCertificationBtn" type="button">Delete Certification</button></div>
+<div class="form-actions"><button class="btn btn-primary" id="saveCertificationBtn" type="submit">Save certification</button><button class="btn btn-danger" hidden="" id="deleteCertificationBtn" type="button">Delete certification</button></div>
 </form>
 </dialog>
 <dialog class="dialog-card dialog-wide" id="connectionDialog">
@@ -354,7 +354,7 @@ textarea{field-sizing:content}
 <input id="connectionId" type="hidden"/>
 <div class="connection-details" id="connectionDetails"></div>
 <div class="field"><label for="connectionPrivateNotes">Private notes</label><textarea id="connectionPrivateNotes" maxlength="2000" placeholder="What did you discuss? What should you follow up on? These notes are only visible to you."></textarea><p class="help">These notes never appear on your public profile.</p></div>
-<div class="form-actions"><button class="btn btn-primary" id="saveConnectionNotesBtn" type="submit">Save Private Notes</button><button class="btn btn-danger" id="deleteConnectionBtn" type="button">Delete Connection</button></div>
+<div class="form-actions"><button class="btn btn-primary" id="saveConnectionNotesBtn" type="submit">Save private notes</button><button class="btn btn-danger" id="deleteConnectionBtn" type="button">Delete connection</button></div>
 </form>
 </dialog>
 <script src="career-interests.js?v=ux3-20261007-interests-v7"></script>
@@ -515,7 +515,7 @@ textarea{field-sizing:content}
         view.hidden = false;
       } else {
         status.textContent = 'No résumé uploaded yet.';
-        action.textContent = 'Upload Résumé';
+        action.textContent = 'Upload résumé';
         del.hidden = true;
         view.hidden = true;
       }
@@ -542,7 +542,7 @@ textarea{field-sizing:content}
     }
 
     function openLinkDialog(link = null) {
-      document.getElementById('linkDialogTitle').textContent = link ? `Edit ${link.label || tapid.platformMeta(link.platform).label}` : 'Add Link';
+      document.getElementById('linkDialogTitle').textContent = link ? `Edit ${link.label || tapid.platformMeta(link.platform).label}` : 'Add link';
       document.getElementById('linkId').value = link?.id || '';
       document.getElementById('linkPlatform').value = link?.platform || 'linkedin';
       document.getElementById('linkLabel').value = link?.label || '';
@@ -719,7 +719,7 @@ textarea{field-sizing:content}
     }
 
     function openSkillDialog(item = null) {
-      document.getElementById('skillDialogTitle').textContent = item ? 'Edit Skill' : 'Add Skill';
+      document.getElementById('skillDialogTitle').textContent = item ? 'Edit skill' : 'Add skill';
       skillId.value = item?.id || '';
       skillName.value = item?.name || '';
       skillCategory.value = item?.category || 'Technical';
@@ -733,7 +733,7 @@ textarea{field-sizing:content}
     }
 
     function openOrganizationDialog(item = null) {
-      document.getElementById('organizationDialogTitle').textContent = item ? 'Edit Organization' : 'Add Organization';
+      document.getElementById('organizationDialogTitle').textContent = item ? 'Edit organization' : 'Add organization';
       organizationId.value = item?.id || '';
       organizationName.value = item?.name || '';
       organizationRole.value = item?.role || '';
@@ -749,7 +749,7 @@ textarea{field-sizing:content}
     }
 
     function openCertificationDialog(item = null) {
-      document.getElementById('certificationDialogTitle').textContent = item ? 'Edit Certification' : 'Add Certification';
+      document.getElementById('certificationDialogTitle').textContent = item ? 'Edit certification' : 'Add certification';
       certificationId.value = item?.id || '';
       certificationName.value = item?.name || '';
       certificationIssuer.value = item?.issuer || '';
@@ -881,7 +881,7 @@ textarea{field-sizing:content}
     }
 
     function openExperienceDialog(item = null) {
-      document.getElementById('experienceDialogTitle').textContent = item ? 'Edit Experience' : 'Add Experience';
+      document.getElementById('experienceDialogTitle').textContent = item ? 'Edit experience' : 'Add experience';
       experienceId.value = item?.id || '';
       experienceTitle.value = item?.title || '';
       experienceCompany.value = item?.company || '';
@@ -906,7 +906,7 @@ textarea{field-sizing:content}
     }
 
     function openProjectDialog(item = null) {
-      document.getElementById('projectDialogTitle').textContent = item ? 'Edit Project' : 'Add Project';
+      document.getElementById('projectDialogTitle').textContent = item ? 'Edit project' : 'Add project';
       projectId.value = item?.id || '';
       projectTitle.value = item?.title || '';
       projectCourseOrg.value = item?.course_or_org || '';
@@ -1112,7 +1112,7 @@ textarea{field-sizing:content}
           item.querySelector('.company-profile-link').addEventListener('click',()=>openCompanyPreview(row.company_id));
           const action=item.querySelector('.career-request-action');
           if (!status && row.can_connect) {
-            const btn=document.createElement('button'); btn.type='button'; btn.className='btn btn-secondary btn-small'; btn.textContent='Request Connection';
+            const btn=document.createElement('button'); btn.type='button'; btn.className='btn btn-secondary btn-small'; btn.textContent='Request connection';
             btn.addEventListener('click',()=>openEmployerRequest(row));
             action.appendChild(btn);
           } else if(status) {
@@ -1327,7 +1327,7 @@ textarea{field-sizing:content}
 
     function renderJourneySections(){
       const recommendationList=document.getElementById('dashboardRecommendationList');recommendationList.innerHTML='';document.getElementById('dashboardRecommendationEmpty').hidden=currentRecommendations.length>0;
-      currentRecommendations.forEach(item=>{const row=document.createElement('div');row.className='connection-item';row.innerHTML=`<span class="editable-copy"><strong>${escapeHtml(item.author_name)}</strong><small>${escapeHtml([item.author_title,item.author_organization].filter(Boolean).join(' · '))}</small><small>${escapeHtml(item.writer_email||'No contact email')} · ${item.is_public?'Public':'Private'} · PDF letter</small></span><span class="item-action-group">${item.letter_path?'<button class="btn btn-secondary btn-small view-letter" type="button">View Letter</button>':''}<button class="btn btn-danger btn-small delete-letter" type="button">Delete</button></span>`;row.querySelector('.view-letter')?.addEventListener('click',async()=>{const url=await tapid.signedFileUrl('media',item.letter_path);window.open(url,'_blank','noopener');});row.querySelector('.delete-letter').addEventListener('click',()=>deleteDashboardRecommendation(item));recommendationList.appendChild(row);});
+      currentRecommendations.forEach(item=>{const row=document.createElement('div');row.className='connection-item';row.innerHTML=`<span class="editable-copy"><strong>${escapeHtml(item.author_name)}</strong><small>${escapeHtml([item.author_title,item.author_organization].filter(Boolean).join(' · '))}</small><small>${escapeHtml(item.writer_email||'No contact email')} · ${item.is_public?'Public':'Private'} · PDF letter</small></span><span class="item-action-group">${item.letter_path?'<button class="btn btn-secondary btn-small view-letter" type="button">View letter</button>':''}<button class="btn btn-danger btn-small delete-letter" type="button">Delete</button></span>`;row.querySelector('.view-letter')?.addEventListener('click',async()=>{const url=await tapid.signedFileUrl('media',item.letter_path);window.open(url,'_blank','noopener');});row.querySelector('.delete-letter').addEventListener('click',()=>deleteDashboardRecommendation(item));recommendationList.appendChild(row);});
       const outcomeList=document.getElementById('dashboardOutcomeList'),labels={interview:'Interview',internship:'Internship',offer:'Offer',accepted_offer:'Accepted Offer',job:'Hired'};outcomeList.innerHTML='';document.getElementById('dashboardOutcomeEmpty').hidden=currentOutcomes.length>0;
       currentOutcomes.forEach(item=>{const row=document.createElement('div');row.className='connection-item verified-outcome-item';row.innerHTML=`<span class="outcome-verified-icon">✓</span><span class="editable-copy"><strong>${escapeHtml(labels[item.outcome_type]||item.outcome_type)} · ${escapeHtml(item.company_name)}</strong><small>${item.outcome_date?escapeHtml(item.outcome_date):''}${item.notes?' · '+escapeHtml(item.notes):''}</small><small>Employer reported · Private to you</small></span>`;outcomeList.appendChild(row);});
     }
@@ -1862,7 +1862,7 @@ textarea{field-sizing:content}
   </script>
   <script src="student-pipeline.js?v=20261209-s10"></script>
   <script src="wallet.js?v=20261208-w1"></script>
-  <script src="student-opportunities.js?v=20261209-o12"></script>
+  <script src="student-opportunities.js?v=20261209-o13"></script>
 
 <nav class="sd-tabs" aria-label="Main">
 <button type="button" data-jump="home" data-tab="home"><i class="fa-solid fa-house"></i><span>Home</span></button>

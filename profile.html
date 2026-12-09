@@ -131,7 +131,7 @@
         <div class="hero-connect-panel">
         <div class="primary-action-grid">
           <a id="heroResumeBtn" class="action-tile" href="#" target="_blank" rel="noopener" hidden><i class="fa-solid fa-file-lines"></i><span><strong>Résumé</strong><small>Open PDF</small></span></a>
-          <button id="saveContactBtn" class="action-tile" type="button"><i class="fa-solid fa-address-card"></i><span><strong>Save Contact</strong><small>Add this person to your contacts</small></span></button>
+          <button id="saveContactBtn" class="action-tile" type="button"><i class="fa-solid fa-address-card"></i><span><strong>Save contact</strong><small>Add this person to your contacts</small></span></button>
           <button id="connectBtn" class="action-tile action-tile-gold" type="button"><i class="fa-solid fa-user-plus"></i><span><strong>Save to Employer Portal</strong><small>For approved recruiters</small></span></button>
         </div>
         <p class="share-back-link"><button id="shareBackLink" type="button" class="text-action">Not a recruiter? Share your contact with <span id="shareBackName">them</span></button></p>
@@ -156,6 +156,11 @@
         <div id="publicExperiences" class="public-entry-list"></div>
       </section>
 
+      <section id="skillsSection" class="card public-section" hidden>
+        <div class="eyebrow">Evidence-backed abilities</div><h2>Skills</h2>
+        <div id="publicSkills" class="skill-grid"></div>
+      </section>
+
       <section id="featuredProjectSection" class="card public-section feature-section" hidden>
         <div class="eyebrow">Featured work</div><h2>Projects</h2>
         <div id="featuredProject"></div>
@@ -167,10 +172,6 @@
         <div id="publicProjects" class="public-entry-list"></div>
       </section>
 
-      <section id="skillsSection" class="card public-section" hidden>
-        <div class="eyebrow">Evidence-backed abilities</div><h2>Skills</h2>
-        <div id="publicSkills" class="skill-grid"></div>
-      </section>
 
       </div><aside class="public-portfolio-aside"><div class="portfolio-aside-heading"><span>Beyond the work</span><strong>Leadership, credentials &amp; trust</strong></div>
 
@@ -213,7 +214,7 @@
       <div class="field"><label for="visitorMessage">Message</label><textarea id="visitorMessage" maxlength="600" placeholder="Optional note for them to remember the conversation."></textarea></div>
       <label class="consent-row"><input id="visitorConsent" type="checkbox" required><span>I choose to share this information with this TapID profile owner.</span></label>
       <div id="connectMessage" class="message" hidden></div>
-      <div class="form-actions"><button id="submitConnectionBtn" class="btn btn-primary" type="submit">Share My Info</button></div>
+      <div class="form-actions"><button id="submitConnectionBtn" class="btn btn-primary" type="submit">Share my info</button></div>
     </form>
   </dialog>
 
@@ -404,7 +405,7 @@
       document.getElementById('connectDialogTitle').textContent = `Connect With ${first}`;
       const context = document.getElementById('employerConnectContext');
       context.hidden = true;
-      document.getElementById('submitConnectionBtn').textContent = 'Share My Info';
+      document.getElementById('submitConnectionBtn').textContent = 'Share my info';
       document.getElementById('connectDialog').showModal();
     }
 

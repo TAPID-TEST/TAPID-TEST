@@ -17,7 +17,7 @@
 </style>
 </head>
 <body class="card-page">
-  <header class="shell topbar"><a class="brand" href="index.html">Tap<span>ID</span></a><div class="nav-actions"><a class="btn btn-secondary" href="dashboard.html">Dashboard</a><button id="logoutBtn" class="btn btn-secondary" type="button">Log Out</button></div></header>
+  <header class="shell topbar"><a class="brand" href="index.html">Tap<span>ID</span></a><div class="nav-actions"><a class="btn btn-secondary" href="dashboard.html">Dashboard</a><button id="logoutBtn" class="btn btn-secondary" type="button">Log out</button></div></header>
   <main class="shell card-management">
     <section class="card card-activation-hero">
       <div>
@@ -92,7 +92,7 @@
         document.getElementById('cardIntro').textContent = profile.profile_active
           ? 'Your permanent NFC and QR link is live. You can change the profile behind it whenever you want.'
           : 'Your card is activated, but the public profile is currently paused. The permanent URL has not changed.';
-        activateBtn.textContent = profile.profile_active ? 'Pause Public Profile' : 'Reactivate Public Profile';
+        activateBtn.textContent = profile.profile_active ? 'Pause public profile' : 'Reactivate public profile';
         activateBtn.className = profile.profile_active ? 'btn btn-secondary card-pause' : 'btn btn-primary';
         const skip=document.getElementById('skipCardNote'); if(skip) skip.hidden=true;
         { const go=document.getElementById('goDashBtn'); if(go) go.hidden=false; }
@@ -226,7 +226,7 @@
         tapid.setMessage(message, error.message, 'error');
       } finally {
         tapid.setBusy(btn, false);
-        if (currentProfile) { btn.textContent = !currentProfile.card_activated ? 'Activate my card' : (currentProfile.profile_active ? 'Pause Public Profile' : 'Reactivate Public Profile'); }
+        if (currentProfile) { btn.textContent = !currentProfile.card_activated ? 'Activate my card' : (currentProfile.profile_active ? 'Pause public profile' : 'Reactivate public profile'); }
       }
     });
 
