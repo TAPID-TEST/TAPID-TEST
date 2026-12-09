@@ -19,7 +19,9 @@
   .sp-kpi>span,.sp-kpi>div{min-width:0}.sp-kpi strong{display:block;font-size:1.35rem;line-height:1.1}.sp-kpi small{display:block;color:var(--muted,#667);font-size:.76rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .sp-kpi.alert i{background:#fff1cf;color:#7a5600}
   .sp-cols{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:16px;align-items:start}
-  .sp-side,.sp-main{display:grid;gap:16px;min-width:0}
+  .sp-side,.sp-main{display:grid;gap:16px;min-width:0;grid-template-columns:minmax(0,1fr)}
+  #dash-home .sp-side>*,#dash-home .sp-main>*{min-width:0;max-width:100%;box-sizing:border-box}
+  #dash-home .sd-link{min-width:0}#dash-home .sd-link code{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   #dash-home .sp-side>.card,#dash-home .sp-main>.card{margin:0!important;padding:16px 20px!important}
   #dash-home .sp-side .home-panel-heading,#dash-home .sp-main .home-panel-heading{margin-bottom:6px}
   #dash-home .sp-side h2,#dash-home .sp-main h2{font-size:1.05rem!important}
