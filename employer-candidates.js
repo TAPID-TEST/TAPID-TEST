@@ -171,7 +171,7 @@
         <span class="cand-src"><small title="${e(src)}">${e(src)}</small><small>${e(when)}</small></span>
         <span class="cand-stage s-${stage}">${e(STAGE_LABEL[stage])}</span>
         <i class="fa-solid fa-chevron-right cand-go"></i>
-      </button></div>`;
+      </button>${(nx => nx ? `<button type="button" class="cand-next" data-hire="${nx[0]}" data-id="${c.id}">${nx[1]}</button>` : '')(window.tapidHiringNext ? window.tapidHiringNext(c) : null)}</div>`;
   }
   function renderStages() {
     const keep = st.f.stage; st.f.stage = '';

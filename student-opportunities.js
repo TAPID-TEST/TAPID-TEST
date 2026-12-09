@@ -1,0 +1,162 @@
+/* TapID student Opportunities page: things to do, interviews (soonest first), offers and companies that are interested.
+   Students never see recruiter notes, ratings or "not moving forward". */
+(function () {
+  const ROLE = { internship: 'Internship', full_time: 'Full-time', part_time: 'Part-time', co_op: 'Co-op' };
+  const MODE = { video: 'Video call', in_person: 'In person', phone: 'Phone' };
+  const e = v => String(v ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  const dOnly = v => new Date(/^\d{4}-\d{2}-\d{2}$/.test(v) ? v + 'T12:00:00' : v);
+  const fmtDay = v => dOnly(v).toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
+  const fmtShort = v => dOnly(v).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  const fmtTime = v => new Date(v).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+  const money = o => o.salary == null ? '' : '$' + Number(o.salary).toLocaleString(undefined, { maximumFractionDigits: 2 }) + (o.salary_period === 'hour' ? '/hour' : '');
+  const initials = n => (n || '?').split(/\s+/).map(x => x[0]).slice(0, 2).join('').toUpperCase();
+  const daysLeft = d => Math.ceil((dOnly(d).setHours(23, 59, 59) - Date.now()) / 864e5);
+  let data = { interested: [], interviews: [], offers: [] }, open = new Set(), sec, navBtn, dlg;
+
+  const css = document.createElement('style');
+  css.textContent = `
+  .so-sec{margin:18px 0 8px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}.so-sec h3{margin:0;font-size:1.02rem}.so-sec span{color:var(--muted,#66736d);font-size:.84rem}
+  .so-day{font-size:.72rem;font-weight:800;letter-spacing:.06em;color:#b88c2a;margin:12px 0 6px;text-transform:uppercase}
+  .so-bar{background:#fff;border:1px solid var(--line,#e2e7e2);border-radius:14px;margin-bottom:8px;overflow:hidden}.so-bar.open{border-color:var(--green,#154734)}.so-bar.need{border-color:#e9c9a8;background:#fffdf9}
+  .so-hd{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer}.so-hd:hover{background:#fafbf8}.so-hd:focus-visible{outline:2px solid var(--green,#154734);outline-offset:-2px}
+  .so-row{display:flex;align-items:center;gap:12px;padding:12px 14px;flex-wrap:wrap}
+  .so-tm{min-width:78px;color:var(--green,#154734);font-weight:800;font-size:.92rem}
+  .so-av{width:34px;height:34px;border-radius:50%;background:#e7f1ea;color:#154734;font-size:.78rem;font-weight:800;display:grid;place-items:center;flex:none}
+  .so-nm{flex:1;min-width:140px}.so-nm strong{display:block;font-size:.95rem}.so-nm small{color:var(--muted,#66736d)}
+  .so-pill{font-size:.74rem;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap;background:#eef1ee;color:#4a5650}.so-pill.g{background:#e7f1ea;color:#154734}.so-pill.y{background:#fbf1d8;color:#7a5a0c}.so-pill.r{background:#fdeee4;color:#9a3412}
+  .so-ch{color:var(--muted,#66736d);transition:transform .15s}.open .so-ch{transform:rotate(180deg)}
+  .so-dt{display:none;border-top:1px solid #eef1ee;padding:12px 14px 14px;background:#fcfdfb}.open .so-dt{display:block}
+  .so-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}.so-grid small{display:block;color:#778078;font-size:.74rem}.so-grid span{overflow-wrap:anywhere}
+  .so-acts{display:flex;gap:8px;flex-wrap:wrap}.so-acts .btn,.so-row .btn{width:auto;padding:7px 14px;font-size:.84rem}
+  .so-empty{border:1px dashed var(--line,#d6ddd6);border-radius:14px;padding:16px;color:var(--muted,#66736d);background:#fbfcfb}
+  .so-dlg{border:0;border-radius:18px;padding:20px;width:min(460px,94vw);max-height:90vh}.so-dlg::backdrop{background:rgba(16,32,24,.45)}.so-dlg h2{margin:0 0 4px;font-size:1.15rem}.so-dlg p{margin:0 0 8px;color:var(--muted,#66736d);font-size:.9rem}
+  .so-slots{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}.so-slots button{border:1px solid #cfd8d2;background:#fff;border-radius:999px;padding:8px 14px;font-weight:700;cursor:pointer;font-size:.86rem}.so-slots button:hover{background:var(--green,#154734);color:#fff;border-color:var(--green,#154734)}
+  .so-link{border:0;background:none;color:var(--green,#154734);font-weight:800;cursor:pointer;padding:0;font-size:.84rem}
+  .so-err{color:#b42318;font-size:.86rem;margin-top:8px}`;
+  document.head.appendChild(css);
+
+  const rpc = async (fn, args) => { const { data: d, error } = await tapid.client.rpc(fn, args); if (error) throw error; return d; };
+  const say = (m, kind) => { const g = document.getElementById('message') || document.getElementById('globalMessage'); if (g && tapid.setMessage) tapid.setMessage(g, m, kind || 'success'); };
+
+  function build() {
+    const after = document.getElementById('dash-connections') || document.querySelector('.dashboard-section[data-section="home"]');
+    const navAfter = document.querySelector('.dashboard-nav-item[data-target="messages"]') || document.querySelector('.dashboard-nav-item[data-target="home"]');
+    if (!after || !navAfter) return false;
+    sec = document.createElement('section'); sec.className = 'dashboard-section card'; sec.dataset.section = 'hiring'; sec.id = 'dash-hiring'; sec.hidden = true;
+    sec.innerHTML = `<div class="section-head"><div><div class="eyebrow">Your job search</div><h2>Opportunities</h2><p class="subtle">Interviews and offers from employers, in one place.</p></div></div><div id="soBody"><div class="so-empty">Loading…</div></div>`;
+    after.parentNode.insertBefore(sec, after.nextSibling);
+    navBtn = document.createElement('button'); navBtn.type = 'button'; navBtn.className = 'dashboard-nav-item'; navBtn.dataset.target = 'hiring';
+    navBtn.innerHTML = '<i class="fa-solid fa-briefcase"></i><span>Opportunities</span><b class="nav-count" id="soCount" hidden>0</b>';
+    navAfter.parentNode.insertBefore(navBtn, navAfter.nextSibling);
+    navBtn.addEventListener('click', ev => { ev.stopPropagation(); showMe(); });
+    // The base page does not know this section, so hide it whenever another section is opened.
+    document.addEventListener('click', ev => { const t = ev.target.closest('.dashboard-nav-item,[data-jump],.sp-kpi'); if (t && t !== navBtn && !sec.contains(t)) { sec.hidden = true; navBtn.classList.remove('active'); } }, true);
+    window.addEventListener('hashchange', () => { if (location.hash === '#hiring') showMe(); });
+    sec.addEventListener('click', onClick);
+    return true;
+  }
+  function showMe() {
+    document.querySelectorAll('.dashboard-section').forEach(s => s.hidden = s !== sec);
+    const chips = document.querySelector('.pf-chips'); if (chips) chips.hidden = true;
+    document.querySelectorAll('.dashboard-nav-item').forEach(b => { b.classList.toggle('active', b === navBtn); b.setAttribute('aria-current', b === navBtn ? 'page' : 'false'); });
+    if (history.replaceState) history.replaceState(null, '', '#hiring');
+    window.scrollTo({ top: 0, behavior: 'auto' }); load();
+  }
+  window.tapidOpportunities = { show: showMe };
+
+  const where = i => i.mode === 'video' ? 'Link' : i.mode === 'in_person' ? 'Where' : 'Phone';
+  function interviewBar(i) {
+    const key = 'i' + i.id, isLink = i.mode === 'video' && /^https:\/\//i.test(i.location || '');
+    return `<div class="so-bar${open.has(key) ? ' open' : ''}" data-key="${key}"><button type="button" class="so-hd" aria-expanded="${open.has(key)}"><span class="so-tm">${e(fmtTime(i.scheduled_at))}</span><span class="so-av">${e(initials(i.company))}</span><span class="so-nm"><strong>Interview · ${e(i.company)}</strong><small>${e(MODE[i.mode])} · ${i.duration_min} min</small></span>${i.role_type ? `<span class="so-pill g">${ROLE[i.role_type]}</span>` : ''}<i class="fa-solid fa-chevron-down so-ch"></i></button>
+      <div class="so-dt"><div class="so-grid"><div><small>When</small><span>${e(fmtDay(i.scheduled_at) + ' · ' + fmtTime(i.scheduled_at))}</span></div><div><small>Interview for</small><span>${ROLE[i.role_type] || 'Not specified'}</span></div><div><small>Length</small><span>${i.duration_min} min</span></div><div><small>${where(i)}</small><span>${e(i.location || 'The company will share details')}</span></div></div>
+      <div class="so-acts">${isLink ? `<a class="btn btn-primary" target="_blank" rel="noopener noreferrer" href="${e(i.location)}">Join call</a>` : ''}<button class="btn btn-secondary" data-act="ics" data-i="${i.id}">Add to calendar</button><button class="btn btn-secondary" data-act="newtimes" data-i="${i.id}">Ask for a different time</button></div></div></div>`;
+  }
+  function offerBar(o) {
+    const key = 'o' + o.connection_id, openOffer = !o.response, dl = o.deadline ? daysLeft(o.deadline) : null;
+    const pill = o.response === 'accepted' ? '<span class="so-pill g">Accepted</span>' : o.response === 'declined' ? '<span class="so-pill r">Declined</span>'
+      : dl == null ? '<span class="so-pill">Open</span>' : dl < 1 ? '<span class="so-pill r">Deadline passed</span>' : `<span class="so-pill${dl <= 3 ? ' y' : ''}">${dl} day${dl === 1 ? '' : 's'} left</span>`;
+    const sub = [ROLE[o.offer_type], money(o), o.start_date ? 'starts ' + fmtShort(o.start_date) : ''].filter(Boolean).join(' · ');
+    const byEmp = o.response && o.closed_by === 'employer';
+    return `<div class="so-bar${open.has(key) ? ' open' : ''}" data-key="${key}"><button type="button" class="so-hd" aria-expanded="${open.has(key)}"><span class="so-tm">${pill}</span><span class="so-av">${e(initials(o.company))}</span><span class="so-nm"><strong>Offer · ${e(o.company)}</strong><small>${e(sub)}</small></span><i class="fa-solid fa-chevron-down so-ch"></i></button>
+      <div class="so-dt"><div class="so-grid"><div><small>Role</small><span>${e(o.title || ROLE[o.offer_type] || '')}</span></div><div><small>Pay</small><span>${e(money(o) || 'See your offer letter')}${o.salary != null && o.salary_period !== 'hour' ? ' per year' : ''}</span></div><div><small>Location</small><span>${e(o.location || 'See your offer letter')}</span></div><div><small>Start date</small><span>${o.start_date ? e(fmtShort(o.start_date)) : 'See your offer letter'}</span></div><div><small>Answer needed by</small><span>${o.deadline ? e(fmtDay(o.deadline)) : 'No deadline given'}</span></div></div>
+      ${byEmp ? `<p class="subtle" style="margin:0 0 10px">${e(o.company)} marked this offer as ${e(o.response)}. If that is not right, you can change it.</p>` : ''}
+      <div class="so-acts">${openOffer || byEmp ? `<button class="btn ${o.response === 'accepted' ? 'btn-secondary' : 'btn-primary'}" data-act="accept" data-c="${o.connection_id}" data-n="${e(o.company)}"${o.response === 'accepted' ? ' hidden' : ''}>Accept</button><button class="btn btn-secondary" data-act="decline" data-c="${o.connection_id}" data-n="${e(o.company)}"${o.response === 'declined' ? ' hidden' : ''}>${byEmp ? 'I declined this offer' : 'Decline'}</button>` : ''}</div></div></div>`;
+  }
+
+  function render() {
+    const body = document.getElementById('soBody'); if (!body) return;
+    const ints = data.interviews || [], offs = data.offers || [], intr = data.interested || [];
+    const toPick = ints.filter(i => i.status === 'proposed'), sched = ints.filter(i => i.status === 'scheduled'), waitCo = ints.filter(i => i.status === 'reschedule_requested');
+    const openOffers = offs.filter(o => !o.response), closed = offs.filter(o => o.response);
+    const todo = toPick.length + openOffers.length;
+    const cnt = document.getElementById('soCount'); if (cnt) { cnt.hidden = !todo; cnt.textContent = todo; }
+    let h = '';
+    if (todo) {
+      h += `<div class="so-sec" style="margin-top:4px"><h3>To do</h3><span>${todo}</span></div>`;
+      h += toPick.map(i => `<div class="so-bar need"><div class="so-row"><span class="so-av">${e(initials(i.company))}</span><span class="so-nm"><strong>${e(i.company)} wants to interview you</strong><small>${[ROLE[i.role_type], MODE[i.mode], i.duration_min + ' min'].filter(Boolean).join(' · ')}</small></span>${(i.slots || []).length ? `<button class="btn btn-primary" data-act="pick" data-i="${i.id}">Pick a time</button>` : `<button class="btn btn-secondary" data-act="newtimes" data-i="${i.id}">Ask for new times</button>`}</div></div>`).join('');
+      h += openOffers.map(o => `<div class="so-bar need"><div class="so-row"><span class="so-av">${e(initials(o.company))}</span><span class="so-nm"><strong>Offer from ${e(o.company)}</strong><small>${e([ROLE[o.offer_type], money(o), o.deadline ? 'answer by ' + fmtShort(o.deadline) : ''].filter(Boolean).join(' · '))}</small></span><button class="btn btn-primary" data-act="accept" data-c="${o.connection_id}" data-n="${e(o.company)}">Accept</button><button class="btn btn-secondary" data-act="decline" data-c="${o.connection_id}" data-n="${e(o.company)}">Decline</button></div></div>`).join('');
+    }
+    h += `<div class="so-sec"><h3>Interviews</h3><span>${sched.length} coming up</span></div>`;
+    if (!sched.length && !waitCo.length) h += `<div class="so-empty">No interviews scheduled yet. When an employer sends times, they show up here.</div>`;
+    let last = '';
+    sched.forEach(i => { const d = fmtDay(i.scheduled_at); if (d !== last) { h += `<div class="so-day">${e(d)}</div>`; last = d; } h += interviewBar(i); });
+    h += waitCo.map(i => `<div class="so-bar"><div class="so-row"><span class="so-tm"><span class="so-pill y">Waiting</span></span><span class="so-av">${e(initials(i.company))}</span><span class="so-nm"><strong>${e(i.company)}</strong><small>You asked for different times. Waiting on the company.</small></span></div></div>`).join('');
+    h += `<div class="so-sec"><h3>Offers</h3><span>${openOffers.length} open · ${closed.filter(o => o.response === 'accepted').length} accepted</span></div>`;
+    h += offs.length ? openOffers.map(offerBar).join('') + closed.map(offerBar).join('') : `<div class="so-empty">No offers yet.</div>`;
+    if (intr.length) {
+      h += `<div class="so-sec"><h3>Interested in you</h3><span>${intr.length} compan${intr.length === 1 ? 'y' : 'ies'}</span></div>`;
+      h += intr.map(x => `<div class="so-bar"><div class="so-row"><span class="so-av">${e(initials(x.company))}</span><span class="so-nm"><strong>${e(x.company)}</strong><small>${x.note ? '“' + e(x.note) + '”' : 'Marked you as a candidate they want to talk to.'}</small></span><span class="so-pill">${e(fmtShort(x.at))}</span></div></div>`).join('');
+    }
+    body.innerHTML = h;
+  }
+
+  function pickDialog(i) {
+    if (!dlg) { dlg = document.createElement('dialog'); dlg.className = 'so-dlg'; document.body.appendChild(dlg); }
+    const byDay = {}; (i.slots || []).forEach(s => (byDay[fmtDay(s)] = byDay[fmtDay(s)] || []).push(s));
+    dlg.innerHTML = `<h2>Pick a time with ${e(i.company)}</h2><p>${[ROLE[i.role_type], MODE[i.mode], i.duration_min + ' minutes'].filter(Boolean).join(' · ')}. Times are shown in your time zone.</p>
+      ${Object.entries(byDay).map(([d, list]) => `<div class="so-day">${e(d)}</div><div class="so-slots">${list.map(s => `<button type="button" data-slot="${e(s)}">${e(fmtTime(s))}</button>`).join('')}</div>`).join('')}
+      <div class="so-err" role="alert" hidden></div><div style="display:flex;justify-content:space-between;gap:10px;margin-top:14px;flex-wrap:wrap"><button type="button" class="so-link" data-none>None of these work</button><button type="button" class="btn btn-secondary" style="width:auto" data-x>Cancel</button></div>`;
+    const err = dlg.querySelector('.so-err');
+    const run = async fn => { err.hidden = true; try { await fn(); dlg.close(); await load(); } catch (x) { err.textContent = x.message || 'Could not save that.'; err.hidden = false; } };
+    dlg.querySelector('[data-x]').onclick = () => dlg.close();
+    dlg.querySelector('[data-none]').onclick = () => run(async () => { await rpc('student_interview_action', { p_interview_id: i.id, p_action: 'new_times' }); say(`${i.company} was asked for different times.`); });
+    dlg.querySelectorAll('[data-slot]').forEach(b => b.onclick = () => run(async () => { await rpc('student_interview_action', { p_interview_id: i.id, p_action: 'pick', p_slot: b.dataset.slot }); say(`Interview with ${i.company} booked for ${fmtDay(b.dataset.slot)} at ${fmtTime(b.dataset.slot)}.`); }));
+    dlg.showModal();
+  }
+
+  function ics(i) {
+    const z = d => new Date(d).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+    const esc = s => String(s || '').replace(/([,;\\])/g, '\\$1').replace(/\n/g, '\\n');
+    const end = new Date(new Date(i.scheduled_at).getTime() + i.duration_min * 6e4);
+    const txt = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//TapID//Interviews//EN', 'BEGIN:VEVENT', `UID:tapid-interview-${i.id}@tapidcard.com`, `DTSTAMP:${z(new Date())}`, `DTSTART:${z(i.scheduled_at)}`, `DTEND:${z(end)}`, `SUMMARY:${esc('Interview with ' + i.company)}`, `LOCATION:${esc(i.location || MODE[i.mode])}`, `DESCRIPTION:${esc([ROLE[i.role_type], MODE[i.mode], i.location].filter(Boolean).join(' · '))}`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/calendar' })); a.download = 'tapid-interview.ics'; document.body.appendChild(a); a.click(); a.remove();
+  }
+
+  async function onClick(ev) {
+    const hd = ev.target.closest('.so-hd');
+    if (hd) { const bar = hd.parentNode, k = bar.dataset.key, o = bar.classList.toggle('open'); hd.setAttribute('aria-expanded', o); o ? open.add(k) : open.delete(k); return; }
+    const b = ev.target.closest('[data-act]'); if (!b) return;
+    const act = b.dataset.act, i = (data.interviews || []).find(x => String(x.id) === b.dataset.i);
+    try {
+      if (act === 'pick' && i) return pickDialog(i);
+      if (act === 'ics' && i) return ics(i);
+      if (act === 'newtimes' && i) { if (!confirm(`Ask ${i.company} for different interview times?`)) return; b.disabled = true; await rpc('student_interview_action', { p_interview_id: i.id, p_action: 'new_times' }); say(`${i.company} was asked for different times.`); return load(); }
+      if (act === 'accept' || act === 'decline') {
+        const yes = act === 'accept';
+        if (!confirm(yes ? `Accept the offer from ${b.dataset.n}? The company and your university will see that you accepted.` : `Decline the offer from ${b.dataset.n}? The company will be told.`)) return;
+        b.disabled = true; await rpc('student_respond_offer', { p_connection_id: +b.dataset.c, p_accept: yes });
+        say(yes ? `You accepted the offer from ${b.dataset.n}. Congratulations!` : `You declined the offer from ${b.dataset.n}.`); return load();
+      }
+    } catch (x) { b.disabled = false; say(x.message || 'Could not save that.', 'error'); }
+  }
+
+  async function load() {
+    try { data = await rpc('student_opportunities') || data; render(); }
+    catch (x) { const b = document.getElementById('soBody'); if (b) b.innerHTML = `<div class="so-empty">${e(x.message || 'Could not load opportunities.')}</div>`; }
+  }
+
+  (function wait(n) {
+    if (window.tapid && document.getElementById('dash-home')) { if (build()) { load(); if (location.hash === '#hiring') setTimeout(showMe, 300); } }
+    else if (n < 40) setTimeout(() => wait(n + 1), 250);
+  })(0);
+})();
