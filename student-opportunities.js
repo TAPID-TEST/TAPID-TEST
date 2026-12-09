@@ -104,7 +104,7 @@
     const sync = () => {
       const active = document.querySelector('.dashboard-nav-item.active')?.dataset.target;
       const openGroup = active === 'profile' || subs.includes(active);
-      subs.forEach(t => { const b = btn(t); if (b) { b.classList.add('so-sub'); b.hidden = !openGroup; } });
+      subs.forEach(t => { const b = btn(t); if (b) b.hidden = true; }); // these live in the section list on the Profile page now
       const msg = btn('messages'); if (msg) msg.hidden = false;
     };
     document.addEventListener('click', () => setTimeout(sync, 0));
