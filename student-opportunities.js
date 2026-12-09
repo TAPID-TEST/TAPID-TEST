@@ -175,8 +175,8 @@
     dlg.querySelector('[data-wd]').onclick = () => withdrawDialog(i.connection_id, i.company);
     dlg.querySelector('[data-send-none]').onclick = () => run(async () => {
       const note = dlg.querySelector('#soAvail').value.trim();
-      await rpc('student_interview_action', { p_interview_id: i.id, p_action: 'new_times' });
-      if (note) await sendNote(i.connection_id, 'Times that work for me: ' + note);
+      if (!note) { dlg.querySelector('#soAvail').focus(); throw new Error(`Tell ${i.company} when you are free.`); }
+      await rpc('student_interview_action', { p_interview_id: i.id, p_action: 'new_times', p_note: note });
       say(`${i.company} was asked for different times.`);
     });
     dlg.querySelectorAll('[data-slot]').forEach(b => b.onclick = () => run(async () => { await rpc('student_interview_action', { p_interview_id: i.id, p_action: 'pick', p_slot: b.dataset.slot }); say(`Interview with ${i.company} booked for ${fmtDay(b.dataset.slot)} at ${fmtTime(b.dataset.slot)}.`); }));
@@ -192,16 +192,31 @@
       await tapid.client.from('connection_messages').insert({ student_user_id: u.id, company_id: co, sender_user_id: u.id, sender_role: 'student', body: text.slice(0, 1900) });
     } catch (_) { /* the request itself already went through */ }
   }
+  function newTimesDialog(i) {
+    ensureDlg();
+    dlg.innerHTML = `<h2>Ask ${e(i.company)} for a different time?</h2><p>This releases the time you booked.</p>
+      <label for="soNtNote"><strong>When are you free?</strong></label><textarea id="soNtNote" rows="3" maxlength="400" placeholder="For example: weekdays after 2 pm, or any time Friday."></textarea>
+      <div class="so-err" role="alert" hidden></div><div class="so-dlg-acts"><button type="button" class="btn btn-primary" data-yes>Ask for new times</button><button type="button" class="btn btn-secondary" data-x>Keep my time</button></div>`;
+    dlg.querySelector('[data-x]').onclick = () => dlg.close();
+    dlg.querySelector('[data-yes]').onclick = async ev => {
+      const b = ev.currentTarget, err = dlg.querySelector('.so-err'); b.disabled = true; err.hidden = true;
+      try { const note = dlg.querySelector('#soNtNote').value.trim(); if (!note) { dlg.querySelector('#soNtNote').focus(); throw new Error(`Tell ${i.company} when you are free.`); }
+        await rpc('student_interview_action', { p_interview_id: i.id, p_action: 'new_times', p_note: note }); dlg.close(); say(`${i.company} was asked for different times.`); await load(); }
+      catch (x) { b.disabled = false; err.textContent = x.message || 'Could not save that.'; err.hidden = false; }
+    };
+    if (!dlg.open) dlg.showModal();
+  }
   function ensureDlg() { if (!dlg) { dlg = document.createElement('dialog'); dlg.className = 'so-dlg'; document.body.appendChild(dlg); } return dlg; }
   function withdrawDialog(connectionId, company) {
     ensureDlg();
     dlg.innerHTML = `<h2>Withdraw from ${e(company)}?</h2><p>This cancels any interview with them and tells ${e(company)} you are no longer in the running. You stay connected and can still message them.</p>
-      <label for="soWdNote"><strong>Add a note</strong> <span class="so-fine" style="display:inline">(optional)</span></label><textarea id="soWdNote" rows="2" maxlength="300" placeholder="For example: I accepted another offer."></textarea>
+      <label for="soWdNote"><strong>Your message to ${e(company)}</strong></label><textarea id="soWdNote" rows="4" maxlength="300" placeholder="Write it the way you would in an email."></textarea>
       <div class="so-err" role="alert" hidden></div><div class="so-dlg-acts"><button type="button" class="btn btn-danger" data-yes>Yes, withdraw</button><button type="button" class="btn btn-secondary" data-x>Keep it</button></div>`;
     dlg.querySelector('[data-x]').onclick = () => dlg.close();
     dlg.querySelector('[data-yes]').onclick = async ev => {
       const b = ev.currentTarget, err = dlg.querySelector('.so-err'); b.disabled = true; err.hidden = true;
-      try { await rpc('student_withdraw', { p_connection_id: +connectionId, p_note: dlg.querySelector('#soWdNote').value.trim() || null }); dlg.close(); say(`You withdrew from ${company}.`); await load(); }
+      try { const note = dlg.querySelector('#soWdNote').value.trim(); if (!note) { dlg.querySelector('#soWdNote').focus(); throw new Error(`Write a short message to ${company} first.`); }
+        await rpc('student_withdraw', { p_connection_id: +connectionId, p_note: note }); dlg.close(); say(`You withdrew from ${company}.`); await load(); }
       catch (x) { b.disabled = false; err.textContent = x.message || 'Could not save that.'; err.hidden = false; }
     };
     if (!dlg.open) dlg.showModal();
@@ -215,11 +230,13 @@
     ensureDlg();
     dlg.innerHTML = `<h2>Let the other companies know?</h2><p>You accepted ${e(acceptedCompany)}. These are still waiting on you. Withdrawing is the courteous way to close them out.</p>
       <div class="so-others">${[...map].map(([id, v]) => `<label><input type="checkbox" value="${e(id)}" checked> <span><strong>${e(v[0])}</strong><small>${e(v[1])}</small></span></label>`).join('')}</div>
+      <label for="soOthNote"><strong>Your message to them</strong></label><textarea id="soOthNote" rows="3" maxlength="300" placeholder="Write it the way you would in an email. Each company gets this message."></textarea>
       <div class="so-err" role="alert" hidden></div><div class="so-dlg-acts"><button type="button" class="btn btn-primary" data-yes>Withdraw from selected</button><button type="button" class="btn btn-secondary" data-x>Not now</button></div>`;
     dlg.querySelector('[data-x]').onclick = () => dlg.close();
     dlg.querySelector('[data-yes]').onclick = async ev => {
       const b = ev.currentTarget, err = dlg.querySelector('.so-err'), ids = [...dlg.querySelectorAll('.so-others input:checked')].map(x => x.value); b.disabled = true; err.hidden = true;
-      try { for (const id of ids) await rpc('student_withdraw', { p_connection_id: +id, p_note: 'I accepted another offer.' }); dlg.close(); if (ids.length) say(`${ids.length} compan${ids.length === 1 ? 'y was' : 'ies were'} told you withdrew.`); await load(); }
+      try { const note = dlg.querySelector('#soOthNote').value.trim(); if (ids.length && !note) { dlg.querySelector('#soOthNote').focus(); throw new Error('Write a short message first.'); }
+        for (const id of ids) await rpc('student_withdraw', { p_connection_id: +id, p_note: note }); dlg.close(); if (ids.length) say(`${ids.length} compan${ids.length === 1 ? 'y was' : 'ies were'} told you withdrew.`); await load(); }
       catch (x) { b.disabled = false; err.textContent = x.message || 'Could not save that.'; err.hidden = false; }
     };
     if (!dlg.open) dlg.showModal();
@@ -245,8 +262,9 @@
     const confirmStep = yes => {
       dlg.innerHTML = `<h2>${yes ? 'Accept' : 'Decline'} the offer from ${e(o.company)}?</h2>
         <p>${e([o.title, ROLE[o.offer_type], money(o)].filter(Boolean).join(' · '))}</p>
-        <label for="soAnsNote"><strong>Message to ${e(o.company)}</strong> <span class="so-fine" style="display:inline">(optional)</span></label>
-        <textarea id="soAnsNote" rows="3" maxlength="600" placeholder="${yes ? 'For example: Thank you, I am excited to join the team.' : 'For example: Thank you for the offer. I have decided to go another direction.'}"></textarea>
+        <label for="soAnsNote"><strong>Your message to ${e(o.company)}</strong></label>
+        <textarea id="soAnsNote" rows="5" maxlength="600" placeholder="${yes ? 'Write your acceptance the way you would in an email.' : 'Write your reply the way you would in an email.'}"></textarea>
+        <p class="so-fine" style="margin-top:4px">${e(o.company)} reads exactly what you write here. Nothing is sent for you.</p>
         ${yes ? `<div class="so-file"><label for="soAnsFile"><strong>Signed offer letter</strong> <span class="so-fine" style="display:inline">(optional)</span></label>
           <input type="file" id="soAnsFile" accept="application/pdf,image/png,image/jpeg,image/webp">
           <p class="so-fine">If ${e(o.company)} sent you a letter to sign, attach it here to return it. PDF or photo, up to 10 MB. Only you and ${e(o.company)} can open it. Your university never sees it.</p></div>` : ''}
@@ -258,6 +276,7 @@
         const b = ev.currentTarget, err = dlg.querySelector('.so-err'), label = b.textContent; b.disabled = true; err.hidden = true;
         try {
           const note = dlg.querySelector('#soAnsNote').value.trim() || null, f = yes ? dlg.querySelector('#soAnsFile').files[0] : null;
+          if (!note) { dlg.querySelector('#soAnsNote').focus(); throw new Error(`Write a short message to ${o.company} first.`); }
           let path = null;
           if (f) {
             if (f.size > 10 * 1024 * 1024) throw new Error('That file is larger than 10 MB. Try a smaller PDF or photo.');
@@ -295,7 +314,7 @@
       if (act === 'pick' && i) return pickDialog(i);
       if (act === 'ics' && i) return ics(i);
       if (act === 'withdraw') return withdrawDialog(b.dataset.c, b.dataset.n);
-      if (act === 'newtimes' && i) { if (!sure(b, 'Yes, ask for new times')) return; b.disabled = true; await rpc('student_interview_action', { p_interview_id: i.id, p_action: 'new_times' }); say(`${i.company} was asked for different times.`); return load(); }
+      if (act === 'newtimes' && i) return newTimesDialog(i);
       if (act === 'offer' || act === 'accept' || act === 'decline') { const o = (data.offers || []).find(x => String(x.connection_id) === b.dataset.c); if (o) offerDialog(o, act === 'offer' ? null : act); return; }
     } catch (x) { b.disabled = false; say(x.message || 'Could not save that.', 'error'); }
   }
