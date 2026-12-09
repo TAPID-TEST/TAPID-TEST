@@ -230,8 +230,18 @@
       if (g.list.length === 1) { const c = g.list[0]; out.push({ p: P_FOLLOW, t: `${first(c)} is waiting to hear from you`, b: `Saved ${oldest} ${oldest === 1 ? 'day' : 'days'} ago${g.name ? ' at ' + g.name : ''}`, c, btn: 'Message' }); return; }
       out.push({ p: P_FOLLOW, t: g.name ? `${g.list.length} of the ${g.total} students you met at ${g.name} haven't heard from you` : `${g.list.length} students you saved haven't heard from you`, b: `${names} · students remember who follows up first`, follow: g.list.map(c => c.id), btn: 'Follow up with all', kind: 'follow' });
     });
+    // Dated reminders that are due, unless that student is already in the list above.
+    const covered = new Set(); out.forEach(n => { if (n.c) covered.add(n.c.id); (n.follow || []).forEach(id => covered.add(id)); });
+    const todayKey = (() => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); })();
+    connections.forEach(c => {
+      if (!c.next_follow_up_at || covered.has(c.id) || ['passed', 'accepted_offer', 'job', 'internship'].includes(c.candidate_status)) return;
+      const dt = new Date(c.next_follow_up_at), key = dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
+      if (key > todayKey) return;
+      out.push({ p: P_FOLLOW + 0.5, t: c.next_action || `Follow up with ${first(c)}`, b: key < todayKey ? `Reminder · due ${day(c.next_follow_up_at)}` : 'Reminder · due today', c, btn: 'Open', kind: 'reminder', done: c.id });
+    });
     return out.sort((x, y) => x.p - y.p);
   }
+  let showAllNudges = false;
   const baseHome = renderHome;
   renderHome = function () {
     baseHome();
@@ -240,7 +250,9 @@
     let box = $('pipeNudges');
     if (!box) { box = document.createElement('div'); box.id = 'pipeNudges'; box.className = 'pipe-nudges'; home.prepend(box); }
     const list = nudges();
-    box.innerHTML = `<div class="pipe-att-head"><h2>Needs your attention</h2>${list.length ? `<span>${list.length}</span>` : ''}${list.length > 5 ? '<button type="button" class="linkish pipe-seeall" data-jump="notifications">See all</button>' : ''}</div>` + (list.length ? list.slice(0, 5).map((n, i) => `<div class="pipe-nudge ${n.kind ? 'k-' + n.kind : ''}"><span class="pipe-nudge-ic"><i class="fa-solid ${n.kind === 'request' ? 'fa-user-plus' : n.kind === 'interview' ? 'fa-calendar-check' : n.kind === 'follow' ? 'fa-paper-plane' : 'fa-bell'}"></i></span><span><strong>${esc(n.t)}</strong><small>${esc(n.b)}</small></span><button class="btn btn-secondary" data-nudge="${i}">${esc(n.btn)}</button></div>`).join('') : '<p class="pipe-caught"><i class="fa-solid fa-circle-check"></i> You\'re all caught up.</p>');
+    box.innerHTML = `<div class="pipe-att-head"><h2>Needs your attention</h2>${list.length ? `<span>${list.length}</span>` : ''}${list.length > 5 ? `<button type="button" class="linkish pipe-seeall" data-seeall>${showAllNudges ? 'Show fewer' : 'See all ' + list.length}</button>` : ''}</div>` + (list.length ? list.slice(0, showAllNudges ? list.length : 5).map((n, i) => `<div class="pipe-nudge ${n.kind ? 'k-' + n.kind : ''}"><span class="pipe-nudge-ic"><i class="fa-solid ${n.kind === 'request' ? 'fa-user-plus' : n.kind === 'interview' ? 'fa-calendar-check' : n.kind === 'follow' ? 'fa-paper-plane' : 'fa-bell'}"></i></span><span><strong>${esc(n.t)}</strong><small>${esc(n.b)}</small></span><button class="btn btn-secondary" data-nudge="${i}">${esc(n.btn)}</button>${n.done ? `<button class="btn btn-secondary" data-nudge-done="${n.done}" title="Mark this reminder done">Done</button>` : ''}</div>`).join('') : '<p class="pipe-caught"><i class="fa-solid fa-circle-check"></i> You\'re all caught up.</p>');
+    { const sa = box.querySelector('[data-seeall]'); if (sa) sa.onclick = () => { showAllNudges = !showAllNudges; renderHome(); }; }
+    box.querySelectorAll('[data-nudge-done]').forEach(b => b.onclick = () => document.querySelector(`[data-reminder-done="${b.dataset.nudgeDone}"]`)?.click());
     box.querySelectorAll('[data-nudge]').forEach(b => b.onclick = () => { const n = list[Number(b.dataset.nudge)]; if (n.follow && window.tapidFollowUp) window.tapidFollowUp(n.follow); else if (n.jump) show(n.jump); else openCandidate(n.c); });
 
     let start = $('pipeStart');
@@ -249,7 +261,7 @@
       start.innerHTML = `<h2>How to add students</h2><p class="subtle">Students only show up here when you save them. Here's the flow.</p>
         <ol><li><b>1</b><span><strong>Finish your company profile</strong><small>Students see it when you connect.</small></span><button type="button" class="btn btn-secondary" data-jump="company">Open</button></li>
         <li><b>2</b><span><strong>At the fair, tap a student's TapID card</strong><small>Hold your phone near their card, or scan the QR code. Their profile opens. Press <em>Save to Employer Portal</em>.</small></span></li>
-        <li><b>3</b><span><strong>Track them in Candidates</strong><small>Rate them, message them, and move them from Contacted to Interview to Offer.</small></span><button type="button" class="btn btn-secondary" data-jump="pipeline">Candidates</button></li></ol>
+        <li><b>3</b><span><strong>Track them in Candidates</strong><small>Rate them, then use Interested, Request interview and Send offer.</small></span><button type="button" class="btn btn-secondary" data-jump="students">Candidates</button></li></ol>
         <p class="subtle pipe-start-alt">Already have connections? Use <button type="button" class="linkish" data-jump="match">Find the best fit</button> to see who matches a role.</p>`;
     } else if (start) start.remove();
   };

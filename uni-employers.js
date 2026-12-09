@@ -30,7 +30,7 @@
   }
 
   function filters() {
-    const fairs = [...D.fairs].filter(f => new Date(f.starts) <= new Date()).sort((a, b) => new Date(b.starts) - new Date(a.starts));
+    const fairs = [...D.fairs].filter(f => new Date(f.starts) <= new Date() || D.connections.some(c => c.f === f.id)).sort((a, b) => new Date(b.starts) - new Date(a.starts));
     const majors = [...new Set(D.students.map(s => s.major))].sort();
     return `<div class="uw-filters" role="search"><label class="s"><i class="fa-solid fa-magnifying-glass"></i><input id="eSearch" type="search" placeholder="Search employers" value="${esc(st.search)}"></label>
       <select id="eFair" aria-label="Career fair"><option value="">All career fairs</option>${fairs.map(f => `<option value="${f.id}" ${st.fair === String(f.id) ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}<option value="direct" ${st.fair === 'direct' ? 'selected' : ''}>Direct connections</option></select>

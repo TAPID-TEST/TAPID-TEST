@@ -10,8 +10,10 @@
       const { data, error } = await tapid.client.rpc('university_offer_pay', { p_from: a ? a.toISOString() : null, p_to: b ? b.toISOString() : null });
       if (error || !data) return;
       const y = document.querySelector('#uwPayYear strong'), h = document.querySelector('#uwPayHour strong');
-      if (y && data.salary_avg != null) y.textContent = '$' + Number(data.salary_avg).toLocaleString();
-      if (h && data.hourly_avg != null) h.textContent = '$' + Number(data.hourly_avg).toFixed(2);
+      const need = data.min_offers || 3, lab = (el, n, what) => { const s = el?.parentNode.querySelector('span'); if (s) s.textContent = `${what} · shown once ${need} offers include pay (${n || 0} so far)`; };
+      if (y && data.salary_avg != null) y.textContent = '$' + Number(data.salary_avg).toLocaleString(); else lab(y, data.salary_offers, 'Average salary offered');
+      if (h && data.hourly_avg != null) h.textContent = '$' + Number(data.hourly_avg).toFixed(2); else lab(h, data.hourly_offers, 'Average hourly pay offered');
+      const w = document.querySelector('#uwIvWait strong'); if (w) w.textContent = String(data.interviews_waiting ?? 0);
     } catch (_) { }
   }
 
@@ -44,6 +46,7 @@
       <div class="uw-stat" title="${t.eligible ? `${t.onTime} of ${t.eligible} connections at least a week old` : ''}"><strong>${t.followRate == null ? '—' : t.followRate + '%'}</strong><span>Contacted within 7 days</span></div>
       <div class="uw-stat"><strong>${t.medianDays == null ? '—' : t.medianDays + (t.medianDays === 1 ? ' day' : ' days')}</strong><span>Typical time to contact</span></div>
       <div class="uw-stat" title="${t.offers ? `${t.accepted} of ${t.offers} offers` : ''}"><strong>${t.offers ? pct(t.accepted, t.offers) + '%' : '—'}</strong><span>Offers accepted</span></div>
+      <div class="uw-stat" id="uwIvWait" title="Employers sent interview times and the student has not picked one yet"><strong>—</strong><span>Interviews waiting on students</span></div>
       <div class="uw-stat" id="uwPayYear" title="Average of salaried offers sent in this period. Shown once there are at least 3."><strong>—</strong><span>Average salary offered</span></div>
       <div class="uw-stat" id="uwPayHour" title="Average of hourly offers sent in this period. Shown once there are at least 3."><strong>—</strong><span>Average hourly pay offered</span></div></div>`;
     setTimeout(loadPay, 0);

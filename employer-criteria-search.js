@@ -17,7 +17,7 @@
     results.querySelectorAll('[data-match-resume]').forEach(b=>b.onclick=()=>onResume(b.dataset.matchResume,status));
     results.querySelectorAll('[data-match-favorite]').forEach(b=>{const sync=()=>{const active=isFavorite(b.dataset.matchFavorite);b.textContent=active?'★':'☆';b.setAttribute('aria-pressed',String(active));};sync();b.onclick=async()=>{b.disabled=true;try{await onFavorite(b.dataset.matchFavorite);sync();}finally{b.disabled=false;}};});
    };
-   const invoke=async body=>{const response=await client.functions.invoke('search-student-experience',{body});if(response.error){let message='Candidate Search is unavailable. Check that the updated function is deployed.';try{const data=await response.error.context?.json();if(data?.error)message=data.error;}catch{}throw new Error(message);}return response.data;};
+   const invoke=async body=>{const response=await client.functions.invoke('search-student-experience',{body});if(response.error){let message='Search is unavailable right now. Use the filters above, or try again later.';try{const data=await response.error.context?.json();if(data?.error){console.warn('[TapID search]',data.error);if(!/api key|openai|secret|deploy|supabase|function/i.test(data.error))message=data.error;}}catch{}throw new Error(message);}return response.data;};
    form.onsubmit=async event=>{
     event.preventDefault();const query=input.value.trim();if(query.length<3)return;
     const mine=++generation;setBusy(true);status.textContent='';status.dataset.error='false';bubble('user',query);
