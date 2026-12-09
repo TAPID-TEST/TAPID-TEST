@@ -299,8 +299,9 @@
     } catch (x) { b.disabled = false; say(x.message || 'Could not save that.', 'error'); }
   }
 
+  let loaded = false; // after the first load, every reload follows an action, so the message thread is refreshed too
   async function load() {
-    try { data = await rpc('student_opportunities') || data; render(); homeSummary(); }
+    try { data = await rpc('student_opportunities') || data; render(); homeSummary(); if (loaded && typeof loadStudentMessages === 'function') loadStudentMessages().catch(() => {}); loaded = true; }
     catch (x) { const b = document.getElementById('soBody'); if (b) b.innerHTML = `<div class="so-empty">${e(x.message || 'Could not load your interviews and offers.')}</div>`; }
   }
 
