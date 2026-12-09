@@ -29,6 +29,7 @@
   .so-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}.so-grid small{display:block;color:#778078;font-size:.74rem}.so-grid span{overflow-wrap:anywhere}
   .so-acts{display:flex;gap:8px;flex-wrap:wrap}.so-acts .btn,.so-row .btn{width:auto;padding:7px 14px;font-size:.84rem}
   .so-file{margin-top:12px}.so-file input{display:block;margin-top:6px;font:inherit;max-width:100%}.so-dlg textarea{width:100%;box-sizing:border-box;margin-top:6px;padding:10px;border:1px solid #dfe6dc;border-radius:10px;font:inherit}.so-none{margin-top:14px;border-top:1px solid #eef1ee;padding-top:12px}.so-others{display:grid;gap:8px;margin:12px 0}.so-others label{display:flex;gap:10px;align-items:center;border:1px solid #e3e8e0;border-radius:12px;padding:10px 12px;cursor:pointer}.so-others small{display:block;color:var(--muted,#66736d)}.so-eyebrow{font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#8a6a10}.so-offer{margin:12px 0}.so-fine{font-size:.82rem;color:var(--muted,#66736d);margin:8px 0 0}.so-dlg-acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}.so-dlg-acts .btn{width:auto}.so-dlg .btn-danger{background:#b42318;border-color:#b42318;color:#fff}
+  .so-short{display:none}@media(max-width:1100px){.so-long{display:none}.so-short{display:inline}}
   .so-armed{outline:3px solid #f1d58a;outline-offset:2px}
   .so-start strong{display:block;color:var(--ink,#16241c);font-size:1.02rem}.so-start p{margin:6px 0 14px}
   .so-empty{border:1px dashed var(--line,#d6ddd6);border-radius:14px;padding:16px;color:var(--muted,#66736d);background:#fbfcfb}
@@ -51,7 +52,7 @@
     sec.innerHTML = `<div class="section-head"><div><div class="eyebrow">Your job search</div><h2>Interviews &amp; offers</h2><p class="subtle">Interviews and offers from employers, in one place.</p></div></div><div id="soBody"><div class="so-empty">Loading…</div></div>`;
     after.parentNode.insertBefore(sec, after.nextSibling);
     navBtn = document.createElement('button'); navBtn.type = 'button'; navBtn.className = 'dashboard-nav-item'; navBtn.dataset.target = 'hiring';
-    navBtn.innerHTML = '<i class="fa-solid fa-briefcase"></i><span>Interviews &amp; offers</span><b class="nav-count" id="soCount" hidden>0</b>';
+    navBtn.innerHTML = '<i class="fa-solid fa-briefcase"></i><span><span class="so-long">Interviews &amp; offers</span><span class="so-short">Interviews</span></span><b class="nav-count" id="soCount" hidden>0</b>';
     navAfter.parentNode.insertBefore(navBtn, navAfter.nextSibling);
     navBtn.addEventListener('click', ev => { ev.stopPropagation(); showMe(); });
     // The base page does not know this section, so hide it whenever another section is opened.
