@@ -28,6 +28,7 @@
   .so-dt{display:none;border-top:1px solid #eef1ee;padding:12px 14px 14px;background:#fcfdfb}.open .so-dt{display:block}
   .so-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}.so-grid small{display:block;color:#778078;font-size:.74rem}.so-grid span{overflow-wrap:anywhere}
   .so-acts{display:flex;gap:8px;flex-wrap:wrap}.so-acts .btn,.so-row .btn{width:auto;padding:7px 14px;font-size:.84rem}
+  .so-eyebrow{font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#8a6a10}.so-offer{margin:12px 0}.so-fine{font-size:.82rem;color:var(--muted,#66736d);margin:8px 0 0}.so-dlg-acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}.so-dlg-acts .btn{width:auto}.so-dlg .btn-danger{background:#b42318;border-color:#b42318;color:#fff}
   .so-armed{outline:3px solid #f1d58a;outline-offset:2px}
   .so-start strong{display:block;color:var(--ink,#16241c);font-size:1.02rem}.so-start p{margin:6px 0 14px}
   .so-empty{border:1px dashed var(--line,#d6ddd6);border-radius:14px;padding:16px;color:var(--muted,#66736d);background:#fbfcfb}
@@ -127,7 +128,7 @@
     return `<div class="so-bar${open.has(key) ? ' open' : ''}" data-key="${key}"><button type="button" class="so-hd" aria-expanded="${open.has(key)}"><span class="so-tm">${pill}</span><span class="so-av">${e(initials(o.company))}</span><span class="so-nm"><strong>${e(o.title ? o.title + ' · ' + o.company : 'Offer · ' + o.company)}</strong><small>${e(sub)}</small></span><i class="fa-solid fa-chevron-down so-ch"></i></button>
       <div class="so-dt"><div class="so-grid"><div><small>Role</small><span>${e(o.title || ROLE[o.offer_type] || '')}</span></div><div><small>Pay</small><span>${e(money(o) || 'See your offer letter')}${o.salary != null && o.salary_period !== 'hour' ? ' per year' : ''}</span></div><div><small>Location</small><span>${e(o.location || 'See your offer letter')}</span></div><div><small>Start date</small><span>${o.start_date ? e(fmtShort(o.start_date)) : 'See your offer letter'}</span></div><div><small>Answer needed by</small><span>${o.deadline ? e(fmtDay(o.deadline)) : 'No deadline given'}</span></div></div>
       ${byEmp ? `<p class="subtle" style="margin:0 0 10px">${e(o.company)} marked this offer as ${e(o.response)}. If that is not right, you can change it.</p>` : ''}
-      <div class="so-acts">${openOffer || byEmp ? `<button class="btn ${o.response === 'accepted' ? 'btn-secondary' : 'btn-primary'}" data-act="accept" data-c="${o.connection_id}" data-n="${e(o.company)}"${o.response === 'accepted' ? ' hidden' : ''}>Accept</button><button class="btn btn-secondary" data-act="decline" data-c="${o.connection_id}" data-n="${e(o.company)}"${o.response === 'declined' ? ' hidden' : ''}>${byEmp ? 'I declined this offer' : 'Decline'}</button>` : ''}</div></div></div>`;
+      <div class="so-acts"><button class="btn btn-secondary" data-act="offer" data-c="${o.connection_id}">View offer</button>${openOffer || byEmp ? `<button class="btn ${o.response === 'accepted' ? 'btn-secondary' : 'btn-primary'}" data-act="accept" data-c="${o.connection_id}" data-n="${e(o.company)}"${o.response === 'accepted' ? ' hidden' : ''}>Accept</button><button class="btn btn-secondary" data-act="decline" data-c="${o.connection_id}" data-n="${e(o.company)}"${o.response === 'declined' ? ' hidden' : ''}>${byEmp ? 'I declined this offer' : 'Decline'}</button>` : ''}</div></div></div>`;
   }
 
   function render() {
@@ -143,7 +144,7 @@
     if (todo) {
       h += `<div class="so-sec" style="margin-top:4px"><h3>To do</h3><span>${todo}</span></div>`;
       h += toPick.map(i => `<div class="so-bar need"><div class="so-row"><span class="so-av">${e(initials(i.company))}</span><span class="so-nm"><strong>${e(i.company)} wants to interview you</strong><small>${[ROLE[i.role_type], MODE[i.mode], i.duration_min + ' min'].filter(Boolean).join(' · ')}</small></span>${(i.slots || []).length ? `<button class="btn btn-primary" data-act="pick" data-i="${i.id}">Pick a time</button>` : `<button class="btn btn-secondary" data-act="newtimes" data-i="${i.id}">Ask for new times</button>`}</div></div>`).join('');
-      h += openOffers.map(o => `<div class="so-bar need"><div class="so-row"><span class="so-av">${e(initials(o.company))}</span><span class="so-nm"><strong>Offer from ${e(o.company)}</strong><small>${e([o.title, ROLE[o.offer_type], money(o), o.deadline ? 'answer by ' + fmtShort(o.deadline) : ''].filter(Boolean).join(' · '))}</small></span><button class="btn btn-primary" data-act="accept" data-c="${o.connection_id}" data-n="${e(o.company)}">Accept</button><button class="btn btn-secondary" data-act="decline" data-c="${o.connection_id}" data-n="${e(o.company)}">Decline</button></div></div>`).join('');
+      h += openOffers.map(o => `<div class="so-bar need"><div class="so-row"><span class="so-av">${e(initials(o.company))}</span><span class="so-nm"><strong>Offer from ${e(o.company)}</strong><small>${e([o.title, ROLE[o.offer_type], money(o), o.deadline ? 'answer by ' + fmtShort(o.deadline) : ''].filter(Boolean).join(' · '))}</small></span><button class="btn btn-primary" data-act="offer" data-c="${o.connection_id}">View offer</button></div></div>`).join('');
     }
     h += `<div class="so-sec"><h3>Interviews</h3><span>${sched.length} coming up</span></div>`;
     if (!sched.length && !waitCo.length) h += `<div class="so-empty">${toPick.length ? 'Nothing scheduled yet. Pick a time above and it will show up here.' : 'No interviews scheduled yet. When an employer sends times, they show up here.'}</div>`;
@@ -173,6 +174,38 @@
     dlg.showModal();
   }
 
+  // One place to read an offer and answer it: details first, then a separate confirmation screen.
+  function offerDialog(o, ask) {
+    if (!dlg) { dlg = document.createElement('dialog'); dlg.className = 'so-dlg'; document.body.appendChild(dlg); }
+    const openOffer = !o.response, byEmp = o.response && o.closed_by === 'employer', dl = o.deadline ? daysLeft(o.deadline) : null;
+    const row = (k, v) => `<div><small>${k}</small><span>${v}</span></div>`;
+    const view = () => {
+      dlg.innerHTML = `<div class="so-eyebrow">${openOffer ? 'Offer' : o.response === 'accepted' ? 'Offer · accepted' : 'Offer · declined'}</div><h2>${e(o.title || ROLE[o.offer_type] || 'Offer')}</h2><p>${e(o.company)}</p>
+        <div class="so-grid so-offer">${row('Type', e(ROLE[o.offer_type] || 'Not specified'))}${row('Pay', e(money(o) || 'See your offer letter') + (o.salary != null && o.salary_period !== 'hour' ? ' per year' : ''))}${row('Location', e(o.location || 'See your offer letter'))}${row('Start date', o.start_date ? e(fmtDay(o.start_date)) : 'See your offer letter')}${row('Answer needed by', o.deadline ? e(fmtDay(o.deadline)) + (openOffer && dl != null ? ` <b class="so-pill${dl <= 3 ? ' y' : ''}${dl < 0 ? ' r' : ''}">${dl < 0 ? 'Deadline passed' : dl === 0 ? 'Due today' : dl + ' day' + (dl === 1 ? '' : 's') + ' left'}</b>` : '') : 'No deadline given')}${o.sent_at ? row('Sent', e(fmtDay(o.sent_at))) : ''}</div>
+        <p class="so-fine">This is a summary. The official offer letter comes from ${e(o.company)}, and you still sign it with them. Your answer here tells ${e(o.company)} and your university. Your university sees pay only as part of an average, never next to your name.</p>
+        ${byEmp ? `<p class="so-fine"><strong>${e(o.company)} recorded this as ${o.response}.</strong> If that is not right, you can change it.</p>` : ''}
+        <div class="so-err" role="alert" hidden></div>
+        <div class="so-dlg-acts">${openOffer || byEmp ? `<button type="button" class="btn btn-primary" data-go="accept">${byEmp && o.response === 'accepted' ? 'Keep as accepted' : 'Accept offer'}</button><button type="button" class="btn btn-secondary" data-go="decline">${byEmp && o.response === 'declined' ? 'Keep as declined' : 'Decline'}</button>` : ''}<button type="button" class="so-link" data-x>Close</button></div>`;
+      dlg.querySelector('[data-x]').onclick = () => dlg.close();
+      dlg.querySelectorAll('[data-go]').forEach(b => b.onclick = () => confirmStep(b.dataset.go === 'accept'));
+    };
+    const confirmStep = yes => {
+      dlg.innerHTML = `<h2>${yes ? 'Accept' : 'Decline'} the offer from ${e(o.company)}?</h2>
+        <p>${e([o.title, ROLE[o.offer_type], money(o)].filter(Boolean).join(' · '))}</p>
+        <p class="so-fine">${yes ? `${e(o.company)} and your university will see that you accepted. Remember to sign the official offer with ${e(o.company)}.` : `${e(o.company)} will be told you declined. This closes the offer.`}</p>
+        <div class="so-err" role="alert" hidden></div>
+        <div class="so-dlg-acts"><button type="button" class="btn ${yes ? 'btn-primary' : 'btn-danger'}" data-yes>${yes ? 'Yes, accept' : 'Yes, decline'}</button><button type="button" class="btn btn-secondary" data-back>Go back</button></div>`;
+      dlg.querySelector('[data-back]').onclick = view;
+      dlg.querySelector('[data-yes]').onclick = async ev => {
+        const b = ev.currentTarget, err = dlg.querySelector('.so-err'); b.disabled = true; err.hidden = true;
+        try { await rpc('student_respond_offer', { p_connection_id: +o.connection_id, p_accept: yes }); dlg.close(); say(yes ? `You accepted the offer from ${o.company}. Congratulations!` : `You declined the offer from ${o.company}.`); await load(); }
+        catch (x) { b.disabled = false; err.textContent = x.message || 'Could not save that.'; err.hidden = false; }
+      };
+    };
+    if (ask === 'accept' || ask === 'decline') confirmStep(ask === 'accept'); else view();
+    if (!dlg.open) dlg.showModal();
+  }
+
   function ics(i) {
     const z = d => new Date(d).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
     const esc = s => String(s || '').replace(/([,;\\])/g, '\\$1').replace(/\n/g, '\\n');
@@ -190,12 +223,7 @@
       if (act === 'pick' && i) return pickDialog(i);
       if (act === 'ics' && i) return ics(i);
       if (act === 'newtimes' && i) { if (!sure(b, 'Yes, ask for new times')) return; b.disabled = true; await rpc('student_interview_action', { p_interview_id: i.id, p_action: 'new_times' }); say(`${i.company} was asked for different times.`); return load(); }
-      if (act === 'accept' || act === 'decline') {
-        const yes = act === 'accept';
-        if (!sure(b, yes ? 'Yes, accept this offer' : 'Yes, decline this offer', yes ? 'The company and your university will see that you accepted.' : 'The company will be told.')) return;
-        b.disabled = true; await rpc('student_respond_offer', { p_connection_id: +b.dataset.c, p_accept: yes });
-        say(yes ? `You accepted the offer from ${b.dataset.n}. Congratulations!` : `You declined the offer from ${b.dataset.n}.`); return load();
-      }
+      if (act === 'offer' || act === 'accept' || act === 'decline') { const o = (data.offers || []).find(x => String(x.connection_id) === b.dataset.c); if (o) offerDialog(o, act === 'offer' ? null : act); return; }
     } catch (x) { b.disabled = false; say(x.message || 'Could not save that.', 'error'); }
   }
 
