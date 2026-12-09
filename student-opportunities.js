@@ -28,6 +28,7 @@
   .so-dt{display:none;border-top:1px solid #eef1ee;padding:12px 14px 14px;background:#fcfdfb}.open .so-dt{display:block}
   .so-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}.so-grid small{display:block;color:#778078;font-size:.74rem}.so-grid span{overflow-wrap:anywhere}
   .so-acts{display:flex;gap:8px;flex-wrap:wrap}.so-acts .btn,.so-row .btn{width:auto;padding:7px 14px;font-size:.84rem}
+  .so-start strong{display:block;color:var(--ink,#16241c);font-size:1.02rem}.so-start p{margin:6px 0 14px}
   .so-empty{border:1px dashed var(--line,#d6ddd6);border-radius:14px;padding:16px;color:var(--muted,#66736d);background:#fbfcfb}
   .so-dlg{border:0;border-radius:18px;padding:20px;width:min(460px,94vw);max-height:90vh}.so-dlg::backdrop{background:rgba(16,32,24,.45)}.so-dlg h2{margin:0 0 4px;font-size:1.15rem}.so-dlg p{margin:0 0 8px;color:var(--muted,#66736d);font-size:.9rem}
   .so-slots{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}.so-slots button{border:1px solid #cfd8d2;background:#fff;border-radius:999px;padding:8px 14px;font-weight:700;cursor:pointer;font-size:.86rem}.so-slots button:hover{background:var(--green,#154734);color:#fff;border-color:var(--green,#154734)}
@@ -45,15 +46,15 @@
     const navAfter = document.querySelector('.dashboard-nav-item[data-target="messages"]') || document.querySelector('.dashboard-nav-item[data-target="home"]');
     if (!after || !navAfter) return false;
     sec = document.createElement('section'); sec.className = 'dashboard-section card'; sec.dataset.section = 'hiring'; sec.id = 'dash-hiring'; sec.hidden = true;
-    sec.innerHTML = `<div class="section-head"><div><div class="eyebrow">Your job search</div><h2>Opportunities</h2><p class="subtle">Interviews and offers from employers, in one place.</p></div></div><div id="soBody"><div class="so-empty">Loading…</div></div>`;
+    sec.innerHTML = `<div class="section-head"><div><div class="eyebrow">Your job search</div><h2>Interviews &amp; offers</h2><p class="subtle">Interviews and offers from employers, in one place.</p></div></div><div id="soBody"><div class="so-empty">Loading…</div></div>`;
     after.parentNode.insertBefore(sec, after.nextSibling);
     navBtn = document.createElement('button'); navBtn.type = 'button'; navBtn.className = 'dashboard-nav-item'; navBtn.dataset.target = 'hiring';
-    navBtn.innerHTML = '<i class="fa-solid fa-briefcase"></i><span>Opportunities</span><b class="nav-count" id="soCount" hidden>0</b>';
+    navBtn.innerHTML = '<i class="fa-solid fa-briefcase"></i><span>Interviews &amp; offers</span><b class="nav-count" id="soCount" hidden>0</b>';
     navAfter.parentNode.insertBefore(navBtn, navAfter.nextSibling);
     navBtn.addEventListener('click', ev => { ev.stopPropagation(); showMe(); });
     // The base page does not know this section, so hide it whenever another section is opened.
     document.addEventListener('click', ev => {
-      const t = ev.target.closest('.dashboard-nav-item,[data-jump],.sp-kpi'); if (!t || t === navBtn || sec.contains(t)) return;
+      const t = ev.target.closest('.dashboard-nav-item,[data-jump],.sp-kpi'); if (!t || t === navBtn || (sec.contains(t) && !t.dataset.jump)) return;
       if (t.dataset.jump === 'hiring') { ev.preventDefault(); ev.stopPropagation(); showMe(); return; } // phone bottom bar
       sec.hidden = true; navBtn.classList.remove('active');
     }, true);
@@ -73,7 +74,7 @@
     const box = document.getElementById('spTodo'); if (!box) return;
     const ints = data.interviews || [], todo = ints.filter(i => i.status === 'proposed').length + (data.offers || []).filter(o => !o.response).length;
     const next = ints.filter(i => i.status === 'scheduled').sort((a, b) => new Date(a.scheduled_at) - new Date(b.scheduled_at))[0];
-    box.innerHTML = (todo ? `<div class="so-bar need"><div class="so-row"><span class="so-nm"><strong>${todo} thing${todo === 1 ? '' : 's'} to do</strong><small>An employer is waiting on you.</small></span><button type="button" class="btn btn-primary" data-so-open>Open Opportunities</button></div></div>` : '')
+    box.innerHTML = (todo ? `<div class="so-bar need"><div class="so-row"><span class="so-nm"><strong>${todo} thing${todo === 1 ? '' : 's'} to do</strong><small>An employer is waiting on you.</small></span><button type="button" class="btn btn-primary" data-so-open>See what's waiting</button></div></div>` : '')
       + (next ? `<div class="so-bar"><div class="so-row"><span class="so-nm"><strong>Interview with ${e(next.company)}</strong><small>${e(fmtDay(next.scheduled_at) + ' · ' + fmtTime(next.scheduled_at))}</small></span><button type="button" class="btn btn-secondary" data-so-open>Details</button></div></div>` : '');
     box.querySelectorAll('[data-so-open]').forEach(b => b.onclick = showMe);
   }
@@ -124,6 +125,7 @@
     const cnt = document.getElementById('soCount'); if (cnt) { cnt.hidden = !todo; cnt.textContent = todo; }
     const dot = document.getElementById('sdOppDot'); if (dot) dot.hidden = !todo;
     let h = '';
+    if (!ints.length && !offs.length && !intr.length) { body.innerHTML = `<div class="so-empty so-start"><strong>Nothing here yet, and that's normal.</strong><p>This page fills in after you meet employers. When a company you connected with wants to interview you or sends an offer, it shows up here and you can answer in one tap.</p><button type="button" class="btn btn-primary" data-jump="career-fairs">See upcoming career fairs</button></div>`; return; }
     if (todo) {
       h += `<div class="so-sec" style="margin-top:4px"><h3>To do</h3><span>${todo}</span></div>`;
       h += toPick.map(i => `<div class="so-bar need"><div class="so-row"><span class="so-av">${e(initials(i.company))}</span><span class="so-nm"><strong>${e(i.company)} wants to interview you</strong><small>${[ROLE[i.role_type], MODE[i.mode], i.duration_min + ' min'].filter(Boolean).join(' · ')}</small></span>${(i.slots || []).length ? `<button class="btn btn-primary" data-act="pick" data-i="${i.id}">Pick a time</button>` : `<button class="btn btn-secondary" data-act="newtimes" data-i="${i.id}">Ask for new times</button>`}</div></div>`).join('');
@@ -185,7 +187,7 @@
 
   async function load() {
     try { data = await rpc('student_opportunities') || data; render(); homeSummary(); }
-    catch (x) { const b = document.getElementById('soBody'); if (b) b.innerHTML = `<div class="so-empty">${e(x.message || 'Could not load opportunities.')}</div>`; }
+    catch (x) { const b = document.getElementById('soBody'); if (b) b.innerHTML = `<div class="so-empty">${e(x.message || 'Could not load your interviews and offers.')}</div>`; }
   }
 
   (function wait(n) {
