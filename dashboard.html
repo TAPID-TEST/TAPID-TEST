@@ -49,7 +49,7 @@ html:has(body.student-dashboard-page),body.student-dashboard-page{overflow-x:cli
 .pf-chips button.done::before{content:'\2713';color:#1d6b3e;margin-right:6px}.pf-chips button.todo::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:#e0a100;margin-right:7px;vertical-align:middle}.pf-chips::-webkit-scrollbar{display:none}.pf-chips button{flex:none;border:1px solid #dfe6dc;background:#f7faf5;color:#1d3a2c;border-radius:999px;padding:7px 14px;font-weight:700;font-size:.85rem;cursor:pointer}.pf-chips button:hover{border-color:#15533a}
 [data-section="opportunities"],[data-section="resume"],[data-section="contact"],[data-section="links"],[data-section="share"]{scroll-margin-top:70px}
 
-#dash-home{grid-template-columns:minmax(0,1fr)!important;min-width:0}#dash-home>*,.home-grid>*{min-width:0;max-width:100%}.dashboard-main{min-width:0}.sd-link{min-width:0}
+html,body{overflow-x:clip}#dash-home{grid-template-columns:minmax(0,1fr)!important;min-width:0}#dash-home>*,.home-grid>*{min-width:0;max-width:100%}.dashboard-main{min-width:0}.sd-link{min-width:0}
 .pe2 [hidden],.sd-share [hidden],.sd-tabs [hidden],.sd-bell [hidden]{display:none!important}
 .rec-add{margin-top:16px}.rec-add>summary{list-style:none;display:inline-flex;cursor:pointer}.rec-add>summary::-webkit-details-marker{display:none}.rec-add[open]>summary{margin-bottom:14px}
 
@@ -142,7 +142,7 @@ textarea{field-sizing:content}
 <div class="notification-list" id="notificationList"></div><div class="inline-empty" id="notificationEmpty"><strong>You’re all caught up.</strong><br>You’ll hear here when an employer connects with you, wants an interview, or sends an offer, and when a new career fair is posted.</div>
 </section>
 
-<nav class="pf-chips" hidden aria-label="Profile sections"><button type="button" data-jump="profile">About</button><button type="button" data-jump="opportunities">Career interests</button><button type="button" data-jump="resume">Résumé</button><button type="button" data-jump="contact">Contact</button><button type="button" data-jump="links">Links</button><button type="button" data-jump="share">Share</button></nav>
+<nav class="pf-chips" hidden aria-label="Profile sections"><button type="button" data-jump="profile">About</button><button type="button" data-jump="opportunities">Career interests</button><button type="button" data-jump="contact">Contact</button><button type="button" data-jump="resume">Résumé</button><button type="button" data-jump="links">Links</button><button type="button" data-jump="share">Share</button></nav>
 <section class="dashboard-section card" data-section="profile" hidden id="dash-profile">
 <div class="section-head"><div><h2>Basic Profile</h2><p class="subtle">Your academic and professional introduction.</p></div></div>
 <div class="profile-photo-editor pe2"><div class="pe2-avatar"><img id="avatarPreview" class="avatar-preview" alt="Profile photo preview" hidden><span id="avatarInitials" aria-hidden="true"></span></div><div class="pe2-body"><h3>Profile photo</h3><p class="subtle">A clear, friendly headshot helps recruiters remember you. JPG, PNG or WebP, up to 5 MB.</p><input id="avatarFile" type="file" accept="image/jpeg,image/png,image/webp" hidden><div class="pe2-actions"><button id="choosePhoto" class="btn btn-primary" type="button">Upload photo</button><button id="deleteAvatar" class="btn btn-secondary" type="button" hidden>Remove</button><button id="uploadAvatar" type="button" hidden>Upload</button></div><label class="pe2-toggle"><input id="avatarPublic" type="checkbox"><span>Show photo on my public profile</span></label></div></div>
@@ -187,7 +187,7 @@ textarea{field-sizing:content}
 <p class="help">PDF only. Recruiters can open it with one tap from your profile.</p>
 </section>
 <section class="dashboard-section card" data-section="links" hidden="" id="dash-links">
-<div class="section-head"><div><h2>Professional &amp; Social Links</h2><p class="subtle">Add LinkedIn, Instagram, GitHub, a portfolio, or any other link you want to share.</p></div><button class="btn btn-secondary" id="addLinkBtn" type="button">+ Add Link</button></div>
+<div class="section-head"><div><h2>Professional &amp; Social Links</h2><p class="subtle">Add LinkedIn, Instagram, GitHub, a portfolio, or any other link you want to share.</p></div><button class="btn btn-secondary" id="addLinkBtn" type="button" style="white-space:nowrap">+ Add Link</button></div>
 <div class="item-list" id="linksList"></div>
 <div class="inline-empty" id="linksEmpty">No links added yet.</div>
 </section>
@@ -1839,9 +1839,9 @@ textarea{field-sizing:content}
     document.getElementById('logoutBtn').addEventListener('click', async () => { await tapid.client.auth.signOut(); window.location.replace('login.html'); });
     init();
   </script>
-  <script src="student-pipeline.js?v=20261208-s6"></script>
+  <script src="student-pipeline.js?v=20261209-s7"></script>
   <script src="wallet.js?v=20261208-w1"></script>
-  <script src="student-opportunities.js?v=20261209-o5"></script>
+  <script src="student-opportunities.js?v=20261209-o6"></script>
 
 <nav class="sd-tabs" aria-label="Main">
 <button type="button" data-jump="home" data-tab="home"><i class="fa-solid fa-house"></i><span>Home</span></button>
