@@ -30,17 +30,18 @@
   const root = document.createElement('div'); root.id = 'cand'; sec.insertBefore(root, legacy);
   root.innerHTML = `
   <div id="candFilterUi">
+    <div class="cand-fairs" id="candFairs" role="tablist" aria-label="Where you met"></div>
     <div class="cand-searchrow"><label class="candidate-search-wrap"><i class="fa-solid fa-magnifying-glass"></i><input id="candQ" type="search" placeholder="Search name, major, skill, role or note"></label><button type="button" class="cand-filter-toggle" id="candFilterToggle"><i class="fa-solid fa-sliders"></i> <span>Filters</span></button><button type="button" class="cand-ask" id="candAskBtn"><i class="fa-solid fa-wand-magic-sparkles"></i> <span>Find best fit</span></button></div>
     <div class="cand-stages" id="candStages" role="tablist"></div>
     <div class="cand-filters cand-basic">
-      <select data-f="fair"><option value="">All fairs</option></select>
+      <select data-f="fair" hidden style="display:none"><option value="">All fairs</option></select>
       <select data-f="major"><option value="">All majors</option></select>
       <select data-f="year"><option value="">All grad years</option></select>
+      <select data-f="rating"><option value="">Any rating</option><option value="strong">Strong</option><option value="maybe">Maybe</option><option value="not_fit">Not a fit</option><option value="none">Not rated</option></select>
       <button type="button" class="cand-more-btn" id="candMoreBtn">More filters</button>
       <button type="button" class="linkish cand-clear" id="candClear" hidden>Clear all</button>
     </div>
     <div class="cand-filters cand-more" id="candMore" hidden>
-      <select data-f="rating"><option value="">Any rating</option><option value="strong">Strong</option><option value="maybe">Maybe</option><option value="not_fit">Not a fit</option><option value="none">Not rated</option></select>
       <select data-f="type"><option value="">Looking for: any</option><option>Internship</option><option>Full-time</option><option>Co-op</option><option>Part-time</option></select>
       <label class="cand-inline">Available by <input type="month" data-f="startBy"></label>
       <select data-f="relocate"><option value="">Relocation: any</option><option value="yes">Open to relocating</option></select>
@@ -104,6 +105,7 @@
     const p = P(c), f = F(c), x = st.f;
     if (x.fair && fairOf(c) !== x.fair) return false;
     if (x.stage && colOf(c.candidate_status) !== x.stage) return false;
+    if (!x.stage && !st.withClosed && colOf(c.candidate_status) === 'passed') return false;
     if (x.rating && (x.rating === 'none' ? c.rating : c.rating !== x.rating)) return false;
     if (x.type && !(f.opportunity_types || []).some(t => t.toLowerCase() === x.type.toLowerCase())) return false;
     if (x.major && p.major !== x.major) return false;
@@ -171,14 +173,27 @@
         <span class="cand-src"><small title="${e(src)}">${e(src)}</small><small>${e(when)}</small></span>
         <span class="cand-stage s-${stage}">${e(STAGE_LABEL[stage])}</span>
         <i class="fa-solid fa-chevron-right cand-go"></i>
-      </button>${(nx => nx ? `<button type="button" class="cand-next" data-hire="${nx[0]}" data-id="${c.id}">${nx[1]}</button>` : '')(window.tapidHiringNext ? window.tapidHiringNext(c) : null)}</div>`;
+      </button>${(nx => nx ? `<button type="button" class="cand-next" data-hire="${nx[0]}" data-id="${c.id}">${nx[1]}</button>` : '')(window.tapidHiringNext ? window.tapidHiringNext(c) : null)}${stage === 'passed' ? `<button type="button" class="cand-next" data-reopen="${c.id}">Reopen</button>` : stage === 'hired' ? '' : `<button type="button" class="cand-x" data-quickpass="${c.id}" title="Not moving forward" aria-label="Not moving forward with ${e(nameOf(c))}"><i class="fa-solid fa-xmark"></i></button>`}</div>`;
   }
   function renderStages() {
-    const keep = st.f.stage; st.f.stage = '';
-    const base = onePerStudent(connections.filter(matches)); st.f.stage = keep;
+    const keep = st.f.stage; st.f.stage = ''; st.withClosed = true;
+    const base = onePerStudent(connections.filter(matches)); st.f.stage = keep; st.withClosed = false;
     const n = k => base.filter(c => colOf(c.candidate_status) === k).length;
-    const tabs = [['', 'All', base.length], ...COLS.map(([k, l]) => [k, l, n(k)]).filter(([k, , v]) => v || k === keep)];
-    $c('candStages').innerHTML = tabs.map(([k, l, v]) => `<button type="button" role="tab" data-stage="${k}" class="${(keep || '') === k ? 'on' : ''}">${e(l)} <b>${v}</b></button>`).join('');
+    st.closedCount = n('passed');
+    const tabs = [['', 'All', base.length - st.closedCount], ...COLS.map(([k, l]) => [k, l, n(k)]).filter(([k, , v]) => v || k === keep)];
+    $c('candStages').innerHTML = tabs.map(([k, l, v]) => `<button type="button" role="tab" data-stage="${k}" class="${(keep || '') === k ? 'on' : ''}">${e(l)} <b class="${k === 'connected' && v ? 'hot' : ''}">${v}</b></button>`).join('');
+  }
+  // Where you met comes first: one tab per fair or event, newest first, then everyone.
+  function renderFairs() {
+    const latest = new Map();
+    connections.forEach(c => { const f = fairOf(c), t = new Date(c.connected_at).getTime(); if (!latest.has(f) || t > latest.get(f)) latest.set(f, t); });
+    const fairs = [...latest.keys()].sort((a, b) => (a === 'Direct connection') - (b === 'Direct connection') || latest.get(b) - latest.get(a));
+    if (!st.fairInit && connections.length) { st.fairInit = true; if (fairs.length > 1 && !st.f.fair) st.f.fair = fairs[0]; }
+    const inPlay = list => new Set(list.filter(c => colOf(c.candidate_status) !== 'passed').map(c => c.student_user_id)).size;
+    const tabs = fairs.length > 1 ? [...fairs.map(f => [f, f === 'Direct connection' ? 'Direct connections' : f, inPlay(connections.filter(c => fairOf(c) === f))]), ['', 'All candidates', inPlay(connections)]] : [];
+    const box = $c('candFairs'); box.hidden = !tabs.length;
+    box.innerHTML = tabs.map(([k, l, v]) => `<button type="button" role="tab" data-fair="${e(k)}" class="${(st.f.fair || '') === k ? 'on' : ''}" aria-selected="${(st.f.fair || '') === k}">${e(l)}<b>${v}</b></button>`).join('');
+    const sel = root.querySelector('[data-f=fair]'); if (sel) sel.value = st.f.fair || '';
   }
   function fairSummary(list) {
     const box = $c('candFair');
@@ -191,6 +206,7 @@
   }
   function render() {
     if (st.mode !== 'filter') return;
+    renderFairs();
     const list = visible();
     [...st.selected].forEach(id => { if (!connections.some(c => c.id === id)) st.selected.delete(id); });
     { const rc = document.getElementById('studentBadge'); if (rc) rc.textContent = String(studentTotal()); const hu = document.getElementById('homeUpcoming'); if (hu) { hu.textContent = String(studentTotal()); const lab = hu.nextElementSibling; if (lab) lab.textContent = studentTotal() === 1 ? 'Candidate' : 'Candidates'; } }
@@ -198,7 +214,8 @@
     $c('candAll').checked = list.length > 0 && list.every(c => st.selected.has(c.id));
     $c('candBulk').hidden = !st.selected.size; $c('candSelCount').textContent = `${st.selected.size} selected`;
     fairSummary(list); renderStages();
-    $c('candClear').hidden = !(Object.entries(st.f).some(([k, v]) => k !== 'stage' && v) || st.q);
+    { const hint = $c('candClosedHint'); if (hint) hint.remove(); }
+    $c('candClear').hidden = !(Object.entries(st.f).some(([k, v]) => k !== 'stage' && k !== 'fair' && v) || st.q);
     const active = Object.values(st.f).filter(Boolean).length + (st.q ? 1 : 0);
     { const n = Object.values(st.f).filter(Boolean).length; $c('candFilterToggle').querySelector('span').textContent = n ? `Filters (${n})` : 'Filters'; }
     $c('candMoreBtn').textContent = $c('candMore').hidden ? `More filters${countMore() ? ` (${countMore()})` : ''}` : 'Fewer filters';
@@ -211,6 +228,7 @@
     $c('candBoardWrap').hidden = true; $c('candList').hidden = false;
     $c('candList').innerHTML = list.length ? list.map(row).join('') : `<div class="inline-empty">${connections.length ? (active ? 'No students match these filters. <button type="button" class="linkish" id="candReset">Clear filters</button>' : 'No students yet.') : 'No students yet. Save students from their TapID profile at a fair, or accept their requests.'}</div>`;
     const reset = $c('candReset'); if (reset) reset.onclick = clearFilters;
+    if (!st.f.stage && st.closedCount) $c('candList').insertAdjacentHTML('beforeend', `<div id="candClosedHint" class="cand-closed-hint"><button type="button" class="linkish" data-stage-jump="passed">Show closed (${st.closedCount})</button></div>`);
   }
   function countMore() { return ['rating', 'type', 'startBy', 'relocate', 'location', 'gpa', 'auth', 'owner', 'fav'].filter(k => st.f[k]).length; }
   function clearFilters() { st.f = {}; st.q = ''; root.querySelectorAll('[data-f]').forEach(el => el.type === 'checkbox' ? (el.checked = false) : (el.value = '')); $c('candQ').value = ''; render(); }
@@ -220,12 +238,35 @@
   root.querySelectorAll('[data-f]').forEach(el => el.addEventListener(el.tagName === 'INPUT' && el.type === 'text' ? 'input' : 'change', () => { st.f[el.dataset.f] = el.type === 'checkbox' ? el.checked : el.value; render(); }));
   $c('candFilterToggle').onclick = () => { root.classList.toggle('show-filters'); };
   $c('candStages').addEventListener('click', ev => { const b = ev.target.closest('[data-stage]'); if (!b) return; st.f.stage = b.dataset.stage; render(); });
-  $c('candClear').onclick = () => { const keep = st.f.stage; clearFilters(); st.f.stage = keep; render(); };
+  $c('candClear').onclick = () => { const keep = st.f.stage, kf = st.f.fair; clearFilters(); st.f.stage = keep; st.f.fair = kf; render(); };
   $c('candAskBtn').onclick = () => setMode('describe');
   $c('candMoreBtn').onclick = () => { $c('candMore').hidden = !$c('candMore').hidden; render(); };
   $c('candSort').onchange = ev => { st.sort = ev.target.value; render(); };
   root.querySelectorAll('[data-view]').forEach(b => b.onclick = () => { st.view = b.dataset.view; root.querySelectorAll('[data-view]').forEach(x => x.classList.toggle('on', x === b)); render(); });
+  $c('candFairs').addEventListener('click', ev => { const b = ev.target.closest('[data-fair]'); if (!b) return; st.f.fair = b.dataset.fair; st.selected.clear(); render(); });
+  let toastTimer;
+  function toast(text, undo) {
+    let t = document.getElementById('candToast');
+    if (!t) { t = document.createElement('div'); t.id = 'candToast'; t.className = 'cand-toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+    t.innerHTML = `<span>${e(text)}</span>${undo ? '<button type="button">Undo</button>' : ''}`; t.hidden = false;
+    if (undo) t.querySelector('button').onclick = async () => { t.hidden = true; try { await undo(); } catch (x) { toast(x.message || 'Could not undo.'); } };
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 8000);
+  }
+  async function quickPass(c, btn) {
+    const stage = colOf(c.candidate_status), name = nameOf(c);
+    // Later stages get the reason prompt; early ones are one click with Undo.
+    if ((stage === 'interview' && c.candidate_status === 'interview') || stage === 'offer') { if (window.tapidHiring) window.tapidHiring.open('pass', { id: c.id, name }); return; }
+    const prev = c.candidate_status === 'follow_up' ? 'connected' : c.candidate_status;
+    btn.disabled = true;
+    try {
+      await act(c, 'pass', { reason: 'Removed from the list' }); await refresh();
+      toast(`${name} moved to Closed.`, async () => { await act(c, 'move', { stage: prev, reason: 'Undo' }); await refresh(); });
+    } catch (x) { btn.disabled = false; toast(x.message || 'Could not update.'); }
+  }
   $c('candList').addEventListener('click', ev => {
+    const j = ev.target.closest('[data-stage-jump]'); if (j) { st.f.stage = j.dataset.stageJump; render(); return; }
+    const q = ev.target.closest('[data-quickpass]'); if (q) { const c = connections.find(x => x.id === Number(q.dataset.quickpass)); if (c) quickPass(c, q); return; }
+    const ro = ev.target.closest('[data-reopen]'); if (ro) { const c = connections.find(x => x.id === Number(ro.dataset.reopen)); if (c) { ro.disabled = true; act(c, 'move', { stage: 'connected', reason: 'Reopened' }).then(() => refresh()).then(() => toast(`${nameOf(c)} is back in New.`)).catch(x => { ro.disabled = false; toast(x.message || 'Could not reopen.'); }); } return; }
     const s = ev.target.closest('[data-sel]'); if (s) { const id = Number(s.dataset.sel); s.checked ? st.selected.add(id) : st.selected.delete(id); render(); return; }
     const o = ev.target.closest('[data-open]'); if (o) { const c = connections.find(x => x.id === Number(o.dataset.open)); if (c) openCandidate(c); }
   });
@@ -350,6 +391,12 @@
   css.textContent = `
   #cand [hidden]{display:none!important}
   .cand-ask{flex:none;display:inline-flex;align-items:center;gap:8px;border:0;border-radius:12px;padding:0 16px;font-weight:800;background:#15533a;color:#fff;cursor:pointer}.cand-ask:hover{background:#1d6a4a}
+  .cand-fairs{display:flex;gap:8px;overflow-x:auto;margin:0 0 14px;scrollbar-width:none}.cand-fairs button{flex:none;display:flex;align-items:center;gap:8px;border:1px solid #dfe5e1;background:#fff;border-radius:12px;padding:10px 14px;font-weight:800;color:#33453b;cursor:pointer}.cand-fairs button.on{background:#15533a;border-color:#15533a;color:#fff}
+  .cand-fairs b,.cand-stages button b{min-width:20px;height:20px;padding:0 6px;display:inline-grid;place-items:center;border-radius:999px;font-size:.72rem;font-weight:800;line-height:1}.cand-fairs b{background:#e7f1ea;color:#15533a}.cand-fairs button.on b{background:#fff;color:#15533a}
+  .cand-stages button b.hot{background:#e5372b!important;color:#fff!important}
+  .cand-x{flex:none;align-self:center;margin-right:10px;width:32px;height:32px;border-radius:50%;border:1px solid #dfe5e1;background:#fff;color:#7a8a80;cursor:pointer}.cand-x:hover{background:#fdeee4;border-color:#e9b9a0;color:#9a3412}
+  .cand-closed-hint{text-align:center;padding:10px}
+  .cand-toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;background:#17211d;color:#fff;border-radius:999px;padding:10px 16px;display:flex;gap:14px;align-items:center;font-size:.9rem;box-shadow:0 6px 24px rgba(0,0,0,.22)}.cand-toast[hidden]{display:none}.cand-toast button{border:0;background:none;color:#ffe08a;font-weight:800;cursor:pointer;padding:0}
   .cand-stages{display:flex;gap:4px;overflow-x:auto;margin:14px 0 2px;border-bottom:1px solid #e3e8e0;scrollbar-width:none}.cand-stages button{flex:none;border:0;background:none;padding:9px 12px 10px;font-weight:800;color:#5d6f65;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}.cand-stages button b{margin-left:4px;font-size:.74rem;padding:1px 7px;border-radius:999px;background:#eef2ec;color:#4c5e55}.cand-stages button.on{color:#15533a;border-bottom-color:#15533a}.cand-stages button.on b{background:#15533a;color:#fff}
   .cand-basic select{flex:0 1 190px!important}.cand-clear{align-self:center;font-weight:800;margin-left:4px}
   .cand-ask-head{display:grid;gap:4px;margin-bottom:12px}.cand-ask-head .linkish{justify-self:start;font-weight:800}.cand-ask-head p{margin:0}
