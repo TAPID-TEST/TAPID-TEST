@@ -2520,4 +2520,5 @@ body.landing-page .assembly-light{background:linear-gradient(110deg,transparent 
 /* Messages: the conversation never runs off the side */
 .messaging-layout{grid-template-columns:minmax(180px,260px) minmax(0,1fr)!important}
 .message-thread-panel{min-width:0}
+@media (min-width:761px) and (max-width:1000px){.messaging-layout .conversation-list{max-height:330px;overflow-y:auto;padding-right:4px}}
 @media (max-width:1000px){.messaging-layout{grid-template-columns:minmax(0,1fr)!important}}
