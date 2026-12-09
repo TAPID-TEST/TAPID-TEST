@@ -76,7 +76,7 @@
       <div id="spTodo"></div>
       ${list.length ? `<div class="sp-sub">Employers you're connected with</div><div class="sp-list">${list.slice(0, 6).map(r => {
         const cls = r.status_label === 'Offer received' ? 'offer' : r.status_label === 'Offer accepted' ? 'ok' : '';
-        return `<div class="sp-item"><span><strong>${e(r.company_name)}</strong><br><small>${e(r._met.join(' · '))} · ${e(day(r.connected_at))}</small></span><span class="sp-badge ${cls}" data-conn="${r.id}" data-co="${e(r.company_name)}">${e(r.status_label)}</span></div>`;
+        return `<div class="sp-item"><span><strong>${e(r.company_name)}</strong><br><small>${e(r._met.join(' · '))} · ${r.last_activity_at && day(r.last_activity_at) !== day(r.connected_at) ? 'Last update ' + e(day(r.last_activity_at)) : 'Connected ' + e(day(r.connected_at))}</small></span><span class="sp-badge ${cls}" data-conn="${r.id}" data-co="${e(r.company_name)}">${e(r.status_label)}</span></div>`;
       }).join('')}</div>${list.length > 6 ? `<button type="button" class="text-action sp-more" data-jump="connections">See all ${list.length} employers <i class="fa-solid fa-arrow-right"></i></button>` : ''}`
       : `<div class="sp-empty"><p>No employer connections yet. When a recruiter taps your card or accepts your request, they show up here with where things stand.</p><button type="button" class="btn btn-secondary" data-jump="career-fairs">See employers at the next fair</button></div>`}`;
     card.querySelectorAll('[data-offer]').forEach(box => box.querySelectorAll('[data-resp]').forEach(b => b.onclick = async () => {
