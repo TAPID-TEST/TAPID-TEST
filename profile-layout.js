@@ -58,9 +58,9 @@
     if(factsList){if(!opp||opp.hidden){opp=document.createElement('section');opp.className='card public-section';opp.id='ppLooking';opp.innerHTML='<h2></h2>';}opp.querySelector('h2').after(factsList);opp.hidden=false;}
     if(opp&&!opp.hidden)main.appendChild(opp);
     /* Experience and projects: every entry in the student's order; each opens to read more. */
-    [['experiencesSection','Experience'],['projectsSection','Projects']].forEach(([id,label])=>{const sec=$(id);if(sec&&!sec.hidden){const h=sec.querySelector('h2');if(h)h.textContent=label;main.appendChild(sec);}});
+    [['experiencesSection','Experience'],['skillsSection',null],['projectsSection','Projects']].forEach(([id,label])=>{const sec=$(id);if(sec&&!sec.hidden){const h=sec.querySelector('h2');if(h&&label)h.textContent=label;main.appendChild(sec);}});
     ['featuredExperienceSection','featuredProjectSection'].forEach(id=>$(id)?.classList.add('pp-gone'));
-    ['skillsSection','organizationsSection','certificationsSection','recommendationsSection'].forEach(id=>{const el=$(id);if(el&&!el.hidden)main.appendChild(el);});
+    ['organizationsSection','certificationsSection','recommendationsSection'].forEach(id=>{const el=$(id);if(el&&!el.hidden)main.appendChild(el);});
     if(opp){const h=opp.querySelector('h2');if(h)h.textContent='What I’m looking for';}
     const org=$('organizationsSection');if(org){const h=org.querySelector('h2');if(h)h.textContent='Leadership & involvement';}
     content.querySelector('.public-portfolio-grid')?.classList.add('pp-gone');
