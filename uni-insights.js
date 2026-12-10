@@ -1,41 +1,46 @@
 /* TapID university Insights: what separates students who land interviews, organized by when career
    services can step in (before / at / after the fair, over four years), each tied to a program.
-   Currently SAMPLE data (clearly labeled); the same layout will read from the automatic recalculation. */
+   Real data from university_insight_factors; a finding is hidden until 5+ students are in each group. */
 (function () {
   'use strict';
   const { $, esc } = UW;
-  const SAMPLE = true;
-  // [factor, with, withTotal, without, withoutTotal, confidence, what to tell students]
-  const STAGES = [
-    { key: 'before', name: 'Before the fair', sub: 'Getting ready', icon: 'fa-file-lines', program: 'Résumé clinic · profile check-ins', rows: [
-      ['Uploaded a résumé to TapID', 14, 20, 14, 38, 'l', 'Upload a résumé before every fair; recruiters open it right after tapping.'],
-      ['Profile 80%+ complete', 19, 29, 12, 31, 'l', 'Fill in experience, projects and skills so recruiters have something to remember you by.']] },
-    { key: 'at', name: 'At the fair', sub: 'Making connections', icon: 'fa-people-group', program: 'Fair prep workshop', rows: [
-      ['Talked to 4+ employers', 15, 20, 14, 39, 's', 'Plan 4–6 booths before the fair. The benefit levels off after about six.'],
-      ['Connected in the first hour', 10, 18, 12, 28, 'e', 'Arrive early, while recruiters are fresh and lines are short.']] },
-    { key: 'after', name: 'After the fair', sub: 'Following up', icon: 'fa-reply', program: 'Follow-up workshop · reminder emails', rows: [
-      ['Replied to employers within a day', 18, 23, 9, 28, 's', 'Turn on notifications and answer employer messages the same day.'],
-      ['Connection request included a note', 10, 14, 7, 18, 'l', 'When requesting to connect, add one line reminding them where you met.']] },
-    { key: 'years', name: 'Over four years', sub: 'Building experience', icon: 'fa-road', program: 'Four-year career guide · Freshman Focus', rows: [
-      ['Had an internship', 24, 30, 9, 29, 's', 'Start the internship search in sophomore year; it is the strongest single signal.'],
-      ['First career fair by sophomore year', 13, 18, 15, 40, 'l', 'Go to a fair in your first or second year, even just to practice.'],
-      ['Holds a leadership role', 21, 32, 10, 27, 's', 'Take on one leadership role in a club or project team by junior year.']] }
+  // key -> [finding, what to tell students]. Numbers come from university_insight_factors (real data).
+  const DEFS = {
+    resume: ['Uploaded a résumé before connecting', 'Upload a résumé before every fair; recruiters open it right after tapping.'],
+    profile: ['Finished 8+ of 9 profile steps', 'Finish the setup checklist so recruiters have something to remember you by.'],
+    four: ['Talked to 4+ employers at one fair', 'Plan 4–6 booths before the fair.'],
+    hour: ['Connected in the first hour', 'Arrive early, while recruiters are fresh and lines are short.'],
+    twofairs: ['Attended 2+ fairs', 'Come back each term; recruiters remember repeat faces.'],
+    reply: ['Replied to employers within a day', 'Turn on notifications and answer employer messages the same day.'],
+    note: ['Connection request included a note', 'When requesting to connect, add one line reminding them where you met.'],
+    request: ['Sent a connection request', 'Reach out to employers you missed at the fair.'],
+    intern: ['Had an internship', 'Start the internship search in sophomore year.'],
+    work: ['Has any work experience', 'List part-time and campus jobs; they count.'],
+    early: ['First career fair by sophomore year', 'Go to a fair in your first or second year, even just to practice.'],
+    leader: ['Holds a leadership role', 'Take on one leadership role in a club or project team by junior year.'],
+    projects: ['Shows 2+ projects', 'Add class and club projects with what you did and what came of it.'],
+    cert: ['Has a certification', 'Add certifications such as EIT, OSHA or software credentials.'],
+    photo: ['Has a profile photo', 'Add a clear headshot.'],
+    links: ['Added links (LinkedIn, portfolio)', 'Add LinkedIn or a portfolio link.']
+  };
+  const STAGE_DEFS = [
+    { key: 'before', name: 'Before the fair', sub: 'Getting ready', icon: 'fa-file-lines', program: 'Résumé clinic · profile check-ins', keys: ['resume', 'profile'] },
+    { key: 'at', name: 'At the fair', sub: 'Making connections', icon: 'fa-people-group', program: 'Fair prep workshop', keys: ['four', 'hour'] },
+    { key: 'after', name: 'After the fair', sub: 'Following up', icon: 'fa-reply', program: 'Follow-up workshop · reminder emails', keys: ['reply', 'note'] },
+    { key: 'years', name: 'Over four years', sub: 'Building experience', icon: 'fa-road', program: 'Four-year career guide · Freshman Focus', keys: ['intern', 'early', 'leader'] }
   ];
-  const ALL = [
-    ['Experience', [['Had an internship', 24, 30, 9, 29, 's'], ['Holds a leadership role', 21, 32, 10, 27, 's'], ['Shows 2+ projects', 17, 27, 13, 32, 'l'], ['Has a certification', 11, 18, 18, 41, 'l'], ['Has a recommendation letter', 6, 10, 23, 49, 'e'], ['Any work experience', 22, 42, 8, 17, 'n']]],
-    ['Follow-up', [['Replied to employers within a day', 18, 23, 9, 28, 's'], ['Connection request included a note', 10, 14, 7, 18, 'l'], ['Sent a connection request', 14, 24, 14, 36, 'l']]],
-    ['Career fair', [['Talked to 4+ employers', 15, 20, 14, 39, 's'], ['Attended 2+ fairs', 16, 25, 13, 34, 'l'], ['Connected in the first hour', 10, 18, 12, 28, 'e']]],
-    ['Timing', [['First career fair by sophomore year', 13, 18, 15, 40, 'l']]],
-    ['Profile', [['Uploaded a résumé', 14, 20, 14, 38, 'l'], ['Profile 80%+ complete', 19, 29, 12, 31, 'l'], ['Has a profile photo', 23, 39, 7, 19, 'l'], ['Added links (LinkedIn, portfolio)', 12, 21, 16, 37, 'e'], ['Wrote an About section', 25, 48, 5, 11, 'n'], ['Shows GPA', 12, 24, 17, 35, 'n'], ['Shows work authorization', 9, 18, 20, 41, 'n']]],
-    ['Preferences', [['Open to relocating', 16, 26, 14, 34, 'l'], ['Listed specific target roles', 17, 30, 13, 30, 'e']]]
-  ];
+  const ALL_DEFS = [['Experience', ['intern', 'leader', 'projects', 'cert', 'work']], ['Follow-up', ['reply', 'note', 'request']], ['Career fair', ['four', 'twofairs', 'hour']], ['Timing', ['early']], ['Profile', ['resume', 'profile', 'photo', 'links']]];
+  let F = null, loadedFor = null, loadErr = null;
+  // [finding, with interview, with total, without interview, without total, confidence, tell]; null when a group is too small to show
+  const mk = k => { const v = F && F.factors ? F.factors[k] : null; if (!v) return null; const L = (v[0] / v[1]) / (v[2] / v[3]), m = Math.min(v[1], v[3]); const c = (L >= 0.87 && L <= 1.15) ? 'n' : m >= 20 ? 's' : m >= 10 ? 'l' : 'e'; return [DEFS[k][0], v[0], v[1], v[2], v[3], c, DEFS[k][1]]; };
   const CONF = { s: 'Strong evidence', l: 'Likely', e: 'Early signal', n: 'No clear difference' };
   const CONF_TIP = { s: 'Enough students and a big enough gap that this is very unlikely to be chance', l: 'Probably real; will firm up with more students', e: 'Worth watching; not enough students yet to be sure', n: 'Students did about the same either way' };
   const pc = (a, b) => Math.round(100 * a / b);
   // "Had an internship" -> "had an internship"; "Profile 80%+ complete" -> "had a profile 80%+ complete"
-  const verb = name => { const n = name.charAt(0).toLowerCase() + name.slice(1); return /^(had|replied|talked|uploaded|connected|holds|sent|wrote|shows|added|attended|listed|open)/.test(n) ? n.replace(/^holds/, 'held').replace(/^shows/, 'showed').replace(/^open to/, 'were open to') : n.startsWith('first career fair') ? 'went to their ' + n : n.startsWith('connection request') ? 'sent a ' + n.replace('connection request included', 'connection request with') : 'had a ' + n; };
+  const verb = name => { const n = name.charAt(0).toLowerCase() + name.slice(1); return /^(had|has|finished|replied|talked|uploaded|connected|holds|sent|wrote|shows|added|attended|listed|open)/.test(n) ? n.replace(/^holds/, 'held').replace(/^has /, 'had ').replace(/^shows/, 'showed').replace(/^open to/, 'were open to') : n.startsWith('first career fair') ? 'went to their ' + n : n.startsWith('connection request') ? 'sent a ' + n.replace('connection request included', 'connection request with') : 'had a ' + n; };
   const lift = r => (r[1] / r[2]) / (r[3] / r[4]);
-  const fmtLift = r => r[5] === 'n' ? '—' : lift(r).toFixed(1) + '×';
+  const less = r => lift(r) < 1;
+  const fmtLift = r => { if (r[5] === 'n') return '—'; const L = less(r) ? 1 / lift(r) : lift(r); return isFinite(L) ? L.toFixed(1) + '×' : '—'; };
   const people = (a, b) => Array.from({ length: Math.min(b, 30) }, (_, k) => `<i class="fa-solid fa-user ${k < Math.round(a * Math.min(b, 30) / b) ? 'on' : ''}"></i>`).join('');
   let open = null, showAll = false;
 
@@ -69,21 +74,31 @@
   const row = (r, id, expandable) => `<div class="ui-r ${open === id ? 'open' : ''}" ${expandable ? `data-k="${id}"` : ''}>
       <span><span class="nm">${esc(r[0])}</span><span class="cf ${r[5]}" title="${CONF_TIP[r[5]]}">${CONF[r[5]]}</span></span>
       <span class="ui-cmp"><span class="ui-ln"><span class="lb">Did this</span><span class="ui-tr"><i style="width:${pc(r[1], r[2])}%"></i></span><b>${pc(r[1], r[2])}%</b></span><span class="ui-ln"><span class="lb">Didn't</span><span class="ui-tr base"><i style="width:${pc(r[3], r[4])}%"></i></span><span>${pc(r[3], r[4])}%</span></span></span>
-      <span class="ui-x ${r[5] === 'n' ? 'n' : ''}">${r[5] === 'n' ? 'Same' : `${fmtLift(r)}<small>more likely</small>`}</span>${expandable ? '<i class="fa-solid fa-chevron-right ui-chev"></i>' : '<span></span>'}</div>`;
+      <span class="ui-x ${r[5] === 'n' ? 'n' : ''}">${r[5] === 'n' ? 'Same' : `${fmtLift(r)}<small>${less(r) ? 'less likely' : 'more likely'}</small>`}</span>${expandable ? '<i class="fa-solid fa-chevron-right ui-chev"></i>' : '<span></span>'}</div>`;
 
+  const missing = k => `<div class="ui-r" style="cursor:default"><span><span class="nm">${esc(DEFS[k][0])}</span><span class="cf n">Not enough students yet</span></span><span class="ui-sub" style="grid-column:2 / -1">Shown once at least ${F?.min_group || 5} students did this and ${F?.min_group || 5} didn't.</span></div>`;
+  async function load() {
+    const all = UW.year === 'all', [a, b] = all ? [null, null] : UW.range();
+    const { data, error } = await tapid.client.rpc('university_insight_factors', { p_from: a ? a.toISOString() : null, p_to: b ? b.toISOString() : null });
+    loadErr = error ? (error.message || 'Insights could not be loaded.') : null; F = error ? null : data; loadedFor = UW.year;
+  }
   function render(body) {
-    const top = STAGES.flatMap(s => s.rows.map(r => ({ r, s }))).sort((a, b) => lift(b.r) - lift(a.r)).slice(0, 3);
-    body.innerHTML = `<p class="ui-intro">What students did that led to <b>interviews</b>. Each finding compares students who did something with students who didn't, and shows what share of each group got an interview.</p>`
-      + (SAMPLE ? '<div class="ui-sample"><i class="fa-solid fa-circle-info"></i>Sample data for demonstration. Real findings fill in automatically from your career fairs.</div>' : '')
-      + `<div class="ui-top">${top.map(({ r, s }) => `<div class="ui-tc"><span class="cat">${esc(s.name)}</span><div class="ui-lift">${fmtLift(r)}</div><strong>Students who ${esc(verb(r[0]))} were ${fmtLift(r)} more likely to get an interview</strong><span class="ui-sub">${pc(r[1], r[2])}% got one, vs ${pc(r[3], r[4])}% of students who didn't</span></div>`).join('')}</div>`
-      + `<div class="ui-stages">${STAGES.map((s, si) => `<section class="ui-stage"><div class="ui-sh"><i class="fa-solid ${s.icon}"></i><span><strong>${esc(s.name)}</strong><small>${esc(s.sub)}</small></span><span class="ui-key">Got an interview</span></div>
-        ${s.rows.map((r, ri) => { const id = `${s.key}-${ri}`; return row(r, id, true) + (open === id ? `<div class="ui-det"><div class="ui-pp"><span>Did this</span><span class="p">${people(r[1], r[2])}</span><span>${r[1]} of ${r[2]} got an interview</span></div><div class="ui-pp"><span>Didn't</span><span class="p">${people(r[3], r[4])}</span><span>${r[3]} of ${r[4]} got an interview</span></div><div class="ui-tell"><b>What to tell students:</b> ${esc(r[6])}</div></div>` : ''); }).join('')}
+    if (loadedFor !== UW.year) { body.innerHTML = '<div class="uw-empty">Working out the findings…</div>'; load().then(() => render(body)); return; }
+    if (loadErr || !F) { body.innerHTML = `<div class="uw-empty">${esc(loadErr || 'Insights could not be loaded.')}</div>`; return; }
+    const STAGES = STAGE_DEFS.map(s => ({ ...s, items: s.keys.map(k => ({ k, r: mk(k) })) }));
+    const shown = STAGES.flatMap(s => s.items.filter(x => x.r).map(x => ({ r: x.r, s })));
+    const top = shown.filter(x => x.r[5] !== 'n' && isFinite(lift(x.r)) && lift(x.r) > 1).sort((a, b) => lift(b.r) - lift(a.r)).slice(0, 3);
+    body.innerHTML = `<p class="ui-intro">What students who got <b>interviews</b> had in common. Each finding compares students who did something with students who didn't, and shows what share of each group got an interview.</p>`
+      + `<div class="ui-sample" style="background:#eef5ef;color:#1d5c37"><i class="fa-solid fa-circle-info"></i><span>Based on ${F.students} ${F.students === 1 ? 'student' : 'students'} with at least one employer connection in ${esc(UW.yearText())}; ${F.interviewed} got an interview. A finding appears once at least ${F.min_group} students are in each group. These show what goes together, not what causes it.</span></div>`
+      + (top.length ? `<div class="ui-top">${top.map(({ r, s }) => `<div class="ui-tc"><span class="cat">${esc(s.name)}</span><div class="ui-lift">${fmtLift(r)}</div><strong>Students who ${esc(verb(r[0]))} were ${fmtLift(r)} more likely to get an interview</strong><span class="ui-sub">${pc(r[1], r[2])}% got one, vs ${pc(r[3], r[4])}% of students who didn't</span></div>`).join('')}</div>` : '')
+      + `<div class="ui-stages">${STAGES.map(s => `<section class="ui-stage"><div class="ui-sh"><i class="fa-solid ${s.icon}"></i><span><strong>${esc(s.name)}</strong><small>${esc(s.sub)}</small></span><span class="ui-key">Got an interview</span></div>
+        ${s.items.map(({ k, r }) => { if (!r) return missing(k); const id = `${s.key}-${k}`; return row(r, id, true) + (open === id ? `<div class="ui-det"><div class="ui-pp"><span>Did this</span><span class="p">${people(r[1], r[2])}</span><span>${r[1]} of ${r[2]} got an interview</span></div><div class="ui-pp"><span>Didn't</span><span class="p">${people(r[3], r[4])}</span><span>${r[3]} of ${r[4]} got an interview</span></div><div class="ui-tell"><b>What to tell students:</b> ${esc(r[6])}</div></div>` : ''); }).join('')}
         <div class="ui-prog"><span>How Career Services can help</span><strong>${esc(s.program)}</strong></div></section>`).join('')}</div>`
       + `<div class="ui-all"><button type="button" class="ui-allbtn" id="uiAll">${showAll ? 'Hide' : 'See'} everything we measure <i class="fa-solid fa-chevron-${showAll ? 'up' : 'down'}"></i></button>
-        ${showAll ? ALL.map(([cat, rows]) => `<div class="ui-cat"><h3>${esc(cat)}</h3>${[...rows].sort((a, b) => (a[5] === 'n') - (b[5] === 'n') || lift(b) - lift(a)).map(r => row(r, '', false)).join('')}</div>`).join('') : ''}</div>`;
+        ${showAll ? ALL_DEFS.map(([cat, keys]) => { const have = keys.map(k => ({ k, r: mk(k) })); return `<div class="ui-cat"><h3>${esc(cat)}</h3>${have.filter(x => x.r).sort((a, b) => (a.r[5] === 'n') - (b.r[5] === 'n') || lift(b.r) - lift(a.r)).map(x => row(x.r, '', false)).join('')}${have.filter(x => !x.r).map(x => missing(x.k)).join('')}</div>`; }).join('') : ''}</div>`;
     body.querySelectorAll('[data-k]').forEach(el => el.onclick = () => { open = open === el.dataset.k ? null : el.dataset.k; render(body); });
     $('uiAll').onclick = () => { showAll = !showAll; render(body); };
   }
 
-  UW.start({ title: 'Insights', noYear: SAMPLE, actions: '<button type="button" class="btn btn-secondary" id="uwPrint"><i class="fa-solid fa-print"></i> Print / PDF</button>', render });
+  UW.start({ title: 'Insights', actions: '<button type="button" class="btn btn-secondary" id="uwPrint"><i class="fa-solid fa-print"></i> Print / PDF</button>', render });
 })();
