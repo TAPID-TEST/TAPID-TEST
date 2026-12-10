@@ -20,7 +20,7 @@
   function render(body, d) {
     const conns = d.connections.filter(c => inYear(c.at));
     const t = totals(conns);
-    const students = d.students.length, companies = d.companies.length;
+    const students = d.students.filter(s => !s.roster).length, companies = d.companies.length;
     const newStudents = d.students.filter(s => s.joined && Date.now() - new Date(s.joined) < 30 * 864e5).length;
     const fairsSorted = [...d.fairs].sort((a, b) => new Date(a.starts) - new Date(b.starts));
     const pastInYear = fairsSorted.filter(f => new Date(f.starts) <= new Date() && inYear(f.starts));
