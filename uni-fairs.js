@@ -43,7 +43,7 @@
       const isOpen = open === f.id;
       return `<div class="uw-card ${isOpen ? 'uf-open' : ''}" id="fair-${f.id}"><div class="uw-fair"><div><h3>${esc(f.name)}</h3><p>${esc(day(f.starts))}${f.location ? ' · ' + esc(f.location) : ''}${prev ? ` · vs ${esc(prev.name.replace(/ Career Fair/i, ''))}` : ''}</p></div>
         <button type="button" class="btn ${isOpen ? 'btn-secondary' : 'btn-primary'}" data-open="${f.id}">${isOpen ? 'Close report' : 'View report'}</button></div>
-        <div class="uw-fstats">${cell(t.companies.size, 'Employers', p?.companies.size)}${cell(t.students.size, 'Students', p?.students.size)}${cell(t.connections, 'Connections', p?.connections)}${cell(t.followRate, 'Followed up', p?.followRate, '%')}${cell(t.interviews, 'Interviews', p?.interviews)}${cell(t.offers, 'Offers', p?.offers)}${cell(t.accepted, 'Hires', p?.accepted)}</div>
+        <div class="uw-fstats">${cell(t.companies.size, 'Employers', p?.companies.size)}${cell(t.students.size, 'Students', p?.students.size)}${cell(t.connections, 'Connections', p?.connections)}${cell(t.followRate, 'Contacted in 7 days', p?.followRate, '%')}${cell(t.interviews, 'Interviews', p?.interviews)}${cell(t.offers, 'Offers', p?.offers)}${cell(t.accepted, 'Hires', p?.accepted)}</div>
         ${isOpen ? fairDetail(f, t) : ''}</div>`;
     }).join('');
     body.innerHTML = up + `<div class="uw-head" style="margin:22px 0 12px"><h2>Past fairs</h2></div>`
