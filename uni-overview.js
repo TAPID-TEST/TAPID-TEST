@@ -41,7 +41,7 @@
     const steps = [['Connections', t.connections], ['Contacted', t.contacted], ['Interviewed', t.interviews], ['Offers', t.offers], ['Hired', t.accepted]];
     const funnel = `<div class="uw-card"><div class="uw-head"><h2>Recruiting outcomes</h2></div>
       ${t.connections ? `<div class="uw-funnel">${steps.map(([l, n], i) => `${i ? `<div class="uw-conv">${pct(n, steps[i - 1][1])}% moved on</div>` : ''}<div class="uw-step"><b>${l}</b><div class="uw-track"><div class="uw-fill" style="width:${Math.max(pct(n, t.connections), n ? 2 : 0)}%"></div></div><em>${fmt(n)}</em></div>`).join('')}</div>`
-        : '<div class="uw-empty">No employer connections in this year yet.</div>'}</div>`;
+        : `<div class="uw-empty">${UW.year === 'all' ? 'No employer connections yet. They appear here as soon as students and employers connect.' : 'No employer connections in this year yet.'}</div>`}</div>`;
     const follow = `<div class="uw-card"><div class="uw-head"><h2>Employer follow-through</h2></div>
       <div class="uw-stat" title="${t.eligible ? `${t.onTime} of ${t.eligible} connections at least a week old` : ''}"><strong>${t.followRate == null ? '—' : t.followRate + '%'}</strong><span>Contacted within 7 days</span></div>
       <div class="uw-stat"><strong>${t.medianDays == null ? '—' : t.medianDays + (t.medianDays === 1 ? ' day' : ' days')}</strong><span>Typical time to contact</span></div>
@@ -63,7 +63,7 @@
         <div class="uw-fstats">${cell(ft.companies.size, 'Employers', pt?.companies.size)}${cell(ft.students.size, 'Students', pt?.students.size)}${cell(ft.connections, 'Connections', pt?.connections)}${cell(ft.followRate, 'Contacted in 7 days', pt?.followRate, '%')}${cell(ft.interviews, 'Interviews', pt?.interviews)}${cell(ft.offers, 'Offers', pt?.offers)}${cell(ft.accepted, 'Hires', pt?.accepted)}</div>
         ${next ? `<p class="uw-note">Next: <strong>${esc(next.name)}</strong> · ${esc(day(next.starts))}</p>` : ''}</div>`;
     } else {
-      fairCard = `<div class="uw-card"><div class="uw-head"><div><h2>Career fairs</h2><p>No career fair has happened in ${esc(yearText())} yet.</p></div><a class="uw-link" href="university-fairs.html">Career Fairs →</a></div>${next ? `<div class="uw-empty">Next: <strong>${esc(next.name)}</strong> · ${esc(day(next.starts))}</div>` : ''}</div>`;
+      fairCard = `<div class="uw-card"><div class="uw-head"><div><h2>Career fairs</h2><p>${UW.year === 'all' ? 'No career fair has happened yet.' : `No career fair has happened in ${esc(yearText())} yet.`}</p></div><a class="uw-link" href="university-fairs.html">Career Fairs →</a></div>${next ? `<div class="uw-empty">Next: <strong>${esc(next.name)}</strong> · ${esc(day(next.starts))}</div>` : ''}</div>`;
     }
 
     /* 4. leaders */
