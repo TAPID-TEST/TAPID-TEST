@@ -148,8 +148,9 @@
       <label>Location<input name="location" maxlength="120" placeholder="San Luis Obispo, CA"></label>
       <div class="hr-two"><label>Start date<input type="date" name="start_date"></label><label>Answer needed by<input type="date" name="deadline" min="${ymd(new Date())}"></label></div>
       <label>Offer letter <span class="hr-opt">(optional, PDF or photo, up to 10 MB)</span><input type="file" name="letter" accept="application/pdf,image/png,image/jpeg,image/webp"></label>
-      <label>Your message to ${c.first} <span class="hr-opt">(optional)</span><textarea name="note" maxlength="800" rows="3" placeholder="Write it the way you would in an email."></textarea></label><p class="hr-fine">TapID never writes a message for you. With no message, ${c.first} only sees that the step happened.</p>`,
+      <label>Your message to ${c.first}<textarea name="note" maxlength="800" rows="4" required placeholder="Write it the way you would in an email."></textarea></label><p class="hr-fine">An offer always goes with a message from you. TapID never writes one for you.</p>`,
       'Send offer', async f => {
+        if (f.note.value.trim().length < 2) { f.note.focus(); throw new Error(`Write a message to ${c.first} to go with the offer.`); }
         const file = f.letter.files[0]; let path = null;
         if (file) {
           if (file.size > 10 * 1024 * 1024) throw new Error('That file is larger than 10 MB.');
