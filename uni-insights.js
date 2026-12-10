@@ -30,7 +30,7 @@
     { key: 'years', name: 'Over four years', sub: 'Building experience', icon: 'fa-road', program: 'Four-year career guide · Freshman Focus', keys: ['intern', 'early', 'leader'] }
   ];
   const ALL_DEFS = [['Experience', ['intern', 'leader', 'projects', 'cert', 'work']], ['Follow-up', ['reply', 'note', 'request']], ['Career fair', ['four', 'twofairs', 'hour']], ['Timing', ['early']], ['Profile', ['resume', 'profile', 'photo', 'links']]];
-  let F = null, loadedFor = null, loadErr = null;
+  let F = null, X = null, loadedFor = null, loadErr = null;
   // [finding, with interview, with total, without interview, without total, confidence, tell]; null when a group is too small to show
   const mk = k => { const v = F && F.factors ? F.factors[k] : null; if (!v) return null; const L = (v[0] / v[1]) / (v[2] / v[3]), m = Math.min(v[1], v[3]); const c = (L >= 0.87 && L <= 1.15) ? 'n' : m >= 20 ? 's' : m >= 10 ? 'l' : 'e'; return [DEFS[k][0], v[0], v[1], v[2], v[3], c, DEFS[k][1]]; };
   const CONF = { s: 'Strong evidence', l: 'Likely', e: 'Early signal', n: 'No clear difference' };
@@ -77,6 +77,35 @@
       <span class="ui-x ${r[5] === 'n' ? 'n' : ''}">${r[5] === 'n' ? 'Same' : `${fmtLift(r)}<small>${less(r) ? 'less likely' : 'more likely'}</small>`}</span>${expandable ? '<i class="fa-solid fa-chevron-right ui-chev"></i>' : '<span></span>'}</div>`;
 
   const missing = k => `<div class="ui-r" style="cursor:default"><span><span class="nm">${esc(DEFS[k][0])}</span><span class="cf n">Not enough students yet</span></span><span class="ui-sub" style="grid-column:2 / -1">Shown once at least ${F?.min_group || 5} students did this and ${F?.min_group || 5} didn't.</span></div>`;
+  const G3 = 'cursor:default;grid-template-columns:150px minmax(0,1fr) 150px';
+  const bandRows = (list, min, what) => (list || []).map(b => b.n == null
+    ? `<div class="ui-r" style="${G3}"><span class="nm">${esc(b.band)}</span><span class="ui-sub">Shown once ${min} ${what} are in this group.</span><span></span></div>`
+    : `<div class="ui-r" style="${G3}"><span class="nm">${esc(b.band)}</span><span class="ui-tr" style="height:10px"><i style="width:${pc(b.iv, b.n)}%"></i></span><span style="text-align:right"><b style="color:var(--g);font-size:1.05rem">${pc(b.iv, b.n)}%</b> <span class="ui-sub">${b.iv} of ${b.n}</span></span></div>`).join('');
+  const card = (icon, title, sub, key, body, foot) => `<section class="ui-stage" style="margin-top:16px"><div class="ui-sh"><i class="fa-solid ${icon}"></i><span><strong>${title}</strong><small>${sub}</small></span>${key ? `<span class="ui-key">${key}</span>` : ''}</div>${body}${foot ? `<div class="ui-prog"><span>${foot[0]}</span><strong>${foot[1]}</strong></div>` : ''}</section>`;
+  const tbl = (heads, rows) => `<div style="overflow-x:auto"><table class="uw-table" style="width:100%;border-collapse:collapse;font-size:.9rem"><thead><tr>${heads.map((h, i) => `<th style="text-align:${i ? 'right' : 'left'};padding:10px 16px;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);border-bottom:1px solid #eef1ee">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((c, i) => `<td style="text-align:${i ? 'right' : 'left'};padding:10px 16px;border-bottom:1px solid #f0f3ef;${i ? '' : 'font-weight:700'}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  const share = (a, b) => b ? `${pc(a, b)}% <span class="ui-sub">${a}</span>` : '—';
+  function participationCard() {
+    if (!X || !(X.participation || []).length) return '';
+    const R = X.has_roster;
+    const rows = X.participation.map(p => [esc(p.college), R ? fmtN(p.roster) : null, R ? share(p.joined, p.total) : fmtN(p.joined), share(p.card, R ? p.total : p.joined), share(p.connected, R ? p.total : p.joined)].filter(c => c !== null));
+    return card('fa-building-columns', 'Participation by college', R ? 'Of the students on your roster, how many joined, activated a card and connected with an employer' : 'Students on TapID, and how many activated a card and connected with an employer', '',
+      tbl(R ? ['College', 'On roster', 'Joined TapID', 'Card activated', 'Connected'] : ['College', 'On TapID', 'Card activated', 'Connected'], rows),
+      R ? null : ['To see reach', 'Import your student roster under Administration. Each college will then show what share of its students joined.']);
+  }
+  const fmtN = n => Number(n || 0).toLocaleString();
+  function boothCard() { return X && X.booths ? card('fa-people-group', 'Employers talked to at one fair', 'Counted at each student’s busiest fair', 'Got an interview', bandRows(X.booths, X.min_group, 'students'), ['How Career Services can help', 'Fair prep workshop: plan which booths to visit']) : ''; }
+  function followCard() { return X && X.followup ? card('fa-stopwatch', 'How fast the employer followed up', 'Connections at least a week old, by when the employer first made contact', 'Led to an interview', bandRows(X.followup, X.min_group, 'connections'), ['What this is for', 'Shows whether quick employer follow-up goes with more interviews, and which employers to nudge. See follow-through by employer on the Employers page.']) : ''; }
+  function majorsCard() {
+    if (!X || !(X.majors || []).length) return '';
+    return card('fa-scale-balanced', 'Students and employers by major', 'Where there are students but few employers recruiting them', '',
+      tbl(['Major', 'Students', 'Connected', 'Employers recruiting'], X.majors.map(m => [esc(m.major), fmtN(m.students), share(m.connected, m.students), m.employers ? fmtN(m.employers) : '<span style="color:#b4442f;font-weight:700">None</span>'])),
+      ['How to read this', 'Employers recruiting comes from the majors each employer lists on its company profile.']);
+  }
+  function payCard() {
+    if (!X || !(X.pay || []).length) return '';
+    return card('fa-dollar-sign', 'Offered salary by college', 'Average yearly salary on offers sent through TapID', '',
+      tbl(['College', 'Offers with salary', 'Average'], X.pay.map(p => [esc(p.college), p.offers == null ? '<span class="ui-sub">Fewer than ' + X.min_group + '</span>' : fmtN(p.offers), p.avg == null ? '<span class="ui-sub">Shown at ' + X.min_group + ' offers</span>' : '$' + fmtN(p.avg)])), null);
+  }
   function gpaCard() {
     const g = F.gpa || [], rep = F.gpa_reported || 0, min = F.min_group || 5;
     const rows = g.map(b => b.n == null
@@ -89,7 +118,10 @@
   async function load() {
     const all = UW.year === 'all', [a, b] = all ? [null, null] : UW.range();
     const { data, error } = await tapid.client.rpc('university_insight_factors', { p_from: a ? a.toISOString() : null, p_to: b ? b.toISOString() : null });
-    loadErr = error ? (error.message || 'Insights could not be loaded.') : null; F = error ? null : data; loadedFor = UW.year;
+    loadErr = error ? (error.message || 'Insights could not be loaded.') : null; F = error ? null : data;
+    X = null;
+    if (!error) { try { const x = await tapid.client.rpc('university_insight_extras', { p_from: a ? a.toISOString() : null, p_to: b ? b.toISOString() : null }); if (!x.error) X = x.data; } catch (_) { } }
+    loadedFor = UW.year;
   }
   function render(body) {
     if (loadedFor !== UW.year) { body.innerHTML = '<div class="uw-empty">Working out the findings…</div>'; load().then(() => render(body)); return; }
@@ -100,10 +132,13 @@
     body.innerHTML = `<p class="ui-intro">What students who got <b>interviews</b> had in common. Each finding compares students who did something with students who didn't, and shows what share of each group got an interview.</p>`
       + `<div class="ui-sample" style="background:#eef5ef;color:#1d5c37"><i class="fa-solid fa-circle-info"></i><span>Based on ${F.students} ${F.students === 1 ? 'student' : 'students'} with at least one employer connection ${UW.year === 'all' ? 'so far' : 'in ' + esc(UW.yearText())}; ${F.interviewed} got an interview. A finding appears once at least ${F.min_group} students are in each group. These show what goes together, not what causes it.</span></div>`
       + (top.length ? `<div class="ui-top">${top.map(({ r, s }) => `<div class="ui-tc"><span class="cat">${esc(s.name)}</span><div class="ui-lift">${fmtLift(r)}</div><strong>Students who ${esc(verb(r[0]))} were ${fmtLift(r)} more likely to get an interview</strong><span class="ui-sub">${pc(r[1], r[2])}% got one, vs ${pc(r[3], r[4])}% of students who didn't</span></div>`).join('')}</div>` : '')
+      + participationCard() + `<div style="height:16px"></div>`
       + `<div class="ui-stages">${STAGES.map(s => `<section class="ui-stage"><div class="ui-sh"><i class="fa-solid ${s.icon}"></i><span><strong>${esc(s.name)}</strong><small>${esc(s.sub)}</small></span><span class="ui-key">Got an interview</span></div>
         ${s.items.map(({ k, r }) => { if (!r) return missing(k); const id = `${s.key}-${k}`; return row(r, id, true) + (open === id ? `<div class="ui-det"><div class="ui-pp"><span>Did this</span><span class="p">${people(r[1], r[2])}</span><span>${r[1]} of ${r[2]} got an interview</span></div><div class="ui-pp"><span>Didn't</span><span class="p">${people(r[3], r[4])}</span><span>${r[3]} of ${r[4]} got an interview</span></div><div class="ui-tell"><b>What to tell students:</b> ${esc(r[6])}</div></div>` : ''); }).join('')}
         <div class="ui-prog"><span>How Career Services can help</span><strong>${esc(s.program)}</strong></div></section>`).join('')}</div>`
+      + boothCard() + followCard()
       + gpaCard()
+      + majorsCard() + payCard()
       + `<div class="ui-all"><button type="button" class="ui-allbtn" id="uiAll">${showAll ? 'Hide' : 'See'} everything we measure <i class="fa-solid fa-chevron-${showAll ? 'up' : 'down'}"></i></button>
         ${showAll ? ALL_DEFS.map(([cat, keys]) => { const have = keys.map(k => ({ k, r: mk(k) })); return `<div class="ui-cat"><h3>${esc(cat)}</h3>${have.filter(x => x.r).sort((a, b) => (a.r[5] === 'n') - (b.r[5] === 'n') || lift(b.r) - lift(a.r)).map(x => row(x.r, '', false)).join('')}${have.filter(x => !x.r).map(x => missing(x.k)).join('')}</div>`; }).join('') : ''}</div>`;
     body.querySelectorAll('[data-k]').forEach(el => el.onclick = () => { open = open === el.dataset.k ? null : el.dataset.k; render(body); });
