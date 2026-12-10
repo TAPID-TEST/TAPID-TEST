@@ -45,7 +45,7 @@
     const follow = `<div class="uw-card"><div class="uw-head"><h2>Employer follow-through</h2></div>
       <div class="uw-stat" title="${t.eligible ? `${t.onTime} of ${t.eligible} connections at least a week old` : ''}"><strong>${t.followRate == null ? '—' : t.followRate + '%'}</strong><span>Contacted within 7 days</span></div>
       <div class="uw-stat"><strong>${t.medianDays == null ? '—' : t.medianDays + (t.medianDays === 1 ? ' day' : ' days')}</strong><span>Typical time to contact</span></div>
-      <div class="uw-stat" title="${t.offers ? `${t.accepted} of ${t.offers} offers` : ''}"><strong>${t.offers ? pct(t.accepted, t.offers) + '%' : '—'}</strong><span>Offers accepted</span></div>
+      <div class="uw-stat" title="${t.offers ? `${t.accepted} accepted, ${t.declined} declined, ${Math.max(t.offers - t.accepted - t.declined, 0)} not answered yet` : ''}"><strong>${t.accepted + t.declined ? pct(t.accepted, t.accepted + t.declined) + '%' : '—'}</strong><span>Offers accepted${t.offers ? ` · ${t.accepted} of ${t.accepted + t.declined} answered, ${Math.max(t.offers - t.accepted - t.declined, 0)} waiting` : ''}</span></div>
       <div class="uw-stat" id="uwIvWait" title="Employers sent interview times and the student has not picked one yet"><strong>—</strong><span>Interviews waiting on students</span></div>
       <div class="uw-stat" id="uwPayYear" title="Average of salaried offers sent in this period. Shown once there are at least 3."><strong>—</strong><span>Average salary offered</span></div>
       <div class="uw-stat" id="uwPayHour" title="Average of hourly offers sent in this period. Shown once there are at least 3."><strong>—</strong><span>Average hourly pay offered</span></div></div>`;
