@@ -20,7 +20,7 @@ function renderRoster(){
   $('roster').querySelectorAll('[data-company-index]').forEach(s=>s.onchange=()=>{roster[Number(s.dataset.companyIndex)].company_id=s.value?Number(s.value):null;markDirty();});updateSummary();
 }
 function renderList(){
-  $('fairList').innerHTML=fairs.length?fairs.map(f=>`<button type="button" class="fair-list-item ${f.id===fairId?'active':''}" data-fair-id="${escape(f.id)}"><strong>${escape(f.name)}</strong><small>${escape(f.start_local?f.start_local.slice(0,10):'Date to be announced')} · ${f.published?'Visible':'Draft'}</small></button>`).join(''):'<p class="subtle">Your first fair will appear here.</p>';
+  $('fairList').innerHTML=fairs.length?fairs.map(f=>`<button type="button" class="fair-list-item ${f.id===fairId?'active':''}" data-fair-id="${escape(f.id)}"><strong>${escape(f.name)}</strong><small>${escape(f.start_local?new Date(f.start_local.slice(0,10)+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'Date to be announced')} · ${f.published?'Visible to students':'Draft'}</small></button>`).join(''):'<p class="subtle">Your first fair will appear here.</p>';
   $('fairList').querySelectorAll('[data-fair-id]').forEach(b=>b.onclick=()=>{if(saving)return;if(dirty&&!window.confirm('Discard unsaved changes and open this fair?'))return;openFair(fairs.find(f=>String(f.id)===b.dataset.fairId));});
 }
 function dismissImport(){review=null;$('importReview').hidden=true;$('companyCsv').value='';}
