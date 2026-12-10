@@ -51,7 +51,7 @@
       <div><small class="eyebrow">Where they met students</small><div class="uw-chips">${fairs.map(([k, n]) => `<span class="uw-chip grey">${esc(k)} · ${n}</span>`).join('') || '<span class="uw-note">None in this period</span>'}</div></div>
       <div><small class="eyebrow">Majors they connect with</small><div class="uw-chips">${majors.map(([k, n]) => `<span class="uw-chip">${esc(k)} · ${n}</span>`).join('') || '<span class="uw-note">—</span>'}</div></div>
       ${people.length ? `<div><small class="eyebrow">Students</small><div class="uw-chips">${people.map(c => { const s = sById.get(c.s) || {}, k = stageKey(c); return `<span class="uw-chip grey">${esc(s.name || 'Student')} · ${esc(s.major || '')} · ${esc(day(c.at))} <span class="uw-stage ${k}">${stageLabel(k)}</span></span>`; }).join('')}</div></div>` : ''}
-      <span class="uw-note" style="margin:0">${plural(x.co.recruiters, 'approved recruiter')}${x.co.approved ? ' · approved for your school' : ''}</span></div></td></tr>`;
+      <span class="uw-note" style="margin:0">${x.co.approved ? 'Company account approved for your school' : 'No approved company account yet'}</span></div></td></tr>`;
   }
   function table(list) {
     let rank = 0; const ranked = st.sort !== 'name';
@@ -60,7 +60,7 @@
       const show = ranked && x.cs.length; if (show) rank++;
       const open = st.open === x.co.id;
       return `<tr class="row ${open ? 'open' : ''}" data-id="${x.co.id}"><td style="width:46px">${show ? `<span class="uw-rank">${rank}</span>` : ''}</td>
-        <td><strong>${esc(x.co.name)}</strong><small>${plural(x.co.recruiters, 'recruiter')}</small></td>
+        <td><strong>${esc(x.co.name)}</strong><small>${x.co.approved ? 'Approved account' : 'Not approved yet'}</small></td>
         <td class="n">${z(x.students)}</td><td class="n hide-sm">${x.t.connections ? pct(x.t.contacted, x.t.connections) + '%' : '<span class="zero">—</span>'}</td>
         <td class="n">${z(x.t.interviews)}</td><td class="n hide-sm">${z(x.t.offers)}</td><td class="n">${z(x.t.accepted)}</td>
         <td class="n hide-sm">${x.t.medianDays == null ? '<span class="zero">—</span>' : x.t.medianDays + (x.t.medianDays === 1 ? ' day' : ' days')}</td></tr>${open ? detail(x) : ''}`;
@@ -71,9 +71,9 @@
       ${list.length > st.shown ? `<button type="button" class="uw-more" id="eMore">Show more</button>` : ''}` : '<div class="uw-empty">No employers match these filters.</div>'}</div>`;
   }
   function csv(list) {
-    const cols = ['Employer', 'Recruiters', 'Students connected', 'Connections', '% contacted', 'Interviews', 'Offers', 'Hires', 'Median days to contact', 'Contacted within 7 days %'];
+    const cols = ['Employer', 'Approved account', 'Students connected', 'Connections', '% contacted', 'Interviews', 'Offers', 'Hires', 'Median days to contact', 'Contacted within 7 days %'];
     const qv = v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
-    const lines = list.map(x => [x.co.name, x.co.recruiters, x.students, x.t.connections, x.t.connections ? pct(x.t.contacted, x.t.connections) : '', x.t.interviews, x.t.offers, x.t.accepted, x.t.medianDays ?? '', x.t.followRate ?? ''].map(qv).join(','));
+    const lines = list.map(x => [x.co.name, x.co.approved ? 'Yes' : 'No', x.students, x.t.connections, x.t.connections ? pct(x.t.contacted, x.t.connections) : '', x.t.interviews, x.t.offers, x.t.accepted, x.t.medianDays ?? '', x.t.followRate ?? ''].map(qv).join(','));
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + [cols.join(','), ...lines].join('\r\n')], { type: 'text/csv' }));
     a.download = `TapID-employers-${new Date().toLocaleDateString('en-CA')}.csv`; document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 300);
   }
