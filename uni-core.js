@@ -154,15 +154,15 @@
 
   /* ---------- shared calculations ---------- */
   const STAGES = { connected: 'New', follow_up: 'New', contacted: 'Contacted', screening: 'Contacted', interview: 'Interview', offer: 'Offer', accepted_offer: 'Hired', internship: 'Hired', job: 'Hired', passed: 'Closed' };
-  const stageKey = c => c.accepted ? 'hired' : ({ interview: 'interview', offer: 'offer', accepted_offer: 'hired', internship: 'hired', job: 'hired', passed: 'closed', contacted: 'contacted', screening: 'contacted' }[c.stage] || (c.contacted ? 'contacted' : 'new'));
+  const stageKey = c => c.accepted ? 'hired' : c.declined ? 'closed' : ({ interview: 'interview', offer: 'offer', accepted_offer: 'hired', internship: 'hired', job: 'hired', passed: 'closed', contacted: 'contacted', screening: 'contacted' }[c.stage] || (c.contacted ? 'contacted' : 'new'));
   const stageLabel = k => ({ new: 'New', contacted: 'Contacted', interview: 'Interview', offer: 'Offer', hired: 'Hired', closed: 'Closed' }[k]);
   function totals(conns) {
-    const t = { connections: conns.length, contacted: 0, interviews: 0, offers: 0, accepted: 0, students: new Set(), companies: new Set(), onTime: 0, eligible: 0, days: [] };
+    const t = { connections: conns.length, contacted: 0, interviews: 0, offers: 0, accepted: 0, declined: 0, students: new Set(), companies: new Set(), onTime: 0, eligible: 0, days: [] };
     const now = Date.now();
     conns.forEach(c => {
       t.students.add(c.s); t.companies.add(c.c);
       if (c.contacted) { t.contacted++; t.days.push((new Date(c.contacted) - new Date(c.at)) / 864e5); }
-      if (c.iv) t.interviews++; if (c.offer) t.offers++; if (c.accepted) t.accepted++;
+      if (c.iv) t.interviews++; if (c.offer) t.offers++; if (c.accepted) t.accepted++; else if (c.declined) t.declined++;
       if (now - new Date(c.at) >= 7 * 864e5) { t.eligible++; if (c.contacted && (new Date(c.contacted) - new Date(c.at)) <= 7 * 864e5) t.onTime++; }
     });
     t.followRate = t.eligible ? pct(t.onTime, t.eligible) : null;
