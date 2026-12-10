@@ -31,7 +31,8 @@
   root.innerHTML = `
   <div id="candFilterUi">
     <div class="cand-fairs" id="candFairs" aria-label="Career fair"></div>
-    <div class="cand-searchrow"><label class="candidate-search-wrap"><i class="fa-solid fa-magnifying-glass"></i><input id="candQ" type="search" placeholder="Search name, major, skill, role or note"></label><button type="button" class="cand-filter-toggle" id="candFilterToggle"><i class="fa-solid fa-sliders"></i> <span>Filters</span></button><button type="button" class="cand-ask" id="candAskBtn"><i class="fa-solid fa-wand-magic-sparkles"></i> <span>Find best fit</span></button></div>
+    <div class="cand-searchrow"><label class="candidate-search-wrap"><i class="fa-solid fa-magnifying-glass"></i><input id="candQ" type="search" placeholder="Example: juniors from the Fall fair for a project engineer internship, with Bluebeam and field experience" aria-describedby="candQHelp"></label><button type="button" class="cand-filter-toggle" id="candFilterToggle"><i class="fa-solid fa-sliders"></i> <span>Filters</span></button><button type="button" class="cand-ask" id="candAskBtn"><i class="fa-solid fa-wand-magic-sparkles"></i> <span>Find best fit</span></button></div>
+    <p class="cand-qhelp" id="candQHelp"><strong>One search box.</strong> Type a name, major or skill and the list narrows as you type. Or describe the person you need and press <strong>Find best fit</strong>: TapID reads every saved student\'s profile and ranks who fits, with the reasons.</p>
     <div class="cand-stages" id="candStages" role="tablist"></div>
     <div class="cand-filters cand-basic">
       <select data-f="fair" hidden style="display:none"><option value="">All fairs</option></select>
@@ -191,8 +192,8 @@
     const base = onePerStudent(connections.filter(matches)); st.f.stage = keep; st.withClosed = false;
     const n = k => base.filter(c => colOf(c.candidate_status) === k).length;
     st.closedCount = n('passed');
-    const tabs = [['', 'All', base.length - st.closedCount], ...COLS.map(([k, l]) => [k, l, n(k)]).filter(([k, , v]) => v || k === keep)];
-    $c('candStages').innerHTML = tabs.map(([k, l, v]) => `<button type="button" role="tab" data-stage="${k}" class="${(keep || '') === k ? 'on' : ''}">${e(l)} <b class="${k === 'connected' && v ? 'hot' : ''}">${v}</b></button>`).join('');
+    const tabs = [['', 'All', base.length - st.closedCount], ...COLS.map(([k, l]) => [k, l, n(k)])];
+    $c('candStages').innerHTML = tabs.map(([k, l, v]) => `<button type="button" role="tab" data-stage="${k}" class="${(keep || '') === k ? 'on' : ''}${v ? '' : ' zero'}">${e(l)} <b class="${k === 'connected' && v ? 'hot' : ''}">${v}</b></button>`).join('');
   }
   // Where you met comes first: one tab per fair or event, newest first, then everyone.
   function renderFairs() {
@@ -261,7 +262,16 @@
   $c('candFilterToggle').onclick = () => { root.classList.toggle('show-filters'); };
   $c('candStages').addEventListener('click', ev => { const b = ev.target.closest('[data-stage]'); if (!b) return; st.f.stage = b.dataset.stage; render(); });
   $c('candClear').onclick = () => { const keep = st.f.stage, kf = st.f.fair; clearFilters(); st.f.stage = keep; st.f.fair = kf; render(); };
-  $c('candAskBtn').onclick = () => setMode('describe');
+  const runBestFit = () => {
+    const q = $c('candQ').value.trim();
+    if (q.length < 8) { const h = $c('candQHelp'); h.classList.add('flash'); setTimeout(() => h.classList.remove('flash'), 1600); $c('candQ').focus(); return; }
+    setMode('describe');
+    const box = document.getElementById('matchQuery'), go = document.getElementById('matchSubmit');
+    if (box) { box.value = q; box.dispatchEvent(new Event('input', { bubbles: true })); }
+    if (go) setTimeout(() => go.click(), 50);
+  };
+  $c('candAskBtn').onclick = runBestFit;
+  $c('candQ').addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); runBestFit(); } });
   $c('candMoreBtn').onclick = () => { $c('candMore').hidden = !$c('candMore').hidden; render(); };
   $c('candSort').onchange = ev => { st.sort = ev.target.value; render(); };
   root.querySelectorAll('[data-view]').forEach(b => b.onclick = () => { st.view = b.dataset.view; root.querySelectorAll('[data-view]').forEach(x => x.classList.toggle('on', x === b)); render(); });
@@ -420,7 +430,7 @@
   .cand-x{flex:none;align-self:center;margin-right:10px;width:32px;height:32px;border-radius:50%;border:1px solid #dfe5e1;background:#fff;color:#7a8a80;cursor:pointer}.cand-x:hover{background:#fdeee4;border-color:#e9b9a0;color:#9a3412}
   .cand-closed-hint{text-align:center;padding:10px}.cand-next.sent{border-color:#e3d6a8;background:#fbf1d8;color:#7a5a0c}.cand-next.sent:hover{background:#f5e6bd;color:#7a5a0c}
   .cand-toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;background:#17211d;color:#fff;border-radius:999px;padding:10px 16px;display:flex;gap:14px;align-items:center;font-size:.9rem;box-shadow:0 6px 24px rgba(0,0,0,.22)}.cand-toast[hidden]{display:none}.cand-toast button{border:0;background:none;color:#ffe08a;font-weight:800;cursor:pointer;padding:0}
-  .cand-stages{display:flex;gap:8px;overflow-x:auto;margin:14px 0 6px;scrollbar-width:none;padding:2px}.cand-stages button{flex:1 0 auto;min-width:96px;display:flex;flex-direction:column-reverse;align-items:flex-start;gap:2px;border:1px solid #dfe5e1;background:#fff;border-radius:14px;padding:10px 14px;font-weight:700;font-size:.86rem;color:#4c5e55;cursor:pointer;text-align:left}.cand-stages button:hover{border-color:#15533a}.cand-stages button b{margin:0!important;min-width:0!important;height:auto!important;padding:0!important;background:none!important;color:#17211d;font-size:1.45rem!important;font-weight:800;line-height:1.1;border-radius:0!important;display:block!important}.cand-stages button b.hot{color:#e5372b!important;background:none!important}.cand-stages button.on{background:#15533a;border-color:#15533a;color:#dfeee6}.cand-stages button.on b,.cand-stages button.on b.hot{color:#fff!important}.cand-fairs{align-items:center;flex-wrap:wrap}.cand-fairlabel{font-weight:800;color:#17211d;display:inline-flex;align-items:center;gap:8px;font-size:.95rem}.cand-fairlabel i{color:#15533a}.cand-fairsel{flex:1 1 260px;max-width:440px;min-height:46px;padding:0 14px;border:1.5px solid #15533a;border-radius:12px;background:#fff;font:inherit;font-weight:800;color:#15533a}.cand-reqbtn{margin-left:auto}.cand-reqbtn.on{background:#15533a!important;color:#fff!important;border-color:#15533a!important}
+  #candFilterUi{display:flex;flex-direction:column}#candFilterUi>.cand-fairs{order:1}#candFilterUi>.cand-searchrow{order:2}#candFilterUi>.cand-qhelp{order:3}#candFilterUi>.cand-basic{order:4}#candFilterUi>.cand-more{order:5}#candFilterUi>.cand-stages{order:6}.cand-qhelp{margin:8px 2px 12px;font-size:.84rem;color:#5d6f65;line-height:1.45;border-radius:8px;transition:background .3s}.cand-qhelp strong{color:#17211d}.cand-qhelp.flash{background:#fff3d6;padding:6px 8px}.cand-stages{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin:14px 0 6px;padding:2px}.cand-stages button.zero b{color:#b4c0b8!important}.cand-stages button.zero{color:#8a968f}@media(max-width:900px){.cand-stages{display:flex;overflow-x:auto;scrollbar-width:none}}.cand-stages button{flex:1 0 auto;min-width:92px;display:flex;flex-direction:column-reverse;align-items:flex-start;gap:2px;border:1px solid #dfe5e1;background:#fff;border-radius:14px;padding:10px 14px;font-weight:700;font-size:.86rem;color:#4c5e55;cursor:pointer;text-align:left}.cand-stages button:hover{border-color:#15533a}.cand-stages button b{margin:0!important;min-width:0!important;height:auto!important;padding:0!important;background:none!important;color:#17211d;font-size:1.45rem!important;font-weight:800;line-height:1.1;border-radius:0!important;display:block!important}.cand-stages button b.hot{color:#e5372b!important;background:none!important}.cand-stages button.on{background:#15533a;border-color:#15533a;color:#dfeee6}.cand-stages button.on b,.cand-stages button.on b.hot{color:#fff!important}.cand-fairs{align-items:center;flex-wrap:wrap}.cand-fairlabel{font-weight:800;color:#17211d;display:inline-flex;align-items:center;gap:8px;font-size:.95rem}.cand-fairlabel i{color:#15533a}.cand-fairsel{flex:1 1 260px;max-width:440px;min-height:46px;padding:0 14px;border:1.5px solid #15533a;border-radius:12px;background:#fff;font:inherit;font-weight:800;color:#15533a}.cand-reqbtn{margin-left:auto}.cand-reqbtn.on{background:#15533a!important;color:#fff!important;border-color:#15533a!important}
   .cand-basic select{flex:0 1 190px!important}.cand-clear{align-self:center;font-weight:800;margin-left:4px}
   .cand-ask-head{display:grid;gap:4px;margin-bottom:12px}.cand-ask-head .linkish{justify-self:start;font-weight:800}.cand-ask-head p{margin:0}
   #candDescribe .match-hard-filters{display:none!important}
