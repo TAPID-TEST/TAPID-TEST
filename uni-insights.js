@@ -77,6 +77,15 @@
       <span class="ui-x ${r[5] === 'n' ? 'n' : ''}">${r[5] === 'n' ? 'Same' : `${fmtLift(r)}<small>${less(r) ? 'less likely' : 'more likely'}</small>`}</span>${expandable ? '<i class="fa-solid fa-chevron-right ui-chev"></i>' : '<span></span>'}</div>`;
 
   const missing = k => `<div class="ui-r" style="cursor:default"><span><span class="nm">${esc(DEFS[k][0])}</span><span class="cf n">Not enough students yet</span></span><span class="ui-sub" style="grid-column:2 / -1">Shown once at least ${F?.min_group || 5} students did this and ${F?.min_group || 5} didn't.</span></div>`;
+  function gpaCard() {
+    const g = F.gpa || [], rep = F.gpa_reported || 0, min = F.min_group || 5;
+    const rows = g.map(b => b.n == null
+      ? `<div class="ui-r" style="cursor:default;grid-template-columns:120px minmax(0,1fr) 150px"><span class="nm">${esc(b.band)}</span><span class="ui-sub">Shown once ${min} students are in this range.</span><span></span></div>`
+      : `<div class="ui-r" style="cursor:default;grid-template-columns:120px minmax(0,1fr) 150px"><span class="nm">${esc(b.band)}</span><span class="ui-tr" style="height:10px"><i style="width:${pc(b.iv, b.n)}%"></i></span><span style="text-align:right"><b style="color:var(--g);font-size:1.05rem">${pc(b.iv, b.n)}%</b> <span class="ui-sub">${b.iv} of ${b.n}</span></span></div>`).join('');
+    return `<section class="ui-stage" style="margin-top:16px"><div class="ui-sh"><i class="fa-solid fa-graduation-cap"></i><span><strong>GPA</strong><small>Share of students in each range who got an interview</small></span><span class="ui-key">Got an interview</span></div>
+      ${rows}
+      <div class="ui-prog"><span>How to read this</span><strong>${rep} of ${F.students} students entered a GPA. It is self-reported and optional, so students with a lower GPA are more likely to leave it blank. No individual GPA is ever shown here.</strong></div></section>`;
+  }
   async function load() {
     const all = UW.year === 'all', [a, b] = all ? [null, null] : UW.range();
     const { data, error } = await tapid.client.rpc('university_insight_factors', { p_from: a ? a.toISOString() : null, p_to: b ? b.toISOString() : null });
@@ -94,6 +103,7 @@
       + `<div class="ui-stages">${STAGES.map(s => `<section class="ui-stage"><div class="ui-sh"><i class="fa-solid ${s.icon}"></i><span><strong>${esc(s.name)}</strong><small>${esc(s.sub)}</small></span><span class="ui-key">Got an interview</span></div>
         ${s.items.map(({ k, r }) => { if (!r) return missing(k); const id = `${s.key}-${k}`; return row(r, id, true) + (open === id ? `<div class="ui-det"><div class="ui-pp"><span>Did this</span><span class="p">${people(r[1], r[2])}</span><span>${r[1]} of ${r[2]} got an interview</span></div><div class="ui-pp"><span>Didn't</span><span class="p">${people(r[3], r[4])}</span><span>${r[3]} of ${r[4]} got an interview</span></div><div class="ui-tell"><b>What to tell students:</b> ${esc(r[6])}</div></div>` : ''); }).join('')}
         <div class="ui-prog"><span>How Career Services can help</span><strong>${esc(s.program)}</strong></div></section>`).join('')}</div>`
+      + gpaCard()
       + `<div class="ui-all"><button type="button" class="ui-allbtn" id="uiAll">${showAll ? 'Hide' : 'See'} everything we measure <i class="fa-solid fa-chevron-${showAll ? 'up' : 'down'}"></i></button>
         ${showAll ? ALL_DEFS.map(([cat, keys]) => { const have = keys.map(k => ({ k, r: mk(k) })); return `<div class="ui-cat"><h3>${esc(cat)}</h3>${have.filter(x => x.r).sort((a, b) => (a.r[5] === 'n') - (b.r[5] === 'n') || lift(b.r) - lift(a.r)).map(x => row(x.r, '', false)).join('')}${have.filter(x => !x.r).map(x => missing(x.k)).join('')}</div>`; }).join('') : ''}</div>`;
     body.querySelectorAll('[data-k]').forEach(el => el.onclick = () => { open = open === el.dataset.k ? null : el.dataset.k; render(body); });
