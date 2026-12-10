@@ -13,7 +13,7 @@
   const schoolDomain = () => /polytechnic|cal poly/.test((document.getElementById('settingsSchool')?.textContent || '').toLowerCase()) ? 'calpoly.edu' : null;
 
   const STUDENTS = {
-    key: 'import', kind: 'students', listTitle: 'Students on your roster', id: 'ri', symbol: '⇪', title: 'Import students', small: 'Upload a roster (CSV or Excel)', noun: 'student',
+    key: 'import', kind: 'students', listTitle: 'Students on your roster', id: 'ri', symbol: '<i class="fa-solid fa-file-arrow-up"></i>', title: 'Import students', small: 'Upload a roster (CSV or Excel)', noun: 'student',
     caption: 'Upload your student list. When a listed student signs up with their school email, TapID links them to your university and fills in their name, major, and class automatically. Nothing they enter is overwritten, and no emails are sent.',
     hint: 'Only an email column is required.', needs: 'email', needsMsg: 'Choose which column has the school email.',
     rpc: 'university_import_roster', summaryRpc: 'university_roster_summary',
@@ -43,7 +43,7 @@
   };
 
   const EMPLOYERS = {
-    key: 'import-employers', kind: 'employers', listTitle: 'Employers on your list', id: 'rie', symbol: '⇪', title: 'Import employers', small: 'Upload your employer list', noun: 'employer contact',
+    key: 'import-employers', kind: 'employers', listTitle: 'Employers on your list', id: 'rie', symbol: '<i class="fa-solid fa-file-arrow-up"></i>', title: 'Import employers', small: 'Upload your employer list', noun: 'employer contact',
     caption: 'Upload your employer and recruiter list. When a listed recruiter signs up with the same work email, they are approved for your university automatically and their company details are filled in. Recruiters who are not on the list still go through Approvals. No emails are sent.',
     hint: 'Only a company name is required. Add a recruiter email to pre-approve that person.', needs: 'company_name', needsMsg: 'Choose which column has the company name.',
     rpc: 'university_import_employers', summaryRpc: 'university_employer_roster_summary',
@@ -254,6 +254,7 @@
       document.querySelectorAll('[data-admin-panel]').forEach(x => { x.classList.toggle('active', x === btn); x.setAttribute('aria-pressed', String(x === btn)); });
       document.querySelectorAll('[data-admin-section]').forEach(s => s.hidden = s.dataset.adminSection !== cfg.key);
       loadSummary(); loadList();
+      sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
     const drop = $('Drop'), file = $('File');
     file.addEventListener('change', () => file.files[0] && readFile(file.files[0]));

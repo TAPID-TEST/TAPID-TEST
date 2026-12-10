@@ -44,6 +44,8 @@ document.querySelectorAll('[data-admin-panel]').forEach(button=>button.addEventL
  document.querySelectorAll('[data-admin-panel]').forEach(b=>{b.classList.toggle('active',b===button);b.setAttribute('aria-pressed',String(b===button));});
  document.querySelectorAll('[data-admin-section]').forEach(s=>s.hidden=s.dataset.adminSection!==button.dataset.adminPanel);
  if(button.dataset.adminPanel==='activity')loadAdminActivity();
+ if(button.dataset.adminPanel==='import'||button.dataset.adminPanel==='import-employers')return;
+ const sec=document.querySelector('[data-admin-section="'+button.dataset.adminPanel+'"]');if(sec)sec.scrollIntoView({behavior:'smooth',block:'start'});
 }));
 adminNode('programSearch').oninput=renderAdminPrograms;adminNode('programCollege').onchange=renderAdminPrograms;
 adminNode('studentLookupForm').onsubmit=e=>{e.preventDefault();if(!adminCardBusy)lookupAdminStudent();};
