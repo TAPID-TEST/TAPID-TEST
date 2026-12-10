@@ -62,7 +62,7 @@
     const coName = id => (D.companies.find(c => c.id === id) || {}).name || 'Employer';
     const z = v => v ? fmt(v) : '<span class="zero">0</span>';
     const shortDay = v => v ? new Date(v).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : '<span class="zero">—</span>';
-    const statusChip = t => `<span class="uw-stage ${t === 'Active' ? 'contacted' : 'closed'}">${esc(t === 'Active' ? 'Active' : t)}</span>`;
+    const statusChip = t => `<span class="uw-stage ${t === 'Active' ? 'contacted' : 'closed'}">${esc(({ 'Activate profile': 'Not activated yet', 'Finish basics': 'Profile not finished', 'Confirm email': 'Email not confirmed' })[t] || t)}</span>`;
     const body = list.slice(0, st.shown).map(x => {
       const open = st.open === x.p.id;
       const detail = open ? `<tr class="uw-detail"><td colspan="7"><div class="uw-detail-in">

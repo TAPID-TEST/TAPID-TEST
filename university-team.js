@@ -11,7 +11,7 @@
   $('teamCopyLink').onclick=async e=>{try{await navigator.clipboard.writeText(signup);e.target.textContent='Copied';setTimeout(()=>e.target.textContent='Copy link',1500);}catch(_){prompt('Copy this link',signup);}};
   function card(r){
     const status=r.role==='owner'?'<span class="team-pill owner">Main account</span>':r.verification_status==='verified'?'<span class="team-pill ok">Active</span>':r.verification_status==='pending'?'<span class="team-pill wait">Waiting for approval</span>':'<span class="team-pill off">No access</span>';
-    const warn=FREE.test(r.email||'')?'<small class="team-warn">⚠ Personal email. Confirm this person works in Career Services before approving.</small>':'';
+    const warn=r.verification_status==='pending'&&r.role!=='owner'&&FREE.test(r.email||'')?'<small class="team-warn">⚠ Personal email. Confirm this person works in Career Services before approving.</small>':'';
     let actions='';
     if(owner&&!r.is_me&&r.role!=='owner'){
       if(r.verification_status==='pending')actions=`<button class="btn btn-primary" data-act="verified" data-id="${r.user_id}">Approve</button><button class="btn btn-secondary" data-act="rejected" data-id="${r.user_id}">Decline</button>`;
