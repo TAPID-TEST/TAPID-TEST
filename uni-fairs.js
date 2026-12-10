@@ -33,7 +33,7 @@
     const past = all.filter(f => new Date(f.ends || f.starts) < now && (inYear(f.starts) || f.id === open)).reverse();
     const up = `<div class="uw-card"><div class="uw-head"><h2>Upcoming</h2><a class="btn btn-primary" href="university-fair-setup.html">Add a career fair</a></div>
       ${upcoming.length ? `<div class="uf-up">${upcoming.map(f => { const days = Math.ceil((new Date(f.starts) - now) / 864e5); return `<div class="uf-upc"><div><strong>${esc(f.name)}</strong><small>${esc(new Date(f.starts).toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }))}${f.location ? ' · ' + esc(f.location) : ''}</small>
-        <div class="uw-chips" style="margin-top:8px"><span class="uw-chip ${f.published ? '' : 'grey'}">${f.published ? 'Published to employers' : 'Draft'}</span><span class="uw-chip grey">${days <= 0 ? 'Happening now' : days === 1 ? 'Tomorrow' : `In ${days} days`}</span>${f.employers ? `<span class="uw-chip grey">${plural(f.employers, 'employer')} registered</span>` : ''}${(n => n ? `<span class="uw-chip grey" title="Students who already connected with an employer for this fair, for example by sending a request">${plural(n, 'early connection')}</span>` : '')(D.connections.filter(c => c.f === f.id).length)}</div></div>
+        <div class="uw-chips" style="margin-top:8px"><span class="uw-chip ${f.published ? '' : 'grey'}">${f.published ? 'Visible to students and employers' : 'Draft'}</span><span class="uw-chip grey">${days <= 0 ? 'Happening now' : days === 1 ? 'Tomorrow' : `In ${days} days`}</span>${f.employers ? `<span class="uw-chip grey">${plural(f.employers, 'employer')} registered</span>` : ''}${(n => n ? `<span class="uw-chip grey" title="Students who already connected with an employer for this fair, for example by sending a request">${plural(n, 'early connection')}</span>` : '')(D.connections.filter(c => c.f === f.id).length)}</div></div>
         <a class="btn btn-secondary" href="university-fair-setup.html?fair=${f.id}">Edit setup</a></div>`; }).join('')}</div>` : '<div class="uw-empty">No upcoming fairs.</div>'}</div>`;
     const cards = past.map(f => {
       const t = totals(D.connections.filter(c => c.f === f.id));
@@ -47,7 +47,7 @@
         ${isOpen ? fairDetail(f, t) : ''}</div>`;
     }).join('');
     body.innerHTML = up + `<div class="uw-head" style="margin:22px 0 12px"><h2>Past fairs</h2></div>`
-      + (cards || `<div class="uw-card"><div class="uw-empty">No career fairs took place in ${esc(yearText())}. Try "All time" in the year menu.</div></div>`);
+      + (cards || `<div class="uw-card"><div class="uw-empty">${UW.year === 'all' ? 'No career fair has taken place yet. Past fairs and their reports appear here.' : `No career fairs took place in ${esc(yearText())}. Try "All time" in the year menu.`}</div></div>`);
     body.querySelectorAll('[data-open]').forEach(b => b.onclick = () => { const id = Number(b.dataset.open); open = open === id ? null : id; const u = new URL(location.href); open ? u.searchParams.set('fair', open) : u.searchParams.delete('fair'); history.replaceState(null, '', u); render(body, D); if (open) $('fair-' + open)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
     if (open && !scrolled) { scrolled = true; setTimeout(() => $('fair-' + open)?.scrollIntoView({ block: 'start' }), 50); }
   }
