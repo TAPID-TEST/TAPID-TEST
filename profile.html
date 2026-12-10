@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="styles.css?v=20261208-ux7">
   <link rel="stylesheet" href="public-profile-theme.css?v=20261012-v29">
 <link rel="stylesheet" href="career-interests.css?v=20261007-interests-v7"><link rel="stylesheet" href="workspace-polish.css?v=20261008-audit-v12">  <style>.share-back-link{margin:10px 0 0}.public-profile-page .hero-connect-panel .share-back-link .text-action{color:inherit;opacity:.75;font-weight:700;font-size:.85rem;margin:0}
-  #employerSaveDialog{max-width:460px}.es-rating{display:flex;gap:8px;margin:14px 0}.es-rating button{flex:1;padding:12px 8px;border:1px solid var(--line,#dfe5df);border-radius:12px;background:#fff;font-weight:800;cursor:pointer}
+  #employerSaveDialog{max-width:460px}#employerSaveDialog .section-head{display:flex;flex-wrap:nowrap;justify-content:space-between;align-items:flex-start;gap:12px}#employerSaveDialog .section-head>div{min-width:0}#esClose{flex:none}#esSub:empty{display:none}.es-rating{display:flex;gap:8px;margin:14px 0}.es-rating button{flex:1;padding:12px 8px;border:1px solid var(--line,#dfe5df);border-radius:12px;background:#fff;font-weight:800;cursor:pointer}
   .es-rating button[data-r=strong].on{background:#e7f4ec;border-color:#2f7d4f;color:#1d5c37}.es-rating button[data-r=maybe].on{background:#fff6df;border-color:#c69214;color:#7a5600}.es-rating button[data-r=not_fit].on{background:#f6eded;border-color:#a65b5b;color:#7a3434}
   .es-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.es-done{display:flex;gap:12px;align-items:center;padding:14px;border-radius:12px;background:#eef6f1}.es-done i{font-size:1.6rem;color:#2f7d4f}.es-done div{display:grid;gap:2px}.es-done small{color:var(--muted,#667)}</style>
 
@@ -569,6 +569,10 @@
             const companyResult = await tapid.client.from('companies').select('id,name').eq('id', employerRecruiterData.company_id).maybeSingle();
             if (!companyResult.error) employerCompanyData = companyResult.data;
             contactSection.hidden = false;
+            if (employerRecruiterData.verification_status === 'verified') {
+              const t = document.querySelector('#connectBtn strong'), sm = document.querySelector('#connectBtn small');
+              if (t) t.textContent = 'Save to ' + (employerCompanyData?.name || 'your portal'); if (sm) sm.textContent = 'One tap adds this student to your candidates';
+            }
           }
         }
         { const src = new URLSearchParams(window.location.search).get('src'); tapid.client.rpc('log_profile_view', { p_username: profileData.username, p_source: ['tap','qr'].includes(src) ? src : 'link' }).then(() => {}, () => {}); }
@@ -604,18 +608,50 @@
         sub.textContent = 'Your employer account is waiting for the university to approve it. You can save students once it is approved.';
         body.innerHTML = '';
       } else {
-        title.textContent = `Save ${first} to ${employerCompanyData?.name || 'your portal'}`;
-        sub.textContent = 'How did the conversation go? Optional, and only your team sees it.';
-        body.innerHTML = `<div class="es-rating" role="group" aria-label="Rating">
-            <button type="button" data-r="strong">Strong</button><button type="button" data-r="maybe">Maybe</button><button type="button" data-r="not_fit">Not a fit</button></div>
-          <div class="field"><label for="esNote">Quick note (private to your team)</label><textarea id="esNote" rows="3" maxlength="1000" placeholder="What stood out? What to follow up on?"></textarea></div>
-          <div class="es-actions"><button class="btn btn-primary" type="button" id="esSave">Save to portal</button></div>`;
-        body.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { esRating = esRating === b.dataset.r ? null : b.dataset.r; body.querySelectorAll('[data-r]').forEach(x => x.classList.toggle('on', x.dataset.r === esRating)); });
-        document.getElementById('esSave').onclick = saveToPortal;
+        title.textContent = `Saving ${first} to ${employerCompanyData?.name || 'your portal'}…`;
+        sub.textContent = '';
+        body.innerHTML = '<p class="subtle" style="margin:8px 0 0">One moment.</p>';
+        document.getElementById('employerSaveDialog').showModal();
+        quickSave();
+        return;
       }
       const c = document.getElementById('esContact');
       if (c) c.onclick = () => tapid.downloadVCard(profileData, contactData, linksData);
       document.getElementById('employerSaveDialog').showModal();
+    }
+    // One tap: a verified recruiter's tap saves right away. Rating and note are optional afterwards.
+    async function quickSave() {
+      const first = profileData?.first_name || 'This student', co = employerCompanyData?.name || 'your portal';
+      const body = document.getElementById('esBody'), msg = document.getElementById('esMessage'), title = document.getElementById('esTitle'), sub = document.getElementById('esSub');
+      try {
+        const { data, error } = await tapid.client.rpc('employer_save_student', { p_student_user_id: profileData.id, p_rating: null, p_note: null });
+        if (error) throw error;
+        title.textContent = `${first} is saved to ${co}`;
+        sub.textContent = data.event_name === 'Direct connection' ? 'Saved as a direct connection.' : 'Met at ' + data.event_name + '.';
+        body.innerHTML = `<div class="es-done"><i class="fa-solid fa-circle-check"></i><div><strong>${data.already_saved ? 'Already in your candidates' : 'Added to your candidates'}</strong><small>You can move on to the next student.</small></div></div>
+          <p class="subtle" style="margin:16px 0 0;font-weight:700">Optional: how did the conversation go? Only your team sees this.</p>
+          <div class="es-rating" role="group" aria-label="Rating"><button type="button" data-r="strong">Strong</button><button type="button" data-r="maybe">Maybe</button><button type="button" data-r="not_fit">Not a fit</button></div>
+          <div class="field"><label for="esNote">Quick note</label><textarea id="esNote" rows="2" maxlength="1000" placeholder="What stood out? What to follow up on?"></textarea></div>
+          <div class="es-actions"><button class="btn btn-primary" type="button" id="esDone">Done</button><a class="btn btn-secondary" href="employer-dashboard.html#students">Open employer portal</a></div>`;
+        body.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { esRating = esRating === b.dataset.r ? null : b.dataset.r; body.querySelectorAll('[data-r]').forEach(x => x.classList.toggle('on', x.dataset.r === esRating)); });
+        document.getElementById('esDone').onclick = async ev => {
+          const note = document.getElementById('esNote').value.trim();
+          if (esRating || note) {
+            tapid.setBusy(ev.currentTarget, true, 'Saving…');
+            const r = await tapid.client.rpc('employer_save_student', { p_student_user_id: profileData.id, p_rating: esRating, p_note: note || null });
+            if (r.error) { tapid.setBusy(document.getElementById('esDone'), false); return tapid.setMessage(msg, r.error.message || 'Could not save the note. Try again.', 'error'); }
+          }
+          document.getElementById('employerSaveDialog').close();
+        };
+        msg.hidden = true;
+        const t = document.querySelector('#connectBtn strong'), sm = document.querySelector('#connectBtn small');
+        if (t) t.textContent = 'Saved to ' + co; if (sm) sm.textContent = 'Tap to add a rating or note';
+      } catch (error) {
+        title.textContent = `Could not save ${first}`; sub.textContent = '';
+        body.innerHTML = '<div class="es-actions"><button class="btn btn-primary" type="button" id="esRetry">Try again</button></div>';
+        document.getElementById('esRetry').onclick = quickSave;
+        tapid.setMessage(msg, error.message || 'Could not save. Check your connection and try again.', 'error');
+      }
     }
     async function saveToPortal() {
       const btn = document.getElementById('esSave'), msg = document.getElementById('esMessage');
