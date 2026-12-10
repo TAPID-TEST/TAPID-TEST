@@ -26,10 +26,10 @@
   const STAGE_DEFS = [
     { key: 'before', name: 'Before the fair', sub: 'Getting ready', icon: 'fa-file-lines', program: 'Résumé clinic · profile check-ins', keys: ['resume', 'profile'] },
     { key: 'at', name: 'At the fair', sub: 'Making connections', icon: 'fa-people-group', program: 'Fair prep workshop', keys: ['four', 'hour'] },
-    { key: 'after', name: 'After the fair', sub: 'Following up', icon: 'fa-reply', program: 'Follow-up workshop · reminder emails', keys: ['reply', 'note'] },
+    { key: 'after', name: 'After the fair', sub: 'Following up', icon: 'fa-reply', program: 'Follow-up workshop · reminder emails', keys: ['reply', 'request'] },
     { key: 'years', name: 'Over four years', sub: 'Building experience', icon: 'fa-road', program: 'Four-year career guide · Freshman Focus', keys: ['intern', 'early', 'leader'] }
   ];
-  const ALL_DEFS = [['Experience', ['intern', 'leader', 'projects', 'cert', 'work']], ['Follow-up', ['reply', 'note', 'request']], ['Career fair', ['four', 'twofairs', 'hour']], ['Timing', ['early']], ['Profile', ['resume', 'profile', 'photo', 'links']]];
+  const ALL_DEFS = [['Experience', ['intern', 'leader', 'projects', 'cert', 'work']], ['Follow-up', ['reply', 'request']], ['Career fair', ['four', 'twofairs', 'hour']], ['Timing', ['early']], ['Profile', ['resume', 'profile', 'photo', 'links']]];
   let F = null, X = null, loadedFor = null, loadErr = null;
   // [finding, with interview, with total, without interview, without total, confidence, tell]; null when a group is too small to show
   const mk = k => { const v = F && F.factors ? F.factors[k] : null; if (!v) return null; const L = (v[0] / v[1]) / (v[2] / v[3]), m = Math.min(v[1], v[3]); const c = (L >= 0.87 && L <= 1.15) ? 'n' : m >= 20 ? 's' : m >= 10 ? 'l' : 'e'; return [DEFS[k][0], v[0], v[1], v[2], v[3], c, DEFS[k][1]]; };
