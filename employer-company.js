@@ -25,7 +25,10 @@
   .co-invite{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.co-invite input{flex:1;min-width:220px}.co-invite .btn{width:auto}
   .co-prev{border:0;border-radius:18px;padding:22px;width:min(560px,94vw);max-height:90vh}.co-prev::backdrop{background:rgba(16,32,24,.45)}
   .co-prev-head{display:flex;gap:14px;align-items:center;margin-bottom:12px}.co-prev h2{margin:0;font-size:1.25rem}.co-prev dl{margin:12px 0 0;display:grid;gap:10px}.co-prev dt{font-size:.74rem;color:#778078;font-weight:700}.co-prev dd{margin:0}
-  .co-headrow{display:flex;justify-content:flex-end;margin:-6px 0 10px}.co-headrow .btn{width:auto}`;
+  .co-headrow{display:flex;justify-content:flex-end;margin:-6px 0 10px}.co-headrow .btn{width:auto}
+  .co-reps{display:grid;gap:8px;margin-bottom:10px}.co-rep{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center}.co-rep input{margin:0}.co-rep button{width:38px;height:38px;border-radius:10px;border:1px solid #cfd8d2;background:#fff;color:#4a5650;cursor:pointer}.co-rep button:hover{background:#f4f7f4}
+  .co-reps-none{color:var(--muted,#66736d);font-size:.9rem;margin:0 0 10px}.co-hint{display:block;color:var(--muted,#66736d);font-weight:400;font-size:.86rem;margin:2px 0 10px}#coRepAdd{width:auto}
+  @media(max-width:600px){.co-rep{grid-template-columns:1fr auto}.co-rep input:nth-child(2){grid-column:1}.co-rep button{grid-row:1;grid-column:2}}`;
   document.head.appendChild(css);
 
   function build() {
@@ -39,7 +42,8 @@
     const submit = form.querySelector('button.btn-primary, button[type=submit], button:not([type])');
     const extra = document.createElement('div');
     extra.innerHTML = `<div class="field"><label>Class years you hire</label><div class="co-checks" id="coYears">${YEARS.map(y => `<label><input type="checkbox" value="${y}"><span>${y}</span></label>`).join('')}</div></div>
-      <div class="field"><label>Do you sponsor work visas?</label><div class="co-checks" id="coVisa">${Object.entries(VISA).map(([k, v]) => `<label><input type="radio" name="coVisa" value="${k}"><span>${v}</span></label>`).join('')}</div></div>`;
+      <div class="field"><label>Do you sponsor work visas?</label><div class="co-checks" id="coVisa">${Object.entries(VISA).map(([k, v]) => `<label><input type="radio" name="coVisa" value="${k}"><span>${v}</span></label>`).join('')}</div></div>
+      <div class="field"><label>Recruiters at the career fair</label><span class="co-hint">Students see these names on your company page, so they know who they will meet at your booth.</span><div class="co-reps" id="coReps"></div><button type="button" class="btn btn-secondary" id="coRepAdd"><i class="fa-solid fa-plus"></i> Add a recruiter</button></div>`;
     form.insertBefore(extra, submit);
     if (submit) submit.textContent = 'Save company';
 
@@ -51,7 +55,7 @@
 
     // 3. Team
     const t = document.createElement('div'); t.className = 'co-part'; t.id = 'coTeam';
-    t.innerHTML = `<h3>Team</h3><p>Everyone here shares the same candidates, messages, interviews and offers.</p><div id="coTeamList"></div>
+    t.innerHTML = `<h3>Logins</h3><p>Your whole team can share this one login. List who is coming to the fair under "Recruiters at the career fair" above. Only invite someone here if they need a separate login of their own.</p><div id="coTeamList"></div>
       <form class="co-invite" id="coInviteForm"><input type="email" id="coInviteEmail" placeholder="teammate@company.com" required aria-label="Teammate's work email"><button class="btn btn-primary" type="submit">Invite recruiter</button></form>
       <p class="subtle" style="margin-top:8px">They sign up at <strong>tapidcard.com/employer-signup.html</strong> with this email and join your company. Your university still approves each recruiter.</p>`;
     sec.appendChild(t);
@@ -67,13 +71,25 @@
     $('coLogoRemove').onclick = removeLogo;
     $('coPreviewBtn').onclick = preview;
     form.addEventListener('submit', saveExtra);
+    $('coRepAdd').onclick = () => { if (document.querySelectorAll('#coReps .co-rep').length >= 20) return say('You can list up to 20 recruiters.', 'error'); addRep({}, true); };
+    $('coReps').addEventListener('click', ev => { const x = ev.target.closest('[data-rep-x]'); if (x) { x.closest('.co-rep').remove(); repsEmpty(); } });
     $('coInviteForm').onsubmit = invite;
     t.addEventListener('click', teamClick);
     fill(); loadTeam();
     return true;
   }
 
+  function repsEmpty() { const box = $('coReps'); if (!box) return; const none = box.querySelector('.co-reps-none'); if (!box.querySelector('.co-rep')) { if (!none) box.insertAdjacentHTML('afterbegin', '<p class="co-reps-none">No one listed yet.</p>'); } else if (none) none.remove(); }
+  function addRep(r, focus) {
+    const box = $('coReps'), row = document.createElement('div'); row.className = 'co-rep';
+    row.innerHTML = `<input maxlength="80" placeholder="Full name" aria-label="Recruiter name" value="${e(r.name || '')}"><input maxlength="80" placeholder="Title (optional)" aria-label="Recruiter title" value="${e(r.title || '')}"><button type="button" data-rep-x aria-label="Remove this recruiter"><i class="fa-solid fa-xmark"></i></button>`;
+    box.appendChild(row); repsEmpty(); if (focus) row.querySelector('input').focus();
+  }
+  function readReps() { return [...document.querySelectorAll('#coReps .co-rep')].map(r => { const i = r.querySelectorAll('input'); return { name: i[0].value.trim().slice(0, 80), title: i[1].value.trim().slice(0, 80) }; }).filter(r => r.name).slice(0, 20); }
+  const repText = list => (list || []).filter(r => r && r.name).map(r => r.title ? `${r.name} (${r.title})` : r.name).join(', ');
+
   function fill() {
+    const reps = $('coReps'); if (reps) { reps.innerHTML = ''; (Array.isArray(company.fair_recruiters) ? company.fair_recruiters : []).forEach(r => addRep(r)); repsEmpty(); }
     const box = $('coLogoBox'), url = logoUrl(company.logo_path);
     box.innerHTML = url ? `<img src="${e(url)}" alt="${e(company.name)} logo">` : e(initials(company.name));
     $('coLogoRemove').hidden = !url;
@@ -84,7 +100,7 @@
 
   async function saveExtra() {
     // Runs alongside the page's own save for the original fields.
-    const p = { class_years: [...document.querySelectorAll('#coYears input:checked')].map(i => i.value), visa_sponsorship: document.querySelector('#coVisa input:checked')?.value || null };
+    const p = { class_years: [...document.querySelectorAll('#coYears input:checked')].map(i => i.value), visa_sponsorship: document.querySelector('#coVisa input:checked')?.value || null, fair_recruiters: readReps() };
     const r = await tapid.client.from('companies').update(p).eq('id', company.id);
     if (r.error) return say(r.error.message, 'error');
     Object.assign(company, p);
@@ -124,7 +140,7 @@
     const row = (k, v) => v ? `<div><dt>${k}</dt><dd>${e(v)}</dd></div>` : '';
     d.innerHTML = `<div class="co-prev-head"><div class="co-logo-box">${url ? `<img src="${e(url)}" alt="">` : e(initials(company.name))}</div><div><div class="eyebrow">Employer profile</div><h2>${e(company.name)}</h2><div class="subtle">${e(list('companyIndustries'))}</div></div></div>
       <p>${e(val('companyDescription') || 'This employer has not added a description yet.')}</p>
-      <dl>${row('Organization size', val('companySize'))}${row('Locations', list('companyLocations'))}${row('Majors recruited', list('companyMajors'))}${row('Opportunities', list('companyOpportunities'))}${row('Class years hired', yrs)}${row('Sponsors work visas', visa)}${row('Culture', val('companyCulture'))}${row('Message to students', val('companyStudentMessage'))}${row('Careers page', careers)}</dl>
+      <dl>${row('Organization size', val('companySize'))}${row('Locations', list('companyLocations'))}${row('Majors recruited', list('companyMajors'))}${row('Opportunities', list('companyOpportunities'))}${row('Class years hired', yrs)}${row('Sponsors work visas', visa)}${row('Recruiters at the career fair', repText(readReps()))}${row('Culture', val('companyCulture'))}${row('Message to students', val('companyStudentMessage'))}${row('Careers page', careers)}</dl>
       <p class="subtle" style="margin-top:14px">This is how students see your company at career fairs. Unsaved changes are shown here too.</p>
       <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px">${/^https?:\/\//i.test(site) ? `<a class="btn btn-secondary" style="width:auto" target="_blank" rel="noopener noreferrer" href="${e(site)}">Visit website ↗</a>` : ''}<button type="button" class="btn btn-primary" style="width:auto" data-x>Close</button></div>`;
     d.querySelector('[data-x]').onclick = () => d.close();
