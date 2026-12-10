@@ -7,7 +7,7 @@
   const q = new URLSearchParams(location.search);
   const st = { fair: q.get('fair') || '', major: q.get('major') || '', college: '', yr: '', status: q.get('status') || '', search: '', sort: q.get('sort') || 'name', shown: 50, open: null };
   const SORTS = [['name', 'Name A–Z'], ['newest', 'Newest'], ['connections', 'Most connections'], ['interviews', 'Most interviews'], ['hired', 'Hired'], ['profile', 'Profile completeness']];
-  const STATUS = [['active', 'Active profile'], ['connected', 'Has connections'], ['none', 'Active · no connections'], ['Activate profile', 'Needs to activate profile'], ['Finish basics', 'Needs to finish basics'], ['Confirm email', 'Needs to confirm email']];
+  const STATUS = [['active', 'Active profile'], ['connected', 'Has connections'], ['none', 'Active · no connections'], ['Activate profile', 'Needs to activate profile'], ['Finish basics', 'Needs to finish basics'], ['Confirm email', 'Needs to confirm email'], ['Not on TapID yet', 'On roster · not on TapID yet']];
   const YEARS = ['Freshman', 'Sophomore', 'Junior', 'Senior', 'Graduate Student'];
   let D = null, insightsKey = '';
 
@@ -53,8 +53,8 @@
 
   function summary(list) {
     const n = list.length, connected = list.filter(x => x.n).length, conns = list.reduce((a, x) => a + x.n, 0), iv = list.reduce((a, x) => a + x.iv, 0), hi = list.reduce((a, x) => a + x.hi, 0);
-    const prof = n ? Math.round(list.reduce((a, x) => a + x.p.complete, 0) / n) : 0;
-    return `<div class="uw-sum"><div><strong>${fmt(n)}</strong><span>Students</span></div><div><strong>${pct(connected, n)}%</strong><span>Connected</span></div><div><strong>${fmt(conns)}</strong><span>Connections</span></div><div><strong>${fmt(iv)}</strong><span>Interviews</span></div><div><strong>${fmt(hi)}</strong><span>Hired</span></div><div><strong>${prof}%</strong><span>Avg. profile</span></div></div>`;
+    const on = list.filter(x => !x.p.roster), prof = on.length ? Math.round(on.reduce((a, x) => a + x.p.complete, 0) / on.length) : 0;
+    return `<div class="uw-sum" style="grid-template-columns:repeat(auto-fit,minmax(118px,1fr))"><div><strong>${fmt(n)}</strong><span>Students</span></div><div title="Students who have signed up for TapID"><strong>${fmt(on.length)}</strong><span>On TapID · ${pct(on.length, n)}%</span></div><div title="Share of all students here with at least one employer connection"><strong>${pct(connected, n)}%</strong><span>Connected</span></div><div><strong>${fmt(conns)}</strong><span>Connections</span></div><div><strong>${fmt(iv)}</strong><span>Interviews</span></div><div><strong>${fmt(hi)}</strong><span>Hired</span></div><div><strong>${prof}%</strong><span>Avg. profile</span></div></div>`;
   }
 
   function table(list) {
@@ -62,12 +62,12 @@
     const coName = id => (D.companies.find(c => c.id === id) || {}).name || 'Employer';
     const z = v => v ? fmt(v) : '<span class="zero">0</span>';
     const shortDay = v => v ? new Date(v).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : '<span class="zero">—</span>';
-    const statusChip = t => `<span class="uw-stage ${t === 'Active' ? 'contacted' : 'closed'}">${esc(({ 'Activate profile': 'Not activated yet', 'Finish basics': 'Profile not finished', 'Confirm email': 'Email not confirmed' })[t] || t)}</span>`;
+    const statusChip = t => `<span class="uw-stage ${t === 'Active' ? 'contacted' : 'closed'}"${t === 'Not on TapID yet' ? ' style="background:#eef1ee;color:#5d6f65"' : ''}>${esc(({ 'Activate profile': 'Not activated yet', 'Finish basics': 'Profile not finished', 'Confirm email': 'Email not confirmed' })[t] || t)}</span>`;
     const body = list.slice(0, st.shown).map(x => {
       const open = st.open === x.p.id;
       const detail = open ? `<tr class="uw-detail"><td colspan="7"><div class="uw-detail-in">
           ${x.cs.length ? `<div class="uw-chips">${x.cs.sort((a, b) => new Date(b.at) - new Date(a.at)).map(c => { const k = stageKey(c); return `<span class="uw-chip grey">${esc(coName(c.c))} · ${esc(fairName(c.f))} · ${esc(day(c.at))} <span class="uw-stage ${k}">${stageLabel(k)}</span></span>`; }).join('')}</div>` : `<span class="uw-note" style="margin:0">No employer connections in ${esc(yearText())}${st.fair ? ' at this fair' : ''}.</span>`}
-          <div class="uw-btns">${x.p.username ? `<a class="btn btn-secondary" href="profile.html?u=${encodeURIComponent(x.p.username)}" target="_blank" rel="noopener">View TapID profile ↗</a>` : ''}<span class="uw-note" style="margin:0;align-self:center">Joined ${esc(day(x.p.joined))} · profile ${x.p.steps ?? Math.round(x.p.complete * 9 / 100)} of 9 steps done · card ${x.p.card ? 'activated' : 'not activated'}${x.p.grad ? ' · Class of ' + esc(x.p.grad) : ''}</span></div></div></td></tr>` : '';
+          <div class="uw-btns">${x.p.username ? `<a class="btn btn-secondary" href="profile.html?u=${encodeURIComponent(x.p.username)}" target="_blank" rel="noopener">View TapID profile ↗</a>` : ''}<span class="uw-note" style="margin:0;align-self:center">${x.p.roster ? `On your roster${x.p.added ? ' since ' + esc(day(x.p.added)) : ''}. Has not signed up for TapID yet${x.p.grad ? ' · Class of ' + esc(x.p.grad) : ''}.</span></div></div></td></tr>` : `Joined ${esc(day(x.p.joined))} · profile ${x.p.steps ?? Math.round(x.p.complete * 9 / 100)} of 9 steps done · card ${x.p.card ? 'activated' : 'not activated'}${x.p.grad ? ' · Class of ' + esc(x.p.grad) : ''}</span></div></div></td></tr>`}` : '';
       return `<tr class="row ${open ? 'open' : ''}" data-id="${esc(x.p.id)}">
         <td><strong>${esc(x.p.name || 'Student')}</strong><small>${esc([x.p.major, x.p.year].filter(Boolean).join(' · '))}</small></td>
         <td class="hide-sm">${statusChip(x.p.status || 'Active')}</td><td class="hide-sm"><small style="color:inherit">${esc(x.p.college || '—')}</small></td>
