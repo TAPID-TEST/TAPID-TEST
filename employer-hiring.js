@@ -184,7 +184,7 @@
     const after = document.querySelector('.dashboard-section[data-section="pipeline"]') || document.querySelector('.dashboard-section[data-section="students"]');
     if (!after) return null;
     s = document.createElement('section'); s.className = 'dashboard-section'; s.dataset.section = 'hiring'; s.hidden = true;
-    s.innerHTML = `<div class="section-head"><div><div class="eyebrow">Recruiting</div><h2>Hiring</h2><p class="subtle">Interviews and offers in one place. Start from a candidate on the Candidates page.</p></div></div><div id="hrBody"><div class="hr-empty">Loading…</div></div>`;
+    s.innerHTML = `<div class="section-head"><div><h2>Hiring</h2></div></div><div id="hrBody"><div class="hr-empty">Loading…</div></div>`;
     after.parentNode.insertBefore(s, after.nextSibling);
     const nav = document.querySelector('.dashboard-nav-item[data-target="pipeline"]') || document.querySelector('.dashboard-nav-item[data-target="students"]');
     if (nav) {
@@ -208,7 +208,7 @@
     const acts = sched
       ? `${isLink ? `<a class="btn btn-primary" target="_blank" rel="noopener noreferrer" href="${e(i.location)}">Join call</a>` : ''}${profileBtn(i)}<button class="btn btn-secondary" data-act="resched" data-c="${i.connection_id}" data-n="${e(i.name)}">Reschedule</button>${i.legacy ? '' : `<button class="btn btn-secondary" data-act="cancel" data-c="${i.connection_id}" data-i="${i.id}" data-n="${e(i.name)}">Cancel</button>`}`
       : `<button class="btn btn-primary" data-act="resched" data-c="${i.connection_id}" data-n="${e(i.name)}">${resch ? 'Send new times' : 'Change times'}</button>${profileBtn(i)}<button class="btn btn-secondary" data-act="cancel" data-c="${i.connection_id}" data-i="${i.id}" data-n="${e(i.name)}">Cancel</button>`;
-    return `<div class="hr-bar${open.has(key) ? ' open' : ''}${resch ? ' need' : ''}" data-key="${key}"><button type="button" class="hr-hd" aria-expanded="${open.has(key)}"><span class="hr-tm">${left}</span><span class="hr-av">${e(initials(i.name))}</span><span class="hr-nm"><strong>Interview · ${e(i.name || 'Student')}</strong><small>${stuLine(i)}</small></span>${i.role_type ? `<span class="hr-pill g">${roleOf(i)}</span>` : ''}${i.mode ? `<span class="hr-pill">${MODE[i.mode]}</span>` : ''}<i class="fa-solid fa-chevron-down hr-ch"></i></button>
+    return `<div class="hr-bar${open.has(key) ? ' open' : ''}${resch ? ' need' : ''}" data-key="${key}"><button type="button" class="hr-hd" aria-expanded="${open.has(key)}"><span class="hr-tm">${left}</span><span class="hr-av">${e(initials(i.name))}</span><span class="hr-nm"><strong>${e(i.name || 'Student')}</strong><small>${stuLine(i)}</small></span>${i.role_type ? `<span class="hr-pill g">${roleOf(i)}</span>` : ''}${i.mode ? `<span class="hr-pill">${MODE[i.mode]}</span>` : ''}<i class="fa-solid fa-chevron-down hr-ch"></i></button>
       <div class="hr-dt"><div class="hr-grid"><div><small>When</small><span>${sched ? e(fmtDay(i.scheduled_at) + ' · ' + fmtTime(i.scheduled_at)) : resch ? 'Student asked for different times' : `Student has not picked yet (${i.open_slots} time${i.open_slots === 1 ? '' : 's'} open)`}</span></div><div><small>Interview for</small><span>${roleOf(i) || 'Not set'}</span></div><div><small>Length</small><span>${i.duration_min ? i.duration_min + ' min' : 'Not added'}</span></div><div><small>${i.mode === 'video' ? 'Link' : i.mode === 'in_person' ? 'Where' : 'Phone'}</small><span>${e(i.location || 'Not added')}</span></div><div><small>How you met</small><span>${e(i.event_name || 'TapID')}</span></div></div>
       ${(i.skills || []).length ? `<div style="margin-bottom:12px"><small style="display:block;color:#778078;font-size:.74rem">Top skills</small>${i.skills.map(s => `<span class="hr-sk">${e(s)}</span>`).join('')}</div>` : ''}<div class="hr-acts">${acts}</div></div></div>`;
   }
@@ -236,20 +236,20 @@
     const cnt = document.getElementById('hiringCount'); if (cnt) { cnt.hidden = !need; cnt.textContent = need; }
     { const hh = document.getElementById('homeHiring'); if (hh) hh.textContent = sched.length + waiting.length + openOffers.length; }
     const kpi = (n, l, hot) => `<div class="hr-kpi${hot && n ? ' hot' : ''}"><b>${n}</b><small>${l}</small></div>`;
-    let h = `<div class="hr-kpis">${kpi(need, 'Need your answer', true)}${kpi(week, 'Interviews this week')}${kpi(waiting.length, 'Waiting on students')}${kpi(openOffers.length, 'Offers out')}</div>`;
+    let h = '';
     if (need) {
       h += `<div class="hr-sec"><h3>Needs your answer</h3><span>${need}</span></div>`;
       h += overdue.map(o => `<div class="hr-bar need"><div class="hr-q"><span class="hr-av">${e(initials(o.name))}</span><span class="hr-nm"><strong>${e(o.name)}</strong><small>Offer deadline passed ${e(fmtShort(o.offer_deadline))} · Did ${e((o.name || '').split(' ')[0] || 'they')} accept?</small></span><button class="btn btn-primary" data-act="accepted" data-c="${o.connection_id}" data-n="${e(o.name)}">Yes</button><button class="btn btn-secondary" data-act="declined" data-c="${o.connection_id}" data-n="${e(o.name)}">No</button></div></div>`).join('');
       h += resch.map(i => `<div class="hr-bar need"><div class="hr-q"><span class="hr-av">${e(initials(i.name))}</span><span class="hr-nm"><strong>${e(i.name)}</strong><small>Asked for different interview times</small></span><button class="btn btn-primary" data-act="resched" data-c="${i.connection_id}" data-n="${e(i.name)}">Send new times</button></div></div>`).join('');
     }
-    h += `<div class="hr-sec"><h3>Interviews</h3><span>${sched.length} scheduled · ${waiting.length} waiting on student</span></div>`;
+    h += `<div class="hr-sec"><h3>Interviews</h3><span>${sched.length + waiting.length || ''}</span></div>`;
     if (!sched.length && !waiting.length) h += `<div class="hr-empty">No interviews yet. Open a candidate and choose <strong>Request interview</strong>.</div>`;
     let last = '';
     const rel = at => { const a = new Date(at), t = new Date(); a.setHours(0, 0, 0, 0); t.setHours(0, 0, 0, 0); const n = Math.round((a - t) / 864e5); return n === 0 ? ['Today', 1] : n === 1 ? ['Tomorrow', 1] : n > 1 ? [`In ${n} days`, 0] : ['Earlier', 0]; };
     sched.forEach(i => { const d = fmtDay(i.scheduled_at); if (d !== last) { const r = rel(i.scheduled_at); h += `<div class="hr-day"><i class="fa-solid fa-calendar-day"></i>${e(d)}<span class="${r[1] ? 'now' : ''}">${r[0]}</span></div>`; last = d; } h += interviewBar(i); });
-    if (waiting.length) h += `<div class="hr-day wait"><i class="fa-solid fa-hourglass-half"></i>Not scheduled yet<span>Waiting on the student</span></div>` + waiting.map(interviewBar).join('');
+    if (waiting.length) h += `<div class="hr-day wait"><i class="fa-solid fa-hourglass-half"></i>Waiting on the student</div>` + waiting.map(interviewBar).join('');
     const closed = offs.filter(o => o.student_response);
-    h += `<div class="hr-sec"><h3>Offers</h3><span>${openOffers.length} out · ${closed.filter(o => o.student_response === 'accepted').length} accepted · ${closed.filter(o => o.student_response === 'declined').length} declined</span></div>`;
+    h += `<div class="hr-sec"><h3>Offers</h3><span>${offs.length || ''}</span></div>`;
     h += offs.length ? openOffers.map(offerBar).join('') + closed.map(offerBar).join('') : `<div class="hr-empty">No offers yet. Open a candidate and choose <strong>Send offer</strong>.</div>`;
     body.innerHTML = h;
   }
