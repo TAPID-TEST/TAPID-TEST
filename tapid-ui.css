@@ -31,53 +31,42 @@ body.employer-workspace-page :is(input,select,textarea):not([type=checkbox]):not
 body.employer-workspace-page :is(input,select,textarea):not([type=checkbox]):not([type=radio]):focus{border-color:var(--t-green)!important;box-shadow:0 0 0 2px rgba(21,71,52,.25)!important;outline:0!important}
 body.employer-workspace-page input[type=checkbox]{accent-color:var(--t-green)}
 
-/* ---------- header + green navigation bar (desktop, tablet) ---------- */
+/* ---------- header (keeps its place) ---------- */
 @media (min-width:761px){
-  body.employer-workspace-page .workspace-topbar{display:flex!important;align-items:center;gap:22px;max-width:none;margin:0;padding:0 32px;height:96px;background:#fff;border:0!important;box-shadow:none}
   body.employer-workspace-page .workspace-topbar .brand{font-size:2.1rem;letter-spacing:-.03em;color:var(--t-green)!important;padding-right:22px;border-right:1px solid #9CA39E;line-height:1.25}
   body.employer-workspace-page .workspace-topbar .brand span{color:#B88A13!important}
-  body.employer-workspace-page .workspace-identity{margin:0;gap:8px}
   body.employer-workspace-page .workspace-identity h1{font-size:2rem!important;font-weight:400;margin:0;white-space:nowrap;color:var(--t-ink-2)}
-  body.employer-workspace-page .workspace-topbar .nav-actions{display:flex;margin-left:auto}
-  body.employer-workspace-page .nav-actions .btn{background:none!important;border:0!important;color:var(--t-green)!important;font-weight:600;padding:0 4px}
+  body.employer-workspace-page .nav-actions .btn{background:none!important;border:0!important;color:var(--t-green)!important;font-weight:600;font-size:1rem}
   body.employer-workspace-page .nav-actions .btn:hover{text-decoration:underline}
-  body.employer-workspace-page .dashboard-shell{max-width:none;margin:0;padding:0}
-  body.employer-workspace-page .dashboard-grid{display:flex!important;flex-direction:column;gap:0}
-  body.employer-workspace-page .dashboard-sidebar{order:-1;position:sticky!important;top:0!important;z-index:30;width:auto;height:auto!important;max-height:none!important;margin:0;padding:0 0 0 32px!important;border:0!important;border-radius:0!important;background:var(--t-green)!important;box-shadow:none!important;overflow:visible;display:flex;align-items:stretch}
-  body.employer-workspace-page .dashboard-section-nav{display:flex;align-items:stretch;gap:0;margin:0}
-  body.employer-workspace-page .sidebar-nav-group{display:contents}
-  body.employer-workspace-page .dashboard-sidebar .sidebar-label,body.employer-workspace-page .dashboard-sidebar .sidebar-divider,body.employer-workspace-page .dashboard-sidebar #sideCompany,body.employer-workspace-page .dashboard-sidebar #sideRecruiter,body.employer-workspace-page .dashboard-sidebar #sideVerified{display:none!important}
-  body.employer-workspace-page .dashboard-nav-item{height:72px;width:auto;padding:0 30px;margin:0;border:0;border-radius:0;background:none;color:#fff;font-size:1.15rem;font-weight:700;gap:10px;white-space:nowrap;transition:background-color var(--t-fast)}
-  body.employer-workspace-page .dashboard-nav-item i{display:none}
-  body.employer-workspace-page .dashboard-nav-item:hover{background:var(--t-green-h);color:#fff}
-  body.employer-workspace-page .dashboard-nav-item.active{background:#fff;color:var(--t-green);box-shadow:none;border:0}
-  body.employer-workspace-page .dashboard-nav-item.active::before{display:none}
-  body.employer-workspace-page .dashboard-nav-item[hidden]{display:none!important}
-  body.employer-workspace-page .dashboard-sidebar .nav-count{background:var(--t-gold)!important;color:var(--t-gold-ink)!important;border-radius:999px;font-weight:800;margin:0}
-  body.employer-workspace-page .dashboard-main{max-width:1440px;width:100%;box-sizing:border-box;margin:0 auto;padding:36px 32px 64px}
 }
-@media (min-width:761px) and (max-width:1100px){
-  body.employer-workspace-page .dashboard-nav-item{padding:0 18px;font-size:1rem;height:60px}
-  body.employer-workspace-page .workspace-identity h1{font-size:1.5rem!important}
-  body.employer-workspace-page .workspace-topbar .brand{font-size:1.7rem}
-}
+/* ---------- sidebar (same place, portal colours) ---------- */
+body.employer-workspace-page .dashboard-sidebar{background:#fff!important;border:1px solid var(--t-line)!important;border-radius:2px!important;box-shadow:none!important}
+body.employer-workspace-page .dashboard-sidebar .sidebar-label{color:var(--t-muted);font-weight:700;letter-spacing:.06em}
+body.employer-workspace-page .dashboard-nav-item{border-radius:0!important;color:var(--t-ink-2);font-weight:600;transition:background-color var(--t-fast),color var(--t-fast)}
+body.employer-workspace-page .dashboard-nav-item i{color:var(--t-green)}
+body.employer-workspace-page .dashboard-nav-item:hover{background:var(--t-tan-2);color:var(--t-ink)}
+body.employer-workspace-page .dashboard-nav-item.active{background:var(--t-green)!important;color:#fff!important;box-shadow:none!important;border-color:var(--t-green)!important}
+body.employer-workspace-page .dashboard-nav-item.active::before{display:none}
+body.employer-workspace-page .dashboard-nav-item.active i{color:var(--t-gold)!important}
+body.employer-workspace-page .dashboard-sidebar .nav-count{background:var(--t-gold)!important;color:var(--t-gold-ink)!important;font-weight:800}
 
 /* ---------- sections: flat, square ---------- */
-body.employer-workspace-page :is(.dashboard-section.card,.card.home-panel,.home-panel.card){background:#fff!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;margin-bottom:36px}
+body.employer-workspace-page :is(.dashboard-section.card,.card.home-panel,.home-panel.card){background:#fff!important;border:1px solid var(--t-line)!important;border-radius:2px!important;box-shadow:none!important}
 body.employer-workspace-page :is(.section-head h2,.hu-head h2){font-size:2rem!important;font-weight:700}
 body.employer-workspace-page .home-panel h2{font-size:1.6rem!important;font-weight:700}
 body.employer-workspace-page .section-head{border-bottom:0!important;padding-bottom:0!important;margin-bottom:18px!important}
 body.employer-workspace-page .section-head .badge{background:var(--t-tan);color:var(--t-ink);border-radius:2px;font-weight:700}
 
 /* Home numbers */
-body.employer-workspace-page .employer-attention-grid{gap:0!important;border:1px solid var(--t-line);margin-bottom:36px}
-body.employer-workspace-page .attention-card{background:#fff!important;border:0!important;border-right:1px solid var(--t-line)!important;border-radius:0!important;box-shadow:none!important;padding:20px 24px;color:var(--t-ink)!important}
-body.employer-workspace-page .attention-card:last-child{border-right:0!important}
+
+body.employer-workspace-page .attention-card{background:#fff!important;border:1px solid var(--t-line)!important;border-radius:2px!important;box-shadow:none!important;color:var(--t-ink)!important}
 body.employer-workspace-page .attention-card:hover{background:var(--t-tan-2)!important}
 body.employer-workspace-page .attention-card i{background:none!important;color:var(--t-green)!important;font-size:1.4rem}
 body.employer-workspace-page .attention-card strong{font-size:2.2rem;font-weight:700;color:var(--t-green)!important;font-variant-numeric:tabular-nums}
 body.employer-workspace-page .attention-card small{color:var(--t-ink-2)!important;font-size:1rem}
-body.employer-workspace-page .attention-card:first-child{background:#fff!important}
+body.employer-workspace-page .attention-card:first-child{background:var(--t-green)!important;border-color:var(--t-green)!important}
+body.employer-workspace-page .attention-card:first-child :is(strong,small,i){color:#fff!important}
+body.employer-workspace-page .attention-card:first-child i{color:var(--t-gold)!important}
 body.employer-workspace-page .hu-row{border-top:1px solid var(--t-line);border-radius:0;padding:16px 18px}
 body.employer-workspace-page .hu-row:nth-child(odd){background:var(--t-tan)}
 body.employer-workspace-page .hu-row:hover{background:#DCD8C6}
@@ -142,8 +131,6 @@ body.employer-workspace-page [data-section=hiring] .hr-sec span:not(:empty){back
 /* ---------- phone ---------- */
 @media (max-width:760px){
   body.employer-workspace-page .workspace-topbar .brand span{color:#B88A13!important}
-  body.employer-workspace-page :is(.dashboard-section.card,.card.home-panel){padding:0!important}
-  body.employer-workspace-page .dashboard-main{padding:16px}
   body.employer-workspace-page #cand .cand-searchrow .candidate-search-wrap{flex-wrap:wrap!important;height:auto;padding:0 0 0 14px}
   body.employer-workspace-page #cand .cand-searchrow #candQ{flex:1 1 calc(100% - 40px)!important;padding:14px 0!important}
   body.employer-workspace-page #cand .cand-searchrow .cand-ask{flex:1 1 100%;justify-content:center;height:48px;margin:0 0 0 -14px}
@@ -154,20 +141,9 @@ body.employer-workspace-page [data-section=hiring] .hr-sec span:not(:empty){back
   body.employer-workspace-page .em-tabs button.on i,body.employer-workspace-page .em-tabs button[aria-current=page] i{color:var(--t-gold)}
 }
 @media (prefers-reduced-motion:reduce){body.employer-workspace-page *{transition:none!important;animation:none!important}}
-@media (min-width:761px){
-  body.employer-workspace-page .dashboard-sidebar{width:100%!important;max-width:none!important;flex-direction:row!important;box-sizing:border-box}
-  body.employer-workspace-page .dashboard-section-nav{flex-direction:row!important;flex-wrap:nowrap!important;width:auto!important}
-  body.employer-workspace-page .dashboard-sidebar .dashboard-nav-item{flex:none!important;width:auto!important;justify-content:flex-start;overflow:visible}
-  body.employer-workspace-page .dashboard-sidebar .dashboard-nav-item span{overflow:visible;text-overflow:clip}
-}
-body.employer-workspace-page .dashboard-section[data-section]{background:#fff!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important}
-@media (min-width:761px){
-  body.employer-workspace-page .dashboard-sidebar .dashboard-nav-item:not([hidden]){display:inline-flex!important;align-items:center;gap:10px;grid-template-columns:none!important;width:auto!important;min-width:0!important;max-width:none!important;font-size:1.12rem!important;font-weight:700!important;padding:0 28px!important;height:64px!important}
-  body.employer-workspace-page .dashboard-sidebar .dashboard-nav-item span{width:auto!important;white-space:nowrap}
-  body.employer-workspace-page .dashboard-sidebar .nav-count{position:static!important;min-width:22px;height:22px;padding:0 7px;font-size:.78rem;display:inline-grid;place-items:center}
-  body.employer-workspace-page .dashboard-sidebar .nav-count[hidden]{display:none!important}
-  body.employer-workspace-page .workspace-topbar .nav-actions .btn{font-size:1rem}
-}
-@media (min-width:761px){body.employer-workspace-page .dashboard-sidebar .dashboard-nav-item[hidden]{display:none!important}
-body.employer-workspace-page .dashboard-sidebar{width:100vw!important;margin-left:calc(50% - 50vw)!important;padding-left:32px!important}
-body.employer-workspace-page{overflow-x:hidden}}
+
+
+
+body.employer-workspace-page .dashboard-sidebar .dashboard-nav-item{font-size:1rem!important}
+body.employer-workspace-page .dashboard-sidebar .sidebar-label{font-size:.75rem!important}
+body.employer-workspace-page .dashboard-section[data-section=hiring]{background:#fff!important;border:1px solid var(--t-line)!important;border-radius:2px!important;box-shadow:none!important}
