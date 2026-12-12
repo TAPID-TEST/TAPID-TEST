@@ -96,14 +96,14 @@
       s === 'interview' ? (c.interview_result === 'advance' ? 'Interviewed · moving forward' : c.interview_result === 'hold' ? 'Interviewed · on hold' : c.interview_at && new Date(c.interview_at) < new Date() ? 'Interviewed · result needed' : 'Interview scheduled') :
       stage(s);
     const met = c.event_name && c.event_name !== 'Direct connection' ? `Met at ${c.event_name}` : 'Direct connection';
-    return `<div class="pipe-stage">${esc(label)}<small>${esc(met)} · saved ${esc(day(c.connected_at))}</small></div>`;
+    return `<div class="pipe-stage">${esc(label)}<small>${esc(met)}</small></div>`;
   }
   function renderPanel(c) {
     let panel = $('pipePanel');
     const row = document.querySelector('#candidateDialog .candidate-control-row');
     if (row) row.hidden = true;
     if (!panel) { panel = document.createElement('div'); panel.id = 'pipePanel'; panel.className = 'pipe-panel'; (row || $('candidateNotes').closest('.field')).before(panel); }
-    panel.innerHTML = `<div class="pipe-top">${stageLine(c)}<div class="pipe-rating" role="group" aria-label="Rating">${Object.entries(RATING).map(([k, v]) => `<button type="button" data-r="${k}" class="${c.rating === k ? 'on' : ''}">${v}</button>`).join('')}</div></div>
+    panel.innerHTML = `<div class="pipe-top">${stageLine(c)}</div>
       <div class="pipe-next"><h4>Next step</h4>${nextStepHtml(c)}<div class="pipe-msg" id="pipeMsg" hidden></div>
       ${!['passed', 'accepted_offer', 'job', 'internship'].includes(c.candidate_status) ? `<div class="pipe-more">${c.candidate_status !== 'connected' ? '<button data-pa="back">Move back a stage</button>' : ''}<button class="danger" data-pa="pass">Not moving forward</button></div>` : ''}</div>`;
     panel.querySelectorAll('[data-r]').forEach(b => b.onclick = () => run(c, 'rate', { rating: c.rating === b.dataset.r ? null : b.dataset.r }));
@@ -248,12 +248,13 @@
     if (typeof recruiter !== 'undefined' && recruiter) document.body.classList.add('em-ready');
     const home = document.querySelector('[data-section="home"]'); if (!home) return;
     let box = $('pipeNudges');
-    if (!box) { box = document.createElement('div'); box.id = 'pipeNudges'; box.className = 'pipe-nudges'; home.prepend(box); }
-    const list = nudges();
-    box.innerHTML = `<div class="pipe-att-head"><h2>Needs your attention</h2>${list.length ? `<span>${list.length}</span>` : ''}${list.length > 5 ? `<button type="button" class="linkish pipe-seeall" data-seeall>${showAllNudges ? 'Show fewer' : 'See all ' + list.length}</button>` : ''}</div>` + (list.length ? list.slice(0, showAllNudges ? list.length : 5).map((n, i) => `<div class="pipe-nudge ${n.kind ? 'k-' + n.kind : ''}"><span class="pipe-nudge-ic"><i class="fa-solid ${n.kind === 'request' ? 'fa-user-plus' : n.kind === 'interview' ? 'fa-calendar-check' : n.kind === 'follow' ? 'fa-paper-plane' : 'fa-bell'}"></i></span><span><strong>${esc(n.t)}</strong><small>${esc(n.b)}</small></span><button class="btn btn-secondary" data-nudge="${i}">${esc(n.btn)}</button>${n.done ? `<button class="btn btn-secondary" data-nudge-done="${n.done}" title="Mark this reminder done">Done</button>` : ''}</div>`).join('') : '<p class="pipe-caught"><i class="fa-solid fa-circle-check"></i> You\'re all caught up.</p>');
-    { const sa = box.querySelector('[data-seeall]'); if (sa) sa.onclick = () => { showAllNudges = !showAllNudges; renderHome(); }; }
-    box.querySelectorAll('[data-nudge-done]').forEach(b => b.onclick = () => document.querySelector(`[data-reminder-done="${b.dataset.nudgeDone}"]`)?.click());
-    box.querySelectorAll('[data-nudge]').forEach(b => b.onclick = () => { const n = list[Number(b.dataset.nudge)]; if (n.follow && window.tapidFollowUp) window.tapidFollowUp(n.follow); else if (n.jump) show(n.jump); else openCandidate(n.c); });
+    if (!box) { box = document.createElement('div'); box.id = 'pipeNudges'; const grid = home.querySelector('.employer-attention-grid'); grid ? grid.after(box) : home.prepend(box); }
+    const ups = connections.filter(c => c.candidate_status === 'interview' && c.interview_at && new Date(c.interview_at) > new Date(Date.now() - 36e5)).sort((x, y) => new Date(x.interview_at) - new Date(y.interview_at));
+    const fmt = (v, o) => new Date(v).toLocaleString('en-US', o);
+    box.className = 'card home-panel home-upcoming';
+    box.innerHTML = `<div class="hu-head"><h2>Upcoming interviews</h2>${ups.length ? `<span>${ups.length}</span>` : ''}${ups.length ? '<button type="button" class="text-action" data-jump="hiring">Open Hiring →</button>' : ''}</div>` + (ups.length ? ups.slice(0, 5).map(c => { const p = profiles.get(c.student_user_id) || {}; return `<button type="button" class="hu-row" data-up="${c.id}"><span class="hu-when"><b>${esc(fmt(c.interview_at, { weekday: 'short', month: 'short', day: 'numeric' }))}</b><small>${esc(fmt(c.interview_at, { hour: 'numeric', minute: '2-digit' }))}</small></span><span class="hu-who"><strong>${esc(nameOf(c))}</strong><small>${esc([p.major, p.graduation_year ? 'Class of ' + p.graduation_year : ''].filter(Boolean).join(' · '))}</small></span><i class="fa-solid fa-chevron-right"></i></button>`; }).join('') : '<p class="subtle hu-empty">No interviews scheduled yet. Open a candidate to request one.</p>');
+    box.querySelectorAll('[data-up]').forEach(b => b.onclick = () => { const c = connections.find(x => x.id === Number(b.dataset.up)); if (c) openCandidate(c); });
+    box.querySelectorAll('[data-jump]').forEach(b => b.onclick = () => show(b.dataset.jump));
 
     let start = $('pipeStart');
     if (!connections.length) {

@@ -1,0 +1,54 @@
+/* Employer workspace clean-up (Dec 2026): calmer Home, one search field, lighter candidate rows, a compact candidate window. */
+
+/* Home: upcoming interviews */
+.home-upcoming{padding:20px 22px}
+.hu-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.hu-head h2{margin:0;font-size:1.15rem}
+.hu-head>span{min-width:24px;height:24px;padding:0 7px;border-radius:999px;background:#15533a;color:#fff;font-weight:800;font-size:.8rem;display:inline-grid;place-items:center}
+.hu-head .text-action{margin-left:auto}
+.hu-row{width:100%;display:grid;grid-template-columns:150px minmax(0,1fr) 14px;align-items:center;gap:16px;padding:12px 4px;border:0;border-top:1px solid #e6ebe6;background:none;text-align:left;cursor:pointer;color:inherit;font:inherit}
+.hu-row:hover{background:#f6f9f5}
+.hu-when,.hu-who{display:grid;gap:2px}
+.hu-when b{font-weight:800;color:#15533a}
+.hu-row small{color:#5d6f65;font-size:.84rem}
+.hu-row i{color:#a3b2a8;font-size:.8rem}
+.hu-empty{margin:4px 0 0}
+@media(max-width:600px){.hu-row{grid-template-columns:104px minmax(0,1fr) 14px;gap:10px}}
+
+/* Candidates: one search field with the button inside it */
+#cand .cand-searchrow .candidate-search-wrap{display:flex!important;flex-wrap:nowrap;align-items:center;position:relative;gap:10px;padding:6px 6px 6px 16px;border:1.5px solid #cfd9d1;border-radius:12px;background:#fff;box-shadow:0 1px 2px rgba(16,36,27,.04)}
+#cand .cand-searchrow .candidate-search-wrap:focus-within{border-color:#15533a;box-shadow:0 0 0 3px rgba(21,83,58,.12)}
+#cand .cand-searchrow .candidate-search-wrap>i{position:static!important;transform:none!important;inset:auto!important;flex:none;color:#6b7c72}
+#cand .cand-searchrow #candQ{flex:1 1 0;width:auto!important;min-width:0;height:auto;margin:0;border:0!important;outline:0!important;box-shadow:none!important;background:none!important;padding:10px 0!important;font-size:1rem}
+#cand .cand-searchrow .cand-ask{flex:none;display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px;border:0;border-radius:8px;background:#15533a;color:#fff;font-weight:800;font-size:.92rem;cursor:pointer;white-space:nowrap}
+#cand .cand-searchrow .cand-ask:hover{background:#0f402c}
+#cand .cand-searchrow .cand-ask i{color:#f4c542}
+#candFilterUi>.cand-try{order:3}
+.cand-try{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 2px 14px;border-radius:8px}
+.cand-try>span{font-size:.78rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#6b7c72;margin-right:2px}
+.cand-try button{border:1px solid #dfe5e1;background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:.82rem;font-weight:600;color:#33453b;cursor:pointer}
+.cand-try button:hover{border-color:#15533a;color:#15533a;background:#f4f8f3}
+.cand-try.flash{background:#fff3d6;padding:6px 8px}
+@media(max-width:700px){#cand .cand-searchrow .cand-ask span{display:none}#cand .cand-searchrow .cand-ask{padding:0 14px}.cand-try{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.cand-try button{white-space:nowrap}}
+
+/* Candidate rows: name, major and class, where you met, stage */
+#cand .cand-row{border-radius:10px}
+#cand .cand-main{grid-template-columns:40px minmax(170px,1.3fr) minmax(0,1fr) minmax(150px,1fr) 112px;padding:12px 18px 12px 8px}
+@media(max-width:1100px){#cand .cand-main{grid-template-columns:40px minmax(0,1fr) minmax(130px,.8fr) auto}}
+@media(max-width:1040px){#cand .cand-main{grid-template-columns:40px minmax(0,1fr) auto}}
+
+/* Candidate window: who they are, their profile, message, next step, team notes */
+.employer-workspace-page dialog#candidateDialog{width:min(620px,calc(100vw - 24px));max-width:620px;padding:26px 28px;border-radius:14px;border:1px solid #dfe5e1;box-shadow:0 24px 70px rgba(12,32,23,.22)}
+#candidateDialog #candidateBio,#candidateDialog #candidatePublicEvidence,#candidateDialog #candidateSkills,#candidateDialog #candFacts,#candidateDialog .relationship-details,#candidateDialog .pipe-rating{display:none!important}
+#candidateDialog .candidate-identity{gap:14px;margin-bottom:16px;align-items:center}
+#candidateDialog .candidate-portrait{width:52px;height:52px;border-radius:10px;font-size:1.05rem}
+#candidateDialog .candidate-identity h2{font-size:1.35rem;margin:0 0 2px;letter-spacing:-.01em}
+#candidateDialog .candidate-identity .subtle{font-size:.9rem}
+#candidateDialog .candidate-event{font-size:.82rem}
+#candidateDialog .candidate-actions{display:flex;gap:8px;margin:0 0 18px}
+#candidateDialog .btn{border-radius:8px;padding:9px 16px;font-size:.9rem}
+#candidateDialog .pipe-panel{border:0;border-top:1px solid #e6ebe6;border-bottom:1px solid #e6ebe6;border-radius:0;background:none;padding:16px 0;margin:0 0 16px;gap:10px}
+#candidateDialog .pipe-top{border:0;padding:0}
+#candidateDialog .pipe-next h4{margin:0 0 6px}
+#candidateDialog .candidate-notes textarea{border-radius:8px;min-height:92px}
+#candidateDialog .relationship-save-bar{margin-top:12px;display:flex;justify-content:flex-end}

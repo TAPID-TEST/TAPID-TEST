@@ -31,8 +31,8 @@
   root.innerHTML = `
   <div id="candFilterUi">
     <div class="cand-fairs" id="candFairs" aria-label="Career fair"></div>
-    <div class="cand-searchrow"><label class="candidate-search-wrap"><i class="fa-solid fa-magnifying-glass"></i><input id="candQ" type="search" placeholder="Example: juniors from the Fall fair for a project engineer internship, with Bluebeam and field experience" aria-describedby="candQHelp"></label><button type="button" class="cand-filter-toggle" id="candFilterToggle"><i class="fa-solid fa-sliders"></i> <span>Filters</span></button><button type="button" class="cand-ask" id="candAskBtn"><i class="fa-solid fa-wand-magic-sparkles"></i> <span>Find best fit</span></button></div>
-    <p class="cand-qhelp" id="candQHelp"><strong>One search box.</strong> Type a name, major or skill and the list narrows as you type. Or describe the person you need and press <strong>Find best fit</strong>: TapID reads every saved student\'s profile and ranks who fits, with the reasons.</p>
+    <div class="cand-searchrow"><label class="candidate-search-wrap"><i class="fa-solid fa-magnifying-glass"></i><input id="candQ" type="search" placeholder="Describe who you need, or type a name, major or skill" aria-describedby="candQHelp"><button type="button" class="cand-ask" id="candAskBtn"><i class="fa-solid fa-wand-magic-sparkles"></i> <span>Find best fit</span></button></label><button type="button" class="cand-filter-toggle" id="candFilterToggle"><i class="fa-solid fa-sliders"></i> <span>Filters</span></button></div>
+    <div class="cand-try" id="candQHelp"><span>Try</span></div>
     <div class="cand-stages" id="candStages" role="tablist"></div>
     <div class="cand-filters cand-basic">
       <select data-f="fair" hidden style="display:none"><option value="">All fairs</option></select>
@@ -129,7 +129,7 @@
     if (x.owner === 'none' && c.owner_user_id) return false;
     if (x.owner && !['me', 'none'].includes(x.owner) && c.owner_user_id !== x.owner) return false;
     if (x.fav && !favorites.has(c.student_user_id)) return false;
-    if (st.q) {
+    if (st.q && !st.qDesc) {
       const sk = (skills.get(c.student_user_id) || []).map(s => s.name || s).join(' ');
       const hay = [nameOf(c), p.major, p.school, c.event_name, c.private_notes, sk, (f.desired_roles || []).join(' '), (f.preferred_locations || []).join(' ')].join(' ').toLowerCase();
       if (!st.q.split(/\s+/).every(w => hay.includes(w))) return false;
@@ -173,7 +173,7 @@
     const types = (f.opportunity_types || []).filter(t => !/network/i.test(t));
     const tags = [types[0], f.available_start_date ? 'From ' + monthYear(f.available_start_date) : '', f.willing_to_relocate ? 'Will relocate' : ''].filter(Boolean).slice(0, 2);
     const stage = colOf(c.candidate_status);
-    const when = c.candidate_status === 'interview' && c.interview_at ? `Interview ${shortDay(c.interview_at)}` : c.candidate_status === 'offer' && c.offer_deadline ? `Decide by ${shortDay(c.offer_deadline)}` : `Saved ${shortDay(c.connected_at)}`;
+    const when = c.candidate_status === 'interview' && c.interview_at ? `Interview ${shortDay(c.interview_at)}` : c.candidate_status === 'offer' && c.offer_deadline ? `Decide by ${shortDay(c.offer_deadline)}` : '';
     const src = sourcesOf(c).join(' · ') + (c.owner_user_id ? ' · ' + ownerName(c.owner_user_id) : '');
     return `<div class="cand-row ${sel ? 'sel' : ''}" data-id="${c.id}">
       <label class="cand-check" aria-label="Select ${e(nameOf(c))}"><input type="checkbox" ${sel ? 'checked' : ''} data-sel="${c.id}"></label>
@@ -182,10 +182,9 @@
         <span class="cand-who"><strong>${e(nameOf(c))}${favorites.has(c.student_user_id) ? ' <i class="fa-solid fa-star cand-fav"></i>' : ''}${c.rating ? ` <span class="pipe-chip ${e(c.rating)}">${e(RATING[c.rating])}</span>` : ''}</strong>
           <small>${e([p.major, p.graduation_year ? 'Class of ' + p.graduation_year : p.school_year].filter(Boolean).join(' · '))}</small></span>
         <span class="cand-tags">${tags.map(t => `<span class="cand-chip soft">${e(t)}</span>`).join('')}</span>
-        <span class="cand-src"><small title="${e(src)}">${e(src)}</small><small>${e(when)}</small></span>
+        <span class="cand-src"><small title="${e(src)}">${e(src)}</small>${when ? `<small>${e(when)}</small>` : ''}</span>
         <span class="cand-stage s-${stage}">${e(STAGE_LABEL[stage])}</span>
-        <i class="fa-solid fa-chevron-right cand-go"></i>
-      </button>${(nx => nx ? `<button type="button" class="cand-next${nx[2] ? ' sent' : ''}" data-hire="${nx[0]}" data-id="${c.id}"${nx[2] ? ` title="Waiting for ${e(nameOf(c).split(' ')[0])} to pick a time. Click to change the times."` : ''}>${nx[1]}</button>` : '')(window.tapidHiringNext ? window.tapidHiringNext(c) : null)}${stage === 'passed' ? `<button type="button" class="cand-next" data-reopen="${c.id}">Reopen</button>` : stage === 'hired' ? '' : `<button type="button" class="cand-x" data-quickpass="${c.id}" title="Not moving forward" aria-label="Not moving forward with ${e(nameOf(c))}"><i class="fa-solid fa-xmark"></i></button>`}</div>`;
+      </button></div>`;
   }
   function renderStages() {
     const keep = st.f.stage; st.f.stage = ''; st.withClosed = true;
@@ -205,7 +204,7 @@
     const reqN = parseInt(document.getElementById('requestBadge')?.textContent, 10) || 0;
     const tabs = fairs.length > 1 ? [...fairs.map(f => [f, f === 'Direct connection' ? 'Direct connections' : f, inPlay(connections.filter(c => fairOf(c) === f))]), ['', 'All candidates', inPlay(connections)]] : (reqN || st.f.fair === REQ ? [['', 'All candidates', inPlay(connections)]] : []);
     if (reqN || st.f.fair === REQ) tabs.unshift([REQ, 'Requests', reqN, true]);
-    const navCount = document.getElementById('candReqCount'); if (navCount) { navCount.hidden = !reqN; navCount.textContent = reqN; }
+    const newN = connections.filter(c => colOf(c.candidate_status) === 'connected').length, navN = reqN + newN; const navCount = document.getElementById('candReqCount'); if (navCount) { navCount.hidden = !navN; navCount.textContent = navN; navCount.title = `${newN} new ${newN === 1 ? 'candidate' : 'candidates'}${reqN ? ` · ${reqN} ${reqN === 1 ? 'request' : 'requests'} to connect` : ''}`; }
     const box = $c('candFairs'); box.hidden = !tabs.length;
     const cur = st.f.fair || '';
     box.innerHTML = `<label class="cand-fairlabel" for="candFairSel"><i class="fa-solid fa-calendar-days"></i> Career fair</label>
@@ -254,10 +253,17 @@
     if (!st.f.stage && st.closedCount) $c('candList').insertAdjacentHTML('beforeend', `<div id="candClosedHint" class="cand-closed-hint"><button type="button" class="linkish" data-stage-jump="passed">Show closed (${st.closedCount})</button></div>`);
   }
   function countMore() { return ['rating', 'type', 'startBy', 'relocate', 'location', 'gpa', 'auth', 'owner', 'fav'].filter(k => st.f[k]).length; }
-  function clearFilters() { st.f = {}; st.q = ''; root.querySelectorAll('[data-f]').forEach(el => el.type === 'checkbox' ? (el.checked = false) : (el.value = '')); $c('candQ').value = ''; render(); }
+  function clearFilters() { st.f = {}; st.q = ''; st.qDesc = false; root.querySelectorAll('[data-f]').forEach(el => el.type === 'checkbox' ? (el.checked = false) : (el.value = '')); $c('candQ').value = ''; render(); }
 
   /* ---------- events ---------- */
-  $c('candQ').addEventListener('input', ev => { st.q = ev.target.value.trim().toLowerCase(); render(); });
+  const hayOf = c => { const p = P(c), f = F(c); return [nameOf(c), p.major, p.school, c.event_name, c.private_notes, (skills.get(c.student_user_id) || []).map(s => s.name || s).join(' '), (f.desired_roles || []).join(' '), (f.preferred_locations || []).join(' ')].join(' ').toLowerCase(); };
+  const setQ = v => { st.q = v.trim().toLowerCase(); const w = st.q.split(/\s+/).filter(Boolean); st.qDesc = w.length >= 4 && !connections.some(c => { const h = hayOf(c); return w.every(x => h.includes(x)); }); };
+  $c('candQ').addEventListener('input', ev => { setQ(ev.target.value); render(); });
+  (function tries() {
+    const fair = (connections.map(c => c.event_name).find(n => n && n !== 'Direct connection')) || '';
+    const list = ['Top 5 juniors for a project engineer internship', 'Civil engineering students with a GPA of 3.5 or higher', 'Who has field experience on a bridge project?', 'AutoCAD and a completed internship', fair ? `Seniors from ${fair} with leadership experience` : 'Seniors with leadership experience'];
+    const box = $c('candQHelp'); list.forEach(t => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = () => { $c('candQ').value = t; setQ(t); runBestFit(); }; box.appendChild(b); });
+  })();
   root.querySelectorAll('[data-f]').forEach(el => el.addEventListener(el.tagName === 'INPUT' && el.type === 'text' ? 'input' : 'change', () => { st.f[el.dataset.f] = el.type === 'checkbox' ? el.checked : el.value; render(); }));
   $c('candFilterToggle').onclick = () => { root.classList.toggle('show-filters'); };
   $c('candStages').addEventListener('click', ev => { const b = ev.target.closest('[data-stage]'); if (!b) return; st.f.stage = b.dataset.stage; render(); });
