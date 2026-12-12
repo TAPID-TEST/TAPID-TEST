@@ -54,6 +54,7 @@
   </div>
   <div id="candRequests" hidden><p class="subtle" style="margin:14px 0 10px">Students who asked to connect. They only join your candidates if you accept.</p></div>
   <div id="candDescribe" hidden></div>
+  <div id="candFit" hidden aria-live="polite"></div>
   <div id="candFair"></div>
   <div class="cand-bar">
     <label class="cand-all"><input type="checkbox" id="candAll"> <span id="candCount">0 students</span></label>
@@ -267,13 +268,46 @@
   $c('candFilterToggle').onclick = () => { root.classList.toggle('show-filters'); };
   $c('candStages').addEventListener('click', ev => { const b = ev.target.closest('[data-stage]'); if (!b) return; st.f.stage = b.dataset.stage; render(); });
   $c('candClear').onclick = () => { const keep = st.f.stage, kf = st.f.fair; clearFilters(); st.f.stage = keep; st.f.fair = kf; render(); };
-  const runBestFit = () => {
+  /* ---------- best-fit search: answers appear where the list is; clearing the search brings the list back ---------- */
+  let fitGen = 0;
+  const clearFit = () => { fitGen++; st.fit = null; root.classList.remove('fit-on'); const b = $c('candFit'); b.hidden = true; b.innerHTML = ''; $c('candQ').value = ''; setQ(''); render(); };
+  function drawFit() {
+    const f = st.fit, box = $c('candFit'); if (!f) return;
+    root.classList.add('fit-on'); box.hidden = false;
+    const rows = (f.data && f.data.results) || [], n = rows.length;
+    const title = f.busy ? 'Searching the students you met…' : f.error ? 'The search could not finish' : f.data.clarification ? 'One more detail needed' : n ? `${n} ${n === 1 ? 'student matches' : 'students match'}` : 'No students match yet';
+    const note = f.error ? f.error : f.busy ? '' : (f.data.clarification || !n || f.data.full_matches < n) ? (f.data.assistant_message || '') : '';
+    const card = r => {
+      const c = connections.find(x => x.student_user_id === r.student_id), p = c ? P(c) : {}, nm = r.name || (c && nameOf(c)) || 'Student';
+      const fallback = (r.matches || []).length ? 'Based on their profile, ' + nm.split(' ')[0] + ' shows: ' + r.matches.map(m => m.label).join(', ') + '.' : (r.explanation || '');
+      const text = f.sum && f.sum[r.student_id] ? f.sum[r.student_id].replace(/\[NAME\]/g, nm.split(' ')[0]) : f.sumDone ? fallback : '';
+      const crit = (r.matches || []).map(m => `<li class="ok"><i class="fa-solid fa-check"></i>${e(m.label)}</li>`).join('') + (r.missing_criteria || []).map(l => `<li class="no"><i class="fa-solid fa-minus"></i>${e(l)}<small>not shown on the profile</small></li>`).join('');
+      return `<article class="fit-card"><div class="fit-top"><span class="fit-rank">${e(r.position)}</span><span class="connection-avatar">${e(nm[0])}</span><span class="fit-who"><strong>${e(nm)}</strong><small>${e([r.major || p.major, p.graduation_year ? 'Class of ' + p.graduation_year : r.year, c ? fairOf(c) : ''].filter(Boolean).join(' · '))}</small></span>${c ? `<button type="button" class="btn btn-secondary" data-fit-open="${c.id}">Open</button>` : ''}</div><p class="fit-why">${text ? e(text) : '<span class="fit-wait">Writing why this student matches…</span>'}</p>${crit ? `<ul class="fit-crit">${crit}</ul>` : ''}</article>`;
+    };
+    box.innerHTML = `<div class="fit-head"><div><h3>${e(title)}</h3><p class="subtle">For “${e(f.q)}”</p>${note ? `<p class="fit-note">${e(note)}</p>` : ''}</div><button type="button" class="btn btn-secondary" id="fitClear">Clear search</button></div>${f.busy ? '<div class="fit-busy"><i></i><i></i><i></i></div>' : ''}<div class="fit-list">${rows.map(card).join('')}</div>`;
+  }
+  $c('candFit').addEventListener('click', ev => {
+    if (ev.target.closest('#fitClear')) { clearFit(); return; }
+    const o = ev.target.closest('[data-fit-open]'); if (o) { const c = connections.find(x => x.id === Number(o.dataset.fitOpen)); if (c) openCandidate(c); }
+  });
+  $c('candQ').addEventListener('input', ev => { if (st.fit && !ev.target.value.trim()) clearFit(); });
+  const runBestFit = async () => {
     const q = $c('candQ').value.trim();
     if (q.length < 8) { const h = root.querySelector('.cand-searchrow .candidate-search-wrap'); h.classList.add('flash'); setTimeout(() => h.classList.remove('flash'), 1600); $c('candQ').focus(); return; }
-    setMode('describe');
-    const box = document.getElementById('matchQuery'), go = document.getElementById('matchSubmit');
-    if (box) { box.value = q; box.dispatchEvent(new Event('input', { bubbles: true })); }
-    if (go) setTimeout(() => go.click(), 50);
+    const mine = ++fitGen; st.fit = { q, busy: true }; drawFit();
+    try {
+      const r = await tapid.client.functions.invoke('search-student-experience', { body: { query: q, follow_up: false, filter_overrides: [], history: [], previous_ids: [] } });
+      if (r.error) { let msg = 'Search is unavailable right now. Try again in a moment.'; try { const d = await r.error.context?.json(); if (d?.error && !/api key|openai|secret|deploy|supabase|function/i.test(d.error)) msg = d.error; } catch (_) {} throw new Error(msg); }
+      if (mine !== fitGen) return;
+      const data = r.data; if (!data || !Array.isArray(data.results)) throw new Error('Unexpected search response. Try again.');
+      const labels = (data.criteria || []).map(c => c.label);
+      st.fit = { q, data, sum: null, sumDone: !data.results.length || !labels.length }; drawFit();
+      if (!st.fit.sumDone) {
+        let sum = {};
+        try { const s = await tapid.client.functions.invoke('summarize-search-matches', { body: { query: q, criteria: labels, students: data.results.slice(0, 10).map(x => ({ id: x.student_id, met: (x.matches || []).map(m => m.label), missing: x.missing_criteria || [] })) } }); if (!s.error && s.data && s.data.summaries) sum = s.data.summaries; } catch (_) {}
+        if (mine !== fitGen) return; st.fit.sum = sum; st.fit.sumDone = true; drawFit();
+      }
+    } catch (x) { if (mine === fitGen) { st.fit = { q, error: x.message || 'Search could not finish.' }; drawFit(); } }
   };
   $c('candAskBtn').onclick = runBestFit;
   $c('candQ').addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); runBestFit(); } });
