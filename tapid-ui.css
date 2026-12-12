@@ -256,3 +256,12 @@ body.employer-workspace-page .sidebar-nav-group+.sidebar-nav-group{border-top:1p
 body.employer-workspace-page .sidebar-label{margin:12px 10px 6px!important}
 body.employer-workspace-page .workspace-topbar{padding:0 24px 0 28px!important}
 }
+/* Messages tab only: green-on-green text instead of black */
+body.employer-workspace-page [data-section="messages"] :is(h2,.conversation-item strong,#threadStudent,.msg-chips button:not(.on),.thread-profile-btn){color:#123D2C!important}
+body.employer-workspace-page [data-section="messages"] .conversation-item small{color:#5C7267!important}
+body.employer-workspace-page [data-section="messages"] .conversation-item.unread strong{font-weight:700!important}
+body.employer-workspace-page [data-section="messages"] .conversation-item.unread small{color:#2A4A3C!important}
+body.employer-workspace-page [data-section="messages"] .conversation-item.active{background:#EAF1EC!important}
+body.employer-workspace-page [data-section="messages"] .message-bubble.theirs p{color:#123D2C}
+body.employer-workspace-page [data-section="messages"] .message-bubble.theirs small{color:#5C7267}
+body.employer-workspace-page [data-section="messages"] textarea{color:#123D2C}
