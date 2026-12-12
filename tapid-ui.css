@@ -245,3 +245,14 @@ body.employer-workspace-page #cand .cand-stages button b.hot{color:#9A7414!impor
 body.employer-workspace-page .em-tabs b{background:#E9BE4E!important}
 /* Search button: plain, green, no icon */
 body.employer-workspace-page #cand .cand-searchrow .cand-ask{background:#0F5A3C!important;border-color:#0F5A3C!important;color:#fff!important}
+/* Sidebar as a panel; content starts right after it (no centred gap) */
+@media (min-width:761px){
+body.employer-workspace-page .dashboard-sidebar{left:16px!important;top:100px!important;bottom:16px!important;width:224px!important;height:auto!important;max-height:none!important;background:#fff!important;border:1px solid #E3E7E3!important;border-radius:14px!important;box-shadow:0 1px 2px rgba(17,26,21,.04)!important;padding:10px 10px 14px!important}
+body.employer-workspace-page .dashboard-shell{max-width:none!important;margin:0!important;padding:19px 24px 60px 256px!important}
+body.employer-workspace-page .dashboard-grid{display:block!important;padding-top:0!important;max-width:1360px}
+body.employer-workspace-page .dashboard-nav-item{width:100%}
+body.employer-workspace-page .dashboard-nav-item.active{background:#EAF1EC!important;box-shadow:none!important}
+body.employer-workspace-page .sidebar-nav-group+.sidebar-nav-group{border-top:1px solid #ECEEEB;margin-top:10px;padding-top:4px}
+body.employer-workspace-page .sidebar-label{margin:12px 10px 6px!important}
+body.employer-workspace-page .workspace-topbar{padding:0 24px 0 28px!important}
+}
