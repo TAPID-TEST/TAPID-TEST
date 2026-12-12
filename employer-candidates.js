@@ -312,7 +312,7 @@
       st.fit = { q, data, sum: null, sumDone: !data.results.length || !labels.length }; drawFit();
       if (!st.fit.sumDone) {
         let sum = {};
-        try { const s = await tapid.client.functions.invoke('summarize-search-matches', { body: { query: q, criteria: labels, students: data.results.slice(0, 10).map(x => ({ id: x.student_id, met: (x.matches || []).map(m => m.label), missing: x.missing_criteria || [] })) } }); if (!s.error && s.data && s.data.summaries) sum = s.data.summaries; } catch (_) {}
+        try { const s = await tapid.client.functions.invoke('summarize-search-matches', { body: { query: q, criteria: labels, mode: data.mode, students: data.results.slice(0, 10).map(x => ({ id: x.student_id, met: (x.matches || []).map(m => m.label), missing: x.missing_criteria || [] })) } }); if (!s.error && s.data && s.data.summaries) sum = s.data.summaries; } catch (_) {}
         if (mine !== fitGen) return; st.fit.sum = sum; st.fit.sumDone = true; drawFit();
       }
     } catch (x) { if (mine === fitGen) { st.fit = { q, error: x.message || 'Search could not finish.' }; drawFit(); } }
