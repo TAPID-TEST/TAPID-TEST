@@ -1,154 +1,173 @@
-/* TapID UI system — "Field" (Dec 2026)
-   Cal Poly green carries structure and the one main action; Cal Poly gold marks what needs you.
-   Three depths: page, card, window. One font, hosted here. Loaded last on each page. */
+/* TapID UI — campus portal style (Dec 2026)
+   White header with the logo, a solid green navigation bar, square edges, tan-and-white rows,
+   solid green buttons, gold for what needs you. One font, Source Sans 3, hosted here. */
 
-@font-face{font-family:"Figtree";src:url("assets/fonts/figtree.woff2") format("woff2-variations"),url("assets/fonts/figtree.woff2") format("woff2");font-weight:300 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Source Sans 3";src:url("assets/fonts/source-sans-400.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Source Sans 3";src:url("assets/fonts/source-sans-600.woff2") format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Source Sans 3";src:url("assets/fonts/source-sans-700.woff2") format("woff2");font-weight:700 900;font-display:swap}
 
 :root{
-  --t-green:#154734;--t-green-700:#1B5A41;--t-green-900:#0D2E21;--t-green-50:#EEF4F0;--t-green-100:#DDE9E1;
-  --t-gold:#BD8B13;--t-gold-300:#F0C44C;--t-gold-50:#FBF3DC;
-  --t-ink:#13201A;--t-ink-2:#34423B;--t-muted:#66736C;--t-faint:#94A099;
-  --t-line:#E4E7E0;--t-line-2:#EFF1EC;--t-canvas:#F6F6F2;--t-surface:#FFFFFF;--t-danger:#A3392C;
-  --t-e1:0 0 0 1px var(--t-line),0 1px 2px rgba(16,36,27,.04);
-  --t-e2:0 0 0 1px rgba(16,36,27,.07),0 6px 16px -4px rgba(16,36,27,.10),0 2px 4px rgba(16,36,27,.04);
-  --t-e3:0 0 0 1px rgba(16,36,27,.08),0 28px 64px -16px rgba(16,36,27,.38),0 10px 24px -10px rgba(16,36,27,.22);
-  --t-r-card:16px;--t-r-ctl:10px;--t-r-win:20px;
-  --t-ease:cubic-bezier(.2,.8,.2,1);--t-fast:140ms;--t-mid:200ms;
-  --t-rail:240px;
+  --t-green:#154734;--t-green-h:#0F3727;--t-gold:#F2C75C;--t-gold-ink:#3B2D05;
+  --t-tan:#E8E5D7;--t-tan-2:#F4F2EA;--t-ink:#1F2421;--t-ink-2:#3D4440;--t-muted:#5C645F;
+  --t-line:#D6D3C7;--t-line-2:#E6E3D9;--t-bg:#FFFFFF;--t-link:#154734;--t-danger:#9B2C1F;
+  --t-fast:120ms;
 }
 
 /* ---------- base ---------- */
-html body.employer-workspace-page{font-family:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--t-canvas);color:var(--t-ink);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;font-size:15px;line-height:1.5}
+html body.employer-workspace-page{font-family:"Source Sans 3",Arial,Helvetica,sans-serif;background:var(--t-bg);color:var(--t-ink);font-size:16px;line-height:1.45;-webkit-font-smoothing:antialiased}
 body.employer-workspace-page :is(div,span,p,a,button,input,select,textarea,label,strong,small,b,h1,h2,h3,h4,li,summary,dialog,td,th){font-family:inherit}
-body.employer-workspace-page :is(h1,h2,h3,h4){color:var(--t-ink);letter-spacing:-.02em}
+body.employer-workspace-page :is(h1,h2,h3,h4){color:var(--t-ink);letter-spacing:0}
 body.employer-workspace-page .subtle,body.employer-workspace-page small{color:var(--t-muted)}
-body.employer-workspace-page :focus-visible{outline:2px solid var(--t-gold)!important;outline-offset:2px!important;box-shadow:none}
-body.employer-workspace-page ::selection{background:var(--t-gold-50);color:var(--t-ink)}
+body.employer-workspace-page :focus-visible{outline:3px solid var(--t-gold)!important;outline-offset:1px!important}
+body.employer-workspace-page a{color:var(--t-link)}
 
-/* ---------- controls ---------- */
-body.employer-workspace-page .btn{border-radius:var(--t-r-ctl);font-weight:650;letter-spacing:-.005em;transition:background-color var(--t-fast) var(--t-ease),border-color var(--t-fast) var(--t-ease),box-shadow var(--t-fast) var(--t-ease),transform 80ms ease}
-body.employer-workspace-page .btn:active:not(:disabled){transform:translateY(1px)}
-body.employer-workspace-page .btn-primary{background:linear-gradient(180deg,var(--t-green-700),var(--t-green))!important;border:1px solid var(--t-green)!important;color:#fff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 1px 2px rgba(13,46,33,.28)!important}
-body.employer-workspace-page .btn-primary:hover:not(:disabled){background:linear-gradient(180deg,#22684C,var(--t-green-700))!important}
-body.employer-workspace-page .btn-secondary{background:var(--t-surface)!important;border:1px solid var(--t-line)!important;color:var(--t-green)!important;box-shadow:0 1px 1px rgba(16,36,27,.04)!important}
-body.employer-workspace-page .btn-secondary:hover:not(:disabled){border-color:#C9D6CD!important;background:#FBFCFA!important}
-body.employer-workspace-page :is(input,select,textarea):not([type=checkbox]):not([type=radio]):not([type=file]){border-radius:var(--t-r-ctl);border:1px solid var(--t-line);background:var(--t-surface);color:var(--t-ink);transition:border-color var(--t-fast) var(--t-ease),box-shadow var(--t-fast) var(--t-ease)}
-body.employer-workspace-page :is(input,select,textarea):not([type=checkbox]):not([type=radio]):focus{border-color:var(--t-green)!important;box-shadow:0 0 0 3px rgba(21,71,52,.12)!important;outline:0!important}
+/* ---------- controls: square, solid ---------- */
+body.employer-workspace-page .btn{border-radius:2px;font-weight:700;letter-spacing:0;transition:background-color var(--t-fast),border-color var(--t-fast),color var(--t-fast)}
+body.employer-workspace-page .btn-primary{background:var(--t-green)!important;border:1px solid var(--t-green)!important;color:#fff!important;box-shadow:none!important;background-image:none!important}
+body.employer-workspace-page .btn-primary:hover:not(:disabled){background:var(--t-green-h)!important}
+body.employer-workspace-page .btn-secondary{background:#fff!important;border:1px solid #9CA39E!important;color:var(--t-ink)!important;box-shadow:none!important}
+body.employer-workspace-page .btn-secondary:hover:not(:disabled){background:var(--t-tan-2)!important}
+body.employer-workspace-page :is(input,select,textarea):not([type=checkbox]):not([type=radio]):not([type=file]){border-radius:2px;border:1px solid #9CA39E;background:#fff;color:var(--t-ink);box-shadow:none}
+body.employer-workspace-page :is(input,select,textarea):not([type=checkbox]):not([type=radio]):focus{border-color:var(--t-green)!important;box-shadow:0 0 0 2px rgba(21,71,52,.25)!important;outline:0!important}
 body.employer-workspace-page input[type=checkbox]{accent-color:var(--t-green)}
 
-/* ---------- header and rail (desktop and tablet) ---------- */
+/* ---------- header + green navigation bar (desktop, tablet) ---------- */
 @media (min-width:761px){
-  body.employer-workspace-page .workspace-topbar{display:flex!important;align-items:center;justify-content:space-between;box-sizing:border-box;width:auto;max-width:calc(1320px - var(--t-rail));margin:0 0 0 var(--t-rail);padding:0 40px;height:76px;background:transparent;border:0!important;box-shadow:none}
-  body.employer-workspace-page .workspace-topbar .brand{position:fixed;left:26px;top:22px;z-index:30;font-size:1.55rem;letter-spacing:-.035em;color:#fff!important}
-  body.employer-workspace-page .workspace-topbar .brand span{color:var(--t-gold-300)!important}
+  body.employer-workspace-page .workspace-topbar{display:flex!important;align-items:center;gap:22px;max-width:none;margin:0;padding:0 32px;height:96px;background:#fff;border:0!important;box-shadow:none}
+  body.employer-workspace-page .workspace-topbar .brand{font-size:2.1rem;letter-spacing:-.03em;color:var(--t-green)!important;padding-right:22px;border-right:1px solid #9CA39E;line-height:1.25}
+  body.employer-workspace-page .workspace-topbar .brand span{color:#B88A13!important}
   body.employer-workspace-page .workspace-identity{margin:0;gap:8px}
-  body.employer-workspace-page .workspace-identity h1{font-size:1.55rem!important;font-weight:750;letter-spacing:-.025em;margin:0;white-space:nowrap}
-  body.employer-workspace-page .workspace-topbar .nav-actions{display:flex;width:auto;margin-left:auto}body.employer-workspace-page .nav-actions .btn{height:38px;padding:0 16px;font-size:.88rem}
-  body.employer-workspace-page .dashboard-shell{max-width:1320px;margin:0;padding:0 40px 64px calc(var(--t-rail) + 40px)}
-  body.employer-workspace-page .dashboard-grid{display:block}
-  body.employer-workspace-page .dashboard-sidebar{position:fixed!important;left:0;top:0!important;bottom:0!important;width:var(--t-rail);height:100vh!important;max-height:none!important;border:0!important;border-radius:0!important;padding:84px 14px 20px!important;z-index:25;overflow-y:auto;
-    background:radial-gradient(120% 55% at 0% 0%,rgba(255,255,255,.07),transparent 60%),linear-gradient(180deg,#123D2C 0%,var(--t-green-900) 100%)!important;box-shadow:inset -1px 0 0 rgba(255,255,255,.04)!important}
-  body.employer-workspace-page .dashboard-nav-item{height:40px;padding:0 12px;border-radius:10px;border:0;background:none;color:#BFD2C6;font-size:.93rem;font-weight:550;gap:11px;transition:background-color var(--t-fast) var(--t-ease),color var(--t-fast) var(--t-ease)}
-  body.employer-workspace-page .dashboard-nav-item i{color:#7EA390;width:18px;text-align:center;transition:color var(--t-fast) var(--t-ease)}
-  body.employer-workspace-page .dashboard-nav-item:hover{background:rgba(255,255,255,.06);color:#fff}
-  body.employer-workspace-page .dashboard-nav-item.active{background:rgba(255,255,255,.09);color:#fff;font-weight:650;box-shadow:inset 3px 0 0 var(--t-gold-300),inset 0 1px 0 rgba(255,255,255,.05)}
+  body.employer-workspace-page .workspace-identity h1{font-size:2rem!important;font-weight:400;margin:0;white-space:nowrap;color:var(--t-ink-2)}
+  body.employer-workspace-page .workspace-topbar .nav-actions{display:flex;margin-left:auto}
+  body.employer-workspace-page .nav-actions .btn{background:none!important;border:0!important;color:var(--t-green)!important;font-weight:600;padding:0 4px}
+  body.employer-workspace-page .nav-actions .btn:hover{text-decoration:underline}
+  body.employer-workspace-page .dashboard-shell{max-width:none;margin:0;padding:0}
+  body.employer-workspace-page .dashboard-grid{display:flex!important;flex-direction:column;gap:0}
+  body.employer-workspace-page .dashboard-sidebar{order:-1;position:sticky!important;top:0!important;z-index:30;width:auto;height:auto!important;max-height:none!important;margin:0;padding:0 0 0 32px!important;border:0!important;border-radius:0!important;background:var(--t-green)!important;box-shadow:none!important;overflow:visible;display:flex;align-items:stretch}
+  body.employer-workspace-page .dashboard-section-nav{display:flex;align-items:stretch;gap:0;margin:0}
+  body.employer-workspace-page .sidebar-nav-group{display:contents}
+  body.employer-workspace-page .dashboard-sidebar .sidebar-label,body.employer-workspace-page .dashboard-sidebar .sidebar-divider,body.employer-workspace-page .dashboard-sidebar #sideCompany,body.employer-workspace-page .dashboard-sidebar #sideRecruiter,body.employer-workspace-page .dashboard-sidebar #sideVerified{display:none!important}
+  body.employer-workspace-page .dashboard-nav-item{height:72px;width:auto;padding:0 30px;margin:0;border:0;border-radius:0;background:none;color:#fff;font-size:1.15rem;font-weight:700;gap:10px;white-space:nowrap;transition:background-color var(--t-fast)}
+  body.employer-workspace-page .dashboard-nav-item i{display:none}
+  body.employer-workspace-page .dashboard-nav-item:hover{background:var(--t-green-h);color:#fff}
+  body.employer-workspace-page .dashboard-nav-item.active{background:#fff;color:var(--t-green);box-shadow:none;border:0}
   body.employer-workspace-page .dashboard-nav-item.active::before{display:none}
-  body.employer-workspace-page .dashboard-nav-item.active i{color:var(--t-gold-300)}
-  body.employer-workspace-page .sidebar-label{color:#6F9582;font-size:.72rem;font-weight:650;letter-spacing:.04em;text-transform:none;margin:20px 12px 6px}
-  body.employer-workspace-page .dashboard-sidebar .nav-count{background:var(--t-gold-300)!important;color:var(--t-green-900)!important;font-weight:800;border-radius:999px}
-  body.employer-workspace-page .dashboard-sidebar .sidebar-divider{border-color:rgba(255,255,255,.1)}
-  body.employer-workspace-page .dashboard-sidebar #sideRecruiter,body.employer-workspace-page .dashboard-sidebar .sidebar-divider~*{color:#A9C2B4}
+  body.employer-workspace-page .dashboard-nav-item[hidden]{display:none!important}
+  body.employer-workspace-page .dashboard-sidebar .nav-count{background:var(--t-gold)!important;color:var(--t-gold-ink)!important;border-radius:999px;font-weight:800;margin:0}
+  body.employer-workspace-page .dashboard-main{max-width:1440px;width:100%;box-sizing:border-box;margin:0 auto;padding:36px 32px 64px}
 }
-@media (min-width:761px) and (max-width:1023px){:root{--t-rail:208px}body.employer-workspace-page .dashboard-shell{max-width:none}body.employer-workspace-page .dashboard-shell{padding:0 24px 56px calc(var(--t-rail) + 24px)}body.employer-workspace-page .workspace-topbar{padding:0 24px}}
+@media (min-width:761px) and (max-width:1100px){
+  body.employer-workspace-page .dashboard-nav-item{padding:0 18px;font-size:1rem;height:60px}
+  body.employer-workspace-page .workspace-identity h1{font-size:1.5rem!important}
+  body.employer-workspace-page .workspace-topbar .brand{font-size:1.7rem}
+}
 
-/* ---------- surfaces ---------- */
-body.employer-workspace-page :is(.dashboard-section.card,.card.home-panel,.home-panel.card){background:var(--t-surface)!important;border:0!important;border-radius:var(--t-r-card)!important;box-shadow:var(--t-e1)!important;padding:30px!important}
-body.employer-workspace-page .home-grid>.card,body.employer-workspace-page .home-grid .home-panel{box-shadow:var(--t-e1)!important}
-body.employer-workspace-page :is(.section-head h2,.home-panel h2,.hu-head h2){font-size:1.5rem!important;font-weight:750;letter-spacing:-.025em}
-body.employer-workspace-page .home-panel h2{font-size:1.15rem!important}
-body.employer-workspace-page .section-head{border-bottom:0!important;padding-bottom:0!important;margin-bottom:20px!important}
-body.employer-workspace-page .section-head .badge{background:var(--t-green-50);color:var(--t-green);border-radius:999px;font-weight:750}
+/* ---------- sections: flat, square ---------- */
+body.employer-workspace-page :is(.dashboard-section.card,.card.home-panel,.home-panel.card){background:#fff!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;margin-bottom:36px}
+body.employer-workspace-page :is(.section-head h2,.hu-head h2){font-size:2rem!important;font-weight:700}
+body.employer-workspace-page .home-panel h2{font-size:1.6rem!important;font-weight:700}
+body.employer-workspace-page .section-head{border-bottom:0!important;padding-bottom:0!important;margin-bottom:18px!important}
+body.employer-workspace-page .section-head .badge{background:var(--t-tan);color:var(--t-ink);border-radius:2px;font-weight:700}
 
 /* Home numbers */
-body.employer-workspace-page .attention-card{background:var(--t-surface)!important;border:0!important;border-radius:var(--t-r-card)!important;box-shadow:var(--t-e1)!important;padding:20px 22px;color:var(--t-ink)!important;transition:box-shadow var(--t-mid) var(--t-ease),transform var(--t-mid) var(--t-ease)}
-body.employer-workspace-page .attention-card:hover{box-shadow:var(--t-e2)!important;transform:translateY(-1px)}
-body.employer-workspace-page .attention-card i{background:var(--t-green-50)!important;color:var(--t-green)!important;border-radius:12px}
-body.employer-workspace-page .attention-card strong{font-size:2rem;font-weight:750;letter-spacing:-.035em;color:var(--t-ink)!important;font-variant-numeric:tabular-nums}
-body.employer-workspace-page .attention-card small{color:var(--t-muted)!important;font-size:.86rem;font-weight:500}
-body.employer-workspace-page .attention-card:first-child{background:radial-gradient(140% 120% at 0% 0%,#22664A 0%,var(--t-green) 55%,var(--t-green-900) 100%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 8px 20px -8px rgba(13,46,33,.45)!important}
-body.employer-workspace-page .attention-card:first-child :is(strong,small){color:#fff!important}
-body.employer-workspace-page .attention-card:first-child small{color:#CFE0D6!important}
-body.employer-workspace-page .attention-card:first-child i{background:rgba(255,255,255,.12)!important;color:var(--t-gold-300)!important}
-body.employer-workspace-page .hu-row{border-top-color:var(--t-line-2);border-radius:10px;transition:background-color var(--t-fast) var(--t-ease)}
-body.employer-workspace-page .hu-when b{color:var(--t-green)}
-body.employer-workspace-page .hu-head>span{background:var(--t-gold-300);color:var(--t-green-900)}
+body.employer-workspace-page .employer-attention-grid{gap:0!important;border:1px solid var(--t-line);margin-bottom:36px}
+body.employer-workspace-page .attention-card{background:#fff!important;border:0!important;border-right:1px solid var(--t-line)!important;border-radius:0!important;box-shadow:none!important;padding:20px 24px;color:var(--t-ink)!important}
+body.employer-workspace-page .attention-card:last-child{border-right:0!important}
+body.employer-workspace-page .attention-card:hover{background:var(--t-tan-2)!important}
+body.employer-workspace-page .attention-card i{background:none!important;color:var(--t-green)!important;font-size:1.4rem}
+body.employer-workspace-page .attention-card strong{font-size:2.2rem;font-weight:700;color:var(--t-green)!important;font-variant-numeric:tabular-nums}
+body.employer-workspace-page .attention-card small{color:var(--t-ink-2)!important;font-size:1rem}
+body.employer-workspace-page .attention-card:first-child{background:#fff!important}
+body.employer-workspace-page .hu-row{border-top:1px solid var(--t-line);border-radius:0;padding:16px 18px}
+body.employer-workspace-page .hu-row:nth-child(odd){background:var(--t-tan)}
+body.employer-workspace-page .hu-row:hover{background:#DCD8C6}
+body.employer-workspace-page .hu-when b{color:var(--t-ink)}
+body.employer-workspace-page .hu-head>span{background:var(--t-gold);color:var(--t-gold-ink);border-radius:999px}
 
 /* ---------- candidates ---------- */
-body.employer-workspace-page #cand .cand-searchrow .candidate-search-wrap{border-radius:999px;border:1px solid var(--t-line)!important;background:var(--t-surface);padding:5px 5px 5px 20px;box-shadow:inset 0 1px 2px rgba(16,36,27,.04)}
-body.employer-workspace-page #cand .cand-searchrow .candidate-search-wrap:focus-within{border-color:var(--t-green)!important;box-shadow:0 0 0 4px rgba(21,71,52,.10)}
-body.employer-workspace-page #cand .cand-searchrow #candQ:focus{box-shadow:none!important}
-body.employer-workspace-page #cand .cand-searchrow .cand-ask{border-radius:999px;height:42px;padding:0 20px;background:linear-gradient(180deg,var(--t-green-700),var(--t-green));box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 1px 2px rgba(13,46,33,.3);transition:filter var(--t-fast) var(--t-ease)}
-body.employer-workspace-page #cand .cand-searchrow .cand-ask:hover{filter:brightness(1.08)}
-body.employer-workspace-page #cand .cand-searchrow .cand-ask i{color:var(--t-gold-300)}
-body.employer-workspace-page #cand .cand-basic select,body.employer-workspace-page #cand .cand-basic .cand-more-btn{border-radius:999px;border:1px solid var(--t-line);height:40px;font-size:.9rem;background-color:var(--t-surface)}
-body.employer-workspace-page #cand .cand-basic .cand-more-btn{color:var(--t-green)}
-body.employer-workspace-page #cand .cand-stages{display:flex;gap:8px;margin:18px 0 12px;padding:0;overflow-x:auto;scrollbar-width:none}
-body.employer-workspace-page #cand .cand-stages button{flex:0 0 auto;min-width:0;flex-direction:row;align-items:center;gap:8px;border-radius:999px;padding:8px 14px 8px 16px;border:1px solid var(--t-line);background:var(--t-surface);font-size:.9rem;font-weight:600;color:var(--t-ink-2);transition:background-color var(--t-fast) var(--t-ease),border-color var(--t-fast) var(--t-ease),color var(--t-fast) var(--t-ease)}
-body.employer-workspace-page #cand .cand-stages button:hover{border-color:#C9D6CD}
-body.employer-workspace-page #cand .cand-stages button b{font-size:.76rem!important;display:inline-grid!important;place-items:center;min-width:22px!important;height:22px!important;padding:0 7px!important;border-radius:999px!important;background:var(--t-line-2)!important;color:var(--t-ink-2)!important;font-weight:750;font-variant-numeric:tabular-nums}
-body.employer-workspace-page #cand .cand-stages button.zero{color:var(--t-faint)}
-body.employer-workspace-page #cand .cand-stages button.zero b{color:var(--t-faint)!important}
-body.employer-workspace-page #cand .cand-stages button b.hot{background:var(--t-gold-300)!important;color:var(--t-green-900)!important}
-body.employer-workspace-page #cand .cand-stages button.on{background:var(--t-green);border-color:var(--t-green);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
-body.employer-workspace-page #cand .cand-stages button.on b{background:rgba(255,255,255,.16)!important;color:#fff!important}
-body.employer-workspace-page #cand .cand-list{gap:8px}
-body.employer-workspace-page #cand .cand-row{border:0;border-radius:14px;background:var(--t-surface);box-shadow:var(--t-e1);transition:box-shadow var(--t-mid) var(--t-ease),transform var(--t-mid) var(--t-ease)}
-body.employer-workspace-page #cand .cand-row:hover{box-shadow:var(--t-e2);transform:translateY(-1px)}
-body.employer-workspace-page #cand .cand-row.sel{box-shadow:0 0 0 1.5px var(--t-green),var(--t-e1)}
-body.employer-workspace-page #cand .cand-main .connection-avatar,body.employer-workspace-page .conversation-item .connection-avatar{border-radius:12px;background:linear-gradient(160deg,#22664A,var(--t-green));color:#fff;font-weight:700;box-shadow:inset 0 1px 0 rgba(255,255,255,.15)}
-body.employer-workspace-page #cand .cand-who strong{font-weight:700;font-size:.97rem}
-body.employer-workspace-page #cand .cand-who small{font-size:.84rem}
-body.employer-workspace-page #cand .cand-src small:first-child{color:var(--t-ink-2);font-weight:600}
-body.employer-workspace-page .cand-stage{border-radius:999px;font-weight:700;font-size:.76rem;padding:4px 10px}
-body.employer-workspace-page .cand-stage.s-connected{background:var(--t-gold-50);color:#7A5A0B}
-body.employer-workspace-page .cand-fav{color:var(--t-gold)!important}
+body.employer-workspace-page #cand .cand-searchrow .candidate-search-wrap{border-radius:0;border:1px solid #9CA39E!important;padding:0 0 0 16px;background:#fff;box-shadow:none;height:56px}
+body.employer-workspace-page #cand .cand-searchrow .candidate-search-wrap:focus-within{border-color:var(--t-green)!important;box-shadow:0 0 0 2px rgba(21,71,52,.25)}
+body.employer-workspace-page #cand .cand-searchrow #candQ{font-size:1.05rem}
+body.employer-workspace-page #cand .cand-searchrow .cand-ask{height:100%;border-radius:0;padding:0 26px;background:var(--t-green);font-size:1rem;box-shadow:none}
+body.employer-workspace-page #cand .cand-searchrow .cand-ask:hover{background:var(--t-green-h)}
+body.employer-workspace-page #cand .cand-searchrow .cand-ask i{color:var(--t-gold)}
+body.employer-workspace-page #cand .cand-basic select,body.employer-workspace-page #cand .cand-basic .cand-more-btn{border-radius:0;border:1px solid #9CA39E;height:46px;font-size:1rem;background-color:#fff}
+body.employer-workspace-page #cand .cand-basic .cand-more-btn{color:var(--t-green);font-weight:700}
+body.employer-workspace-page #cand .cand-stages{display:flex;gap:0;margin:22px 0 0;padding:0;border-bottom:2px solid var(--t-line-2);overflow-x:auto;scrollbar-width:none}
+body.employer-workspace-page #cand .cand-stages button{flex:0 0 auto;min-width:0;flex-direction:row;align-items:center;gap:8px;border:0;border-radius:0;background:none;padding:14px 24px;font-size:1.02rem;font-weight:700;color:var(--t-green)}
+body.employer-workspace-page #cand .cand-stages button:hover{background:var(--t-tan-2)}
+body.employer-workspace-page #cand .cand-stages button b{font-size:.85rem!important;display:inline!important;background:none!important;color:inherit!important;padding:0!important;min-width:0!important;height:auto!important;font-weight:700;opacity:.8}
+body.employer-workspace-page #cand .cand-stages button b.hot{display:inline-grid!important;place-items:center;min-width:22px!important;height:22px!important;padding:0 6px!important;border-radius:999px!important;background:var(--t-gold)!important;color:var(--t-gold-ink)!important;opacity:1}
+body.employer-workspace-page #cand .cand-stages button.zero{color:#8A918C}
+body.employer-workspace-page #cand .cand-stages button.on{background:var(--t-green);color:#fff}
+body.employer-workspace-page #cand .cand-stages button.on b{color:#fff!important}
+body.employer-workspace-page #cand .cand-list{gap:0;border-top:1px solid var(--t-line)}
+body.employer-workspace-page #cand .cand-row{border:0;border-bottom:1px solid #fff;border-radius:0;background:var(--t-tan);box-shadow:none}
+body.employer-workspace-page #cand .cand-row:nth-child(even){background:#fff;border-bottom-color:var(--t-line-2)}
+body.employer-workspace-page #cand .cand-row:hover{background:#DCD8C6}
+body.employer-workspace-page #cand .cand-row.sel{box-shadow:inset 4px 0 0 var(--t-green)}
+body.employer-workspace-page #cand .cand-main{padding-top:16px;padding-bottom:16px}
+body.employer-workspace-page #cand .cand-main .connection-avatar,body.employer-workspace-page .conversation-item .connection-avatar{border-radius:2px;background:var(--t-green);color:#fff;font-weight:700}
+body.employer-workspace-page #cand .cand-who strong{font-weight:700;font-size:1.05rem}
+body.employer-workspace-page #cand .cand-who small,body.employer-workspace-page #cand .cand-src small{font-size:.95rem;color:var(--t-ink-2)}
+body.employer-workspace-page #cand .cand-src small:first-child{color:var(--t-ink);font-weight:600}
+body.employer-workspace-page .cand-stage{border-radius:2px;font-weight:700;font-size:.85rem;padding:5px 10px;background:#fff;color:var(--t-ink);border:1px solid var(--t-line)}
+body.employer-workspace-page .cand-stage.s-connected{background:var(--t-gold);border-color:var(--t-gold);color:var(--t-gold-ink)}
+body.employer-workspace-page .cand-fav{color:#B88A13!important}
 
 /* ---------- windows ---------- */
-body.employer-workspace-page dialog[open]{animation:t-win-in var(--t-mid) var(--t-ease)}
-body.employer-workspace-page dialog::backdrop{background:rgba(9,26,19,.42);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);animation:t-fade var(--t-mid) ease}
-@keyframes t-win-in{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
-@keyframes t-fade{from{opacity:0}to{opacity:1}}
-body.employer-workspace-page :is(dialog#candidateDialog,dialog.hr-dlg){border:0!important;border-radius:var(--t-r-win)!important;box-shadow:var(--t-e3)!important}
-body.employer-workspace-page #candidateDialog .candidate-portrait{border-radius:14px;background:linear-gradient(160deg,#22664A,var(--t-green))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.15)}
-body.employer-workspace-page #candidateDialog .icon-btn{border:1px solid var(--t-line);background:var(--t-surface);color:var(--t-ink-2);transition:background-color var(--t-fast) var(--t-ease)}
-body.employer-workspace-page #candidateDialog .icon-btn:hover{background:var(--t-line-2)}
-body.employer-workspace-page #candidateDialog .hr-fav.on{border-color:#E7C76A!important;background:var(--t-gold-50)!important;color:#7A5A0B!important}
-body.employer-workspace-page .hr-dlg .hr-seg input:checked+span{background:var(--t-green);border-color:var(--t-green);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+body.employer-workspace-page dialog::backdrop{background:rgba(20,28,24,.5)}
+body.employer-workspace-page :is(dialog#candidateDialog,dialog.hr-dlg){border:0!important;border-top:6px solid var(--t-green)!important;border-radius:2px!important;box-shadow:0 20px 50px rgba(0,0,0,.3)!important}
+body.employer-workspace-page #candidateDialog .candidate-portrait{border-radius:2px;background:var(--t-green)!important}
+body.employer-workspace-page #candidateDialog .icon-btn{border-radius:2px;border:1px solid #9CA39E;background:#fff;color:var(--t-ink)}
+body.employer-workspace-page #candidateDialog .hr-cbar .btn,body.employer-workspace-page .hr-dlg .btn,body.employer-workspace-page .hr-dlg :is(input,select,textarea){border-radius:2px!important}
+body.employer-workspace-page #candidateDialog .hr-fav.on{border-color:#C79A1E!important;background:#FBF0CF!important;color:var(--t-gold-ink)!important}
+body.employer-workspace-page .hr-dlg .hr-seg span{border-radius:2px}
+body.employer-workspace-page .hr-dlg .hr-seg input:checked+span{background:var(--t-green);border-color:var(--t-green)}
 
 /* ---------- messages ---------- */
-body.employer-workspace-page .messaging-layout{border:0;border-radius:var(--t-r-card);box-shadow:var(--t-e1)}
-body.employer-workspace-page .conversation-item{transition:background-color var(--t-fast) var(--t-ease)}
-body.employer-workspace-page .conversation-item.active{background:var(--t-green-50)}
-body.employer-workspace-page .message-bubble{border-radius:18px;background:#F1F3EE}
-body.employer-workspace-page .message-bubble.mine{background:linear-gradient(180deg,var(--t-green-700),var(--t-green));box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
-body.employer-workspace-page .messaging-layout .nav-count,body.employer-workspace-page .conversation-item .nav-count{background:var(--t-gold-300)!important;color:var(--t-green-900)!important}
+body.employer-workspace-page .messaging-layout{border:1px solid var(--t-line);border-radius:0;box-shadow:none}
+body.employer-workspace-page .conversation-item{border-radius:0}
+body.employer-workspace-page .conversation-item.active{background:var(--t-tan)}
+body.employer-workspace-page .message-bubble{border-radius:4px;background:var(--t-tan-2);border:1px solid var(--t-line-2)}
+body.employer-workspace-page .message-bubble.mine{background:var(--t-green);border-color:var(--t-green)}
+body.employer-workspace-page .msg-filters button,body.employer-workspace-page #messageFilters button{border-radius:2px}
 
 /* ---------- hiring ---------- */
-body.employer-workspace-page .hr-bar{border:0!important;border-radius:14px!important;box-shadow:var(--t-e1);transition:box-shadow var(--t-mid) var(--t-ease)}
-body.employer-workspace-page .hr-bar:hover{box-shadow:var(--t-e2)}
-body.employer-workspace-page [data-section=hiring] .hr-sec span:not(:empty){background:var(--t-green-50);color:var(--t-green)}
+body.employer-workspace-page .hr-bar{border:0!important;border-radius:0!important;box-shadow:none;background:var(--t-tan)!important}
+body.employer-workspace-page .hr-bar:nth-of-type(even){background:#fff!important;border:1px solid var(--t-line-2)!important}
+body.employer-workspace-page [data-section=hiring] .section-head{border-bottom:0!important}
+body.employer-workspace-page [data-section=hiring] .hr-sec span:not(:empty){background:var(--t-tan);color:var(--t-ink);border-radius:2px}
 
 /* ---------- phone ---------- */
 @media (max-width:760px){
-  body.employer-workspace-page{font-size:15px}
-  body.employer-workspace-page .workspace-topbar .brand span{color:var(--t-gold)!important}
-  body.employer-workspace-page :is(.dashboard-section.card,.card.home-panel){padding:20px!important;border-radius:14px!important}
-  body.employer-workspace-page #cand .cand-searchrow .candidate-search-wrap{flex-wrap:wrap!important;border-radius:16px;padding:6px 6px 6px 16px}
-  body.employer-workspace-page #cand .cand-searchrow #candQ{flex:1 1 calc(100% - 40px)!important}
-  body.employer-workspace-page #cand .cand-searchrow .cand-ask{flex:1 1 100%;justify-content:center;border-radius:12px;margin-top:4px}
+  body.employer-workspace-page .workspace-topbar .brand span{color:#B88A13!important}
+  body.employer-workspace-page :is(.dashboard-section.card,.card.home-panel){padding:0!important}
+  body.employer-workspace-page .dashboard-main{padding:16px}
+  body.employer-workspace-page #cand .cand-searchrow .candidate-search-wrap{flex-wrap:wrap!important;height:auto;padding:0 0 0 14px}
+  body.employer-workspace-page #cand .cand-searchrow #candQ{flex:1 1 calc(100% - 40px)!important;padding:14px 0!important}
+  body.employer-workspace-page #cand .cand-searchrow .cand-ask{flex:1 1 100%;justify-content:center;height:48px;margin:0 0 0 -14px}
   body.employer-workspace-page #cand .cand-searchrow .cand-ask span{display:inline!important}
-  body.employer-workspace-page .em-tabs{background:rgba(255,255,255,.92);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px)}
-  body.employer-workspace-page .em-tabs button[aria-current=page],body.employer-workspace-page .em-tabs button.on{color:var(--t-green)}
+  body.employer-workspace-page .em-tabs{background:var(--t-green);border-top:0}
+  body.employer-workspace-page .em-tabs button{color:#C9D9CF}
+  body.employer-workspace-page .em-tabs button.on,body.employer-workspace-page .em-tabs button[aria-current=page]{color:#fff}
+  body.employer-workspace-page .em-tabs button.on i,body.employer-workspace-page .em-tabs button[aria-current=page] i{color:var(--t-gold)}
 }
-
-@media (prefers-reduced-motion:reduce){body.employer-workspace-page *,body.employer-workspace-page *::before,body.employer-workspace-page *::after{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){body.employer-workspace-page *{transition:none!important;animation:none!important}}
+@media (min-width:761px){
+  body.employer-workspace-page .dashboard-sidebar{width:100%!important;max-width:none!important;flex-direction:row!important;box-sizing:border-box}
+  body.employer-workspace-page .dashboard-section-nav{flex-direction:row!important;flex-wrap:nowrap!important;width:auto!important}
+  body.employer-workspace-page .dashboard-sidebar .dashboard-nav-item{flex:none!important;width:auto!important;justify-content:flex-start;overflow:visible}
+  body.employer-workspace-page .dashboard-sidebar .dashboard-nav-item span{overflow:visible;text-overflow:clip}
+}
+body.employer-workspace-page .dashboard-section[data-section]{background:#fff!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important}
+@media (min-width:761px){
+  body.employer-workspace-page .dashboard-sidebar .dashboard-nav-item:not([hidden]){display:inline-flex!important;align-items:center;gap:10px;grid-template-columns:none!important;width:auto!important;min-width:0!important;max-width:none!important;font-size:1.12rem!important;font-weight:700!important;padding:0 28px!important;height:64px!important}
+  body.employer-workspace-page .dashboard-sidebar .dashboard-nav-item span{width:auto!important;white-space:nowrap}
+  body.employer-workspace-page .dashboard-sidebar .nav-count{position:static!important;min-width:22px;height:22px;padding:0 7px;font-size:.78rem;display:inline-grid;place-items:center}
+  body.employer-workspace-page .dashboard-sidebar .nav-count[hidden]{display:none!important}
+  body.employer-workspace-page .workspace-topbar .nav-actions .btn{font-size:1rem}
+}
+@media (min-width:761px){body.employer-workspace-page .dashboard-sidebar .dashboard-nav-item[hidden]{display:none!important}
+body.employer-workspace-page .dashboard-sidebar{width:100vw!important;margin-left:calc(50% - 50vw)!important;padding-left:32px!important}
+body.employer-workspace-page{overflow-x:hidden}}
