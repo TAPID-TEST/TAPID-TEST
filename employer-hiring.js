@@ -300,15 +300,22 @@
       d.querySelectorAll('.hr-cbar').forEach(x => x.remove());
       const s = c.candidate_status;
       if (['accepted_offer', 'job', 'internship', 'offer', 'passed'].includes(s)) return out; // existing status text covers these
-      const nx = nextStep(c), first = (connName(c).split(' ')[0]) || 'this student';
-      const line = s === 'interview' && c.interview_at ? `Interview ${new Date(c.interview_at) > new Date() ? 'on' : 'was'} ${fmtDay(c.interview_at)} at ${fmtTime(c.interview_at)}.`
-        : s === 'screening' && c.next_action && /pick an interview time/i.test(c.next_action) ? `Interview times sent. Waiting for ${first} to pick one.`
-        : c.interested_at ? `You told ${first} you're interested on ${fmtShort(c.interested_at)}.` : ['contacted', 'screening'].includes(s) ? `${first} is marked as interested. Send interview times, or go straight to an offer.` : `Let ${first} know you're interested, or go straight to an interview or offer.`;
-      const items = [['interested', 'Interested'], ['interview', s === 'interview' ? 'New interview times' : 'Request interview'], ['offer', 'Send offer'], ['pass', 'Not moving forward']].filter(x => !(x[0] === 'interested' && (c.interested_at || ['contacted', 'screening', 'interview'].includes(s))));
-      const html = `<div class="subtle">${e(line)}</div><div class="hr-cbar">${items.map(([k, l]) => `<button type="button" class="btn ${nx && nx[0] === k ? 'btn-primary' : 'btn-secondary'}" data-hire="${k}" data-id="${c.id}">${l}</button>`).join('')}</div>`;
+      const nx = nextStep(c);
+      const items = [['interview', s === 'interview' ? 'New interview times' : 'Request interview'], ['offer', 'Send offer'], ['pass', 'Not moving forward']];
+      const fav = typeof favorites !== 'undefined' && favorites.has(c.student_user_id);
+      const favBtn = `<button type="button" class="btn btn-secondary hr-fav${fav ? ' on' : ''}" data-fav="${e(c.student_user_id)}" aria-pressed="${fav}" title="${fav ? 'Remove from favorites' : 'Add to favorites'}"><i class="fa-${fav ? 'solid' : 'regular'} fa-star"></i> ${fav ? 'Favorited' : 'Favorite'}</button>`;
+      const html = `<div class="hr-cbar">${favBtn}${items.map(([k, l]) => `<button type="button" class="btn ${nx && nx[0] === k ? 'btn-primary' : 'btn-secondary'}${k === 'pass' ? ' hr-pass' : ''}" data-hire="${k}" data-id="${c.id}">${l}</button>`).join('')}</div>`;
       const next = d.querySelector('#pipePanel .pipe-next');
-      if (next) next.innerHTML = '<h4>Next step</h4>' + html; // one set of actions instead of the older date-only forms
+      if (next) next.innerHTML = html;
       else { const bar = document.createElement('div'); bar.innerHTML = html; const anchor = document.getElementById('candidateMeta') || document.getElementById('candidateName'); anchor?.parentNode.insertBefore(bar, anchor.nextSibling); }
+      const fb = d.querySelector('[data-fav]');
+      if (fb) fb.onclick = async () => {
+        if (typeof toggleFavorite !== 'function') return;
+        fb.disabled = true; await toggleFavorite(c.student_user_id); fb.disabled = false;
+        const on = favorites.has(c.student_user_id); fb.classList.toggle('on', on); fb.setAttribute('aria-pressed', on); fb.title = on ? 'Remove from favorites' : 'Add to favorites';
+        fb.innerHTML = `<i class="fa-${on ? 'solid' : 'regular'} fa-star"></i> ${on ? 'Favorited' : 'Favorite'}`;
+        document.dispatchEvent(new Event('tapid:favorites'));
+      };
     } catch (_) { }
     return out;
   };
