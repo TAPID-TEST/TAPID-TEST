@@ -31,7 +31,7 @@
   root.innerHTML = `
   <div id="candFilterUi">
     <div class="cand-fairs" id="candFairs" aria-label="Career fair"></div>
-    <div class="cand-searchrow"><label class="candidate-search-wrap"><i class="fa-solid fa-magnifying-glass"></i><input id="candQ" type="search" placeholder="Describe who you need, or type a name, major or skill"><button type="button" class="cand-ask" id="candAskBtn"><i class="fa-solid fa-wand-magic-sparkles"></i> <span>Find best fit</span></button></label><button type="button" class="cand-filter-toggle" id="candFilterToggle"><i class="fa-solid fa-sliders"></i> <span>Filters</span></button></div>
+    <div class="cand-searchrow"><label class="candidate-search-wrap"><i class="fa-solid fa-magnifying-glass"></i><input id="candQ" type="search" placeholder="Describe who you need, or type a name, major or skill"><button type="button" class="cand-ask" id="candAskBtn"><span>Find best fit</span></button></label><button type="button" class="cand-filter-toggle" id="candFilterToggle"><i class="fa-solid fa-sliders"></i> <span>Filters</span></button></div>
     <div class="cand-stages" id="candStages" role="tablist"></div>
     <div class="cand-filters cand-basic">
       <select data-f="fair" hidden style="display:none"><option value="">All fairs</option></select>
