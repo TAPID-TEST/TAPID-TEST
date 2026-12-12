@@ -235,3 +235,13 @@ body.employer-workspace-page .home-upcoming h2 b,body.employer-workspace-page .h
 body.employer-workspace-page .cand-stage{background:#F0F2EF!important;color:#3B4540!important;border:0!important}
 body.employer-workspace-page .conversation-item .connection-avatar{border-radius:50%!important;background:#0F5A3C!important;color:#fff!important}
 body.employer-workspace-page .hu-head>span{background:#0F5A3C!important;color:#fff!important}
+/* Header: name sits right after the logo */
+@media (min-width:761px){body.employer-workspace-page .workspace-topbar{grid-template-columns:auto minmax(0,1fr) auto!important;gap:0!important}
+body.employer-workspace-page .workspace-identity{margin-left:22px!important;padding-left:22px!important}}
+/* All counts: Cal Poly gold */
+body.employer-workspace-page :is(.nav-count,.msg-chips b,.conversation-item>b,.hu-head>span){background:#E9BE4E!important;color:#3D2E06!important;border-radius:999px!important;font-weight:700!important}
+body.employer-workspace-page .msg-chips button.on b{background:#E9BE4E!important;color:#3D2E06!important}
+body.employer-workspace-page #cand .cand-stages button b.hot{color:#9A7414!important}
+body.employer-workspace-page .em-tabs b{background:#E9BE4E!important}
+/* Search button: plain, green, no icon */
+body.employer-workspace-page #cand .cand-searchrow .cand-ask{background:#0F5A3C!important;border-color:#0F5A3C!important;color:#fff!important}
