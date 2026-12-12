@@ -13,6 +13,7 @@
   .es-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.es-done{display:flex;gap:12px;align-items:center;padding:14px;border-radius:12px;background:#eef6f1}.es-done i{font-size:1.6rem;color:#2f7d4f}.es-done div{display:grid;gap:2px}.es-done small{color:var(--muted,#667)}</style>
 
   <style id="pp-ux">
+  .evidence-count:empty{display:none}
   .pp-teaser{display:none!important}
   details[open] .pp-teaser{display:none}
   .pp-more-label{flex:none;align-self:center;font-size:0;width:30px;height:30px;border-radius:999px;background:#eef3ef;display:grid;place-items:center;transition:transform .15s}.pp-more-label::before{content:'';width:8px;height:8px;border-right:2px solid #15533a;border-bottom:2px solid #15533a;transform:translateY(-2px) rotate(45deg)}details[open] .pp-more-label{transform:rotate(180deg)}
@@ -370,7 +371,8 @@
         const block=document.createElement('details');block.className='public-entry';
         const author=[item.author_name,item.author_title,item.author_organization].filter(Boolean).join(' · ');
         const letter=mediaData.find(media=>media.recommendation_id===item.id);
-        block.innerHTML=`<summary><span class="public-entry-title"><strong>${escapeHtml(item.author_name)}</strong><small>${escapeHtml([item.author_title,item.author_organization,item.relationship].filter(Boolean).join(' · '))}</small></span></summary><div class="public-entry-body"><h3>Letter of recommendation</h3>${letter?`<a class="btn btn-secondary" href="${escapeHtml(letter.file_url)}" target="_blank" rel="noopener">View PDF Letter ↗</a>`:'<p class="subtle">Letter unavailable.</p>'}</div>`;
+        const text=String(item.recommendation_text||'').trim();
+        block.innerHTML=`<summary><span class="public-entry-title"><strong>${escapeHtml(item.author_name)}</strong><small>${escapeHtml([item.author_title,item.author_organization,item.relationship].filter(Boolean).join(' · '))}</small></span></summary><div class="public-entry-body">${text?detailBlock('Letter of recommendation',text):'<h3>Letter of recommendation</h3>'}${letter?`<a class="btn btn-secondary" href="${escapeHtml(letter.file_url)}" target="_blank" rel="noopener">View PDF Letter ↗</a>`:(text?'':'<p class="subtle">Letter unavailable.</p>')}</div>`;
         container.appendChild(block);
       });
       document.getElementById('recommendationsSection').hidden=!recommendationsData.length;
