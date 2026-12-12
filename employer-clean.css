@@ -120,3 +120,5 @@
 .hr-dlg label:has(>.hr-opt)>textarea,.hr-dlg label:has(>.hr-opt)>input{flex:1 0 100%}
 .hr-dlg input[type=file]{font-size:.92rem;color:#4d6157}
 .hr-dlg input[type=file]::file-selector-button{margin-right:12px;padding:9px 16px;border:1.5px solid #d3ddd6;border-radius:10px;background:#fff;color:#15533a;font-weight:800;cursor:pointer}
+
+.employer-workspace-page .thread-heading{align-items:center}.employer-workspace-page .thread-profile-btn{margin-left:auto;padding:7px 16px;border-radius:8px;font-size:.88rem}
