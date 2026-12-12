@@ -31,8 +31,7 @@
   root.innerHTML = `
   <div id="candFilterUi">
     <div class="cand-fairs" id="candFairs" aria-label="Career fair"></div>
-    <div class="cand-searchrow"><label class="candidate-search-wrap"><i class="fa-solid fa-magnifying-glass"></i><input id="candQ" type="search" placeholder="Describe who you need, or type a name, major or skill" aria-describedby="candQHelp"><button type="button" class="cand-ask" id="candAskBtn"><i class="fa-solid fa-wand-magic-sparkles"></i> <span>Find best fit</span></button></label><button type="button" class="cand-filter-toggle" id="candFilterToggle"><i class="fa-solid fa-sliders"></i> <span>Filters</span></button></div>
-    <div class="cand-try" id="candQHelp"><span>Try</span></div>
+    <div class="cand-searchrow"><label class="candidate-search-wrap"><i class="fa-solid fa-magnifying-glass"></i><input id="candQ" type="search" placeholder="Describe who you need, or type a name, major or skill"><button type="button" class="cand-ask" id="candAskBtn"><i class="fa-solid fa-wand-magic-sparkles"></i> <span>Find best fit</span></button></label><button type="button" class="cand-filter-toggle" id="candFilterToggle"><i class="fa-solid fa-sliders"></i> <span>Filters</span></button></div>
     <div class="cand-stages" id="candStages" role="tablist"></div>
     <div class="cand-filters cand-basic">
       <select data-f="fair" hidden style="display:none"><option value="">All fairs</option></select>
@@ -257,20 +256,17 @@
 
   /* ---------- events ---------- */
   const hayOf = c => { const p = P(c), f = F(c); return [nameOf(c), p.major, p.school, c.event_name, c.private_notes, (skills.get(c.student_user_id) || []).map(s => s.name || s).join(' '), (f.desired_roles || []).join(' '), (f.preferred_locations || []).join(' ')].join(' ').toLowerCase(); };
+  const syncAskW = () => { const b = $c('candAskBtn'), w = b && b.getBoundingClientRect().width; if (w) root.style.setProperty('--askw', Math.round(w) + 8 + 'px'); };
+  addEventListener('resize', syncAskW); requestAnimationFrame(syncAskW); setTimeout(syncAskW, 400);
   const setQ = v => { st.q = v.trim().toLowerCase(); const w = st.q.split(/\s+/).filter(Boolean); st.qDesc = w.length >= 4 && !connections.some(c => { const h = hayOf(c); return w.every(x => h.includes(x)); }); };
   $c('candQ').addEventListener('input', ev => { setQ(ev.target.value); render(); });
-  (function tries() {
-    const fair = (connections.map(c => c.event_name).find(n => n && n !== 'Direct connection')) || '';
-    const list = ['Top 5 juniors for a project engineer internship', 'Civil engineering students with a GPA of 3.5 or higher', 'Who has field experience on a bridge project?', 'AutoCAD and a completed internship', fair ? `Seniors from ${fair} with leadership experience` : 'Seniors with leadership experience'];
-    const box = $c('candQHelp'); list.forEach(t => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = () => { $c('candQ').value = t; setQ(t); runBestFit(); }; box.appendChild(b); });
-  })();
   root.querySelectorAll('[data-f]').forEach(el => el.addEventListener(el.tagName === 'INPUT' && el.type === 'text' ? 'input' : 'change', () => { st.f[el.dataset.f] = el.type === 'checkbox' ? el.checked : el.value; render(); }));
   $c('candFilterToggle').onclick = () => { root.classList.toggle('show-filters'); };
   $c('candStages').addEventListener('click', ev => { const b = ev.target.closest('[data-stage]'); if (!b) return; st.f.stage = b.dataset.stage; render(); });
   $c('candClear').onclick = () => { const keep = st.f.stage, kf = st.f.fair; clearFilters(); st.f.stage = keep; st.f.fair = kf; render(); };
   const runBestFit = () => {
     const q = $c('candQ').value.trim();
-    if (q.length < 8) { const h = $c('candQHelp'); h.classList.add('flash'); setTimeout(() => h.classList.remove('flash'), 1600); $c('candQ').focus(); return; }
+    if (q.length < 8) { const h = root.querySelector('.cand-searchrow .candidate-search-wrap'); h.classList.add('flash'); setTimeout(() => h.classList.remove('flash'), 1600); $c('candQ').focus(); return; }
     setMode('describe');
     const box = document.getElementById('matchQuery'), go = document.getElementById('matchSubmit');
     if (box) { box.value = q; box.dispatchEvent(new Event('input', { bubbles: true })); }

@@ -52,3 +52,33 @@
 #candidateDialog .pipe-next h4{margin:0 0 6px}
 #candidateDialog .candidate-notes textarea{border-radius:8px;min-height:92px}
 #candidateDialog .relationship-save-bar{margin-top:12px;display:flex;justify-content:flex-end}
+
+/* Search flash when the description is too short */
+#cand .cand-searchrow .candidate-search-wrap.flash{border-color:#c69214;box-shadow:0 0 0 3px rgba(244,197,66,.3)}
+
+/* Filter row spans the width; More filters sits under Find best fit, same width */
+#cand .cand-basic{display:flex;flex-wrap:nowrap;gap:8px;margin:12px 0 0;align-items:stretch}
+#cand .cand-basic select:not([hidden]){flex:1 1 0!important;min-width:0;height:44px;border-radius:10px}
+#cand .cand-basic .cand-more-btn{flex:none;order:9;width:var(--askw,150px);height:44px;margin-left:auto;border:1.5px solid #cfd9d1;border-style:solid;border-radius:10px;background:#fff;color:#15533a;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+#cand .cand-basic .cand-more-btn:hover{border-color:#15533a;background:#f4f8f3}
+#cand .cand-basic .cand-clear{flex:none;order:8}
+@media(max-width:700px){#cand .cand-basic{flex-wrap:wrap}#cand .cand-basic select:not([hidden]){flex:1 1 40%!important}#cand .cand-basic .cand-more-btn{width:100%}}
+
+/* Messages: open layout */
+.employer-workspace-page .messaging-layout{gap:0;border:1px solid #e3e8e3;border-radius:12px;overflow:hidden;background:#fff}
+.employer-workspace-page .messaging-layout>div:first-child{border-right:1px solid #e9ede9;padding:8px}
+.employer-workspace-page .conversation-list{gap:2px}
+.employer-workspace-page .conversation-item{border:0;border-radius:8px;padding:10px;background:none;grid-template-columns:36px minmax(0,1fr) auto}
+.employer-workspace-page .conversation-item .connection-avatar{width:36px;height:36px;font-size:.85rem}
+.employer-workspace-page .conversation-item.active,.employer-workspace-page .conversation-item:hover{border:0;background:#f1f6f2}
+.employer-workspace-page .message-thread-panel{border:0!important;border-radius:0!important;background:#fff!important;padding:0!important;box-shadow:none!important}
+.employer-workspace-page .thread-heading{display:flex;align-items:baseline;gap:14px;padding:16px 22px;border-bottom:1px solid #e9ede9;margin:0}
+.employer-workspace-page .thread-heading h3{margin:0;font-size:1.05rem}
+.employer-workspace-page .message-thread{background:#fff;padding:20px 22px;gap:14px;border:0}
+.employer-workspace-page .message-bubble{max-width:70%;border:0;border-radius:16px;padding:10px 14px;background:#f1f4f2;color:#17211d}
+.employer-workspace-page .message-bubble.mine{background:#15533a;color:#fff}
+.employer-workspace-page .message-bubble small{font-size:.7rem;margin-top:4px}
+.employer-workspace-page .message-composer{padding:12px 16px;border-top:1px solid #e9ede9;gap:10px;align-items:flex-end;margin:0;background:#fff}
+.employer-workspace-page .message-composer textarea{border-radius:10px;min-height:44px;resize:vertical}
+.employer-workspace-page .message-composer .btn{border-radius:10px;height:44px}
+.employer-workspace-page #threadPlaceholder{padding:48px 24px}
