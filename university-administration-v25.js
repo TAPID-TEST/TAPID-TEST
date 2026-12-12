@@ -40,6 +40,7 @@ async function loadAdminActivity(){
  catch(e){adminNode('cardActivity').textContent=e.code==='PGRST202'?'Install the administration SQL update to enable card activity.':e.message||'Card activity could not be loaded.';}
  finally{adminNode('refreshCardActivity').disabled=false;}
 }
+document.querySelectorAll('[data-admin-link]').forEach(button=>button.addEventListener('click',()=>{location.href=button.dataset.adminLink;}));
 document.querySelectorAll('[data-admin-panel]').forEach(button=>button.addEventListener('click',()=>{
  document.querySelectorAll('[data-admin-panel]').forEach(b=>{b.classList.toggle('active',b===button);b.setAttribute('aria-pressed',String(b===button));});
  document.querySelectorAll('[data-admin-section]').forEach(s=>s.hidden=s.dataset.adminSection!==button.dataset.adminPanel);

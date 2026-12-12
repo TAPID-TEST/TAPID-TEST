@@ -92,7 +92,7 @@
      The button keeps going straight to Administration; it just shows how many things are waiting there
      (staff requests, employer approvals, students without a card). Each section there shows its own count. */
   async function adminBadge() {
-    const btn = document.querySelector('a[href="university-admin.html"].btn'); if (!btn) return;
+    const btn = document.querySelector('.workspace-nav a[href="university-admin.html"]'); if (!btn) return;
     const r = await tapid.client.rpc('university_notice_counts'); if (r.error || !r.data) return;
     const n = r.data, total = (n.staff_requests || 0) + (n.employer_approvals || 0) + (n.cards_unassigned || 0);
     btn.querySelector('.uw-badge')?.remove();
@@ -105,6 +105,13 @@
     const a = document.createElement('a'); a.href = 'university-insights.html'; a.textContent = 'Insights';
     if (/university-insights\.html/.test(location.pathname)) a.className = 'active';
     nav.appendChild(a);
+  })();
+  /* Administration is a tab like the others (it used to be a separate header button). */
+  (function addAdminTab() {
+    const nav = document.querySelector('.workspace-nav'); if (!nav || nav.querySelector('a[href="university-admin.html"]')) return;
+    const a = document.createElement('a'); a.href = 'university-admin.html'; a.textContent = 'Administration';
+    nav.appendChild(a);
+    document.querySelectorAll('a.btn[href="university-admin.html"]').forEach(x => x.remove());
   })();
 
   /* ---------- page shell ---------- */

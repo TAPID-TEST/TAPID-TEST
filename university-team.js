@@ -24,7 +24,7 @@
     const pending=rows.filter(r=>r.verification_status==='pending').length;
     $('teamRoleBadge').textContent=owner?'Main account':'Staff account';
     $('teamIntro').textContent=owner?'You are the main account for your university. Approve colleagues who request access, and remove anyone who no longer needs it.':'Only the main account can approve or remove staff. Ask them if someone needs access.';
-    $('teamTileNote').textContent=owner&&pending?`${pending} waiting for approval`:'Staff who can use this portal';
+    $('teamTileNote').textContent=owner&&pending?`${pending} waiting for approval`:'Invite a colleague or approve a request';
     $('teamList').innerHTML=rows.map(card).join('')||'<p class="subtle">No staff accounts yet.</p>';
     const access=$('accessEmail');if(access&&!access.dataset.roleShown){const me=rows.find(r=>r.is_me);if(me){access.textContent+=owner?' · Main account':' · Staff';access.dataset.roleShown='1';}}
   }
