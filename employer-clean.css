@@ -95,3 +95,28 @@
 #candidateDialog .hr-fav.on i{color:#c69214}
 @media(max-width:620px){#candidateDialog .hr-cbar{flex-wrap:wrap}#candidateDialog .hr-cbar .hr-pass{margin-left:0}}
 #candidateDialog .pipe-panel{border-top:0!important;padding-top:4px}
+
+/* Hiring dialogs: larger and calmer */
+.hr-dlg{width:min(760px,94vw)!important;border-radius:16px!important;box-shadow:0 30px 80px rgba(12,32,23,.28)}
+.hr-dlg form{padding:32px 36px!important;gap:18px!important}
+.hr-dlg h2{font-size:1.55rem!important;letter-spacing:-.015em}
+.hr-dlg label{font-size:.95rem!important;gap:8px!important;color:#17211d}
+.hr-dlg .hr-opt{font-weight:500;color:#7a877f}
+.hr-dlg input:not([type=checkbox]):not([type=radio]):not([type=file]),.hr-dlg select,.hr-dlg textarea{min-height:48px;padding:10px 14px;font-size:1rem;border:1.5px solid #d3ddd6;border-radius:10px;background:#fff;box-shadow:none}
+.hr-dlg input:focus,.hr-dlg select:focus,.hr-dlg textarea:focus{outline:0;border-color:#15533a;box-shadow:0 0 0 3px rgba(21,83,58,.12)}
+.hr-dlg textarea{min-height:120px;line-height:1.5;resize:vertical}
+.hr-dlg textarea::placeholder,.hr-dlg input::placeholder{color:#9aa69f}
+.hr-dlg .hr-two{gap:16px}
+.hr-dlg .hr-seg{gap:8px}
+.hr-dlg .hr-seg span{padding:10px 18px;font-size:.92rem}
+.hr-dlg .hr-link,.hr-dlg .hr-count{font-size:.92rem}
+.hr-dlg .hr-fine{display:none}
+.hr-dlg .hr-foot{margin-top:6px;gap:10px}
+.hr-dlg .hr-foot .btn{min-height:48px;padding:0 26px;font-size:1rem;border-radius:10px}
+@media(max-width:640px){.hr-dlg form{padding:22px 18px!important}.hr-dlg .hr-two{grid-template-columns:1fr}}
+.hr-dlg [hidden]{display:none!important}
+.hr-dlg .hr-two:has(>[data-custom][hidden]){grid-template-columns:1fr}
+.hr-dlg label:has(>.hr-opt){display:flex!important;flex-wrap:wrap;align-items:baseline;column-gap:6px}
+.hr-dlg label:has(>.hr-opt)>textarea,.hr-dlg label:has(>.hr-opt)>input{flex:1 0 100%}
+.hr-dlg input[type=file]{font-size:.92rem;color:#4d6157}
+.hr-dlg input[type=file]::file-selector-button{margin-right:12px;padding:9px 16px;border:1.5px solid #d3ddd6;border-radius:10px;background:#fff;color:#15533a;font-weight:800;cursor:pointer}

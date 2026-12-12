@@ -2,6 +2,7 @@
    Students never see recruiter notes, ratings or "not moving forward". */
 (function () {
   const ROLE = { internship: 'Internship', full_time: 'Full-time', part_time: 'Part-time', co_op: 'Co-op' };
+  const roleOf = i => i.role_type === 'other' ? (i.role_label || 'Other') : i.role_type === 'screening' ? 'Screening' : roleOf(i);
   const MODE = { video: 'Video call', in_person: 'In person', phone: 'Phone' };
   const e = v => String(v ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
   const dOnly = v => new Date(/^\d{4}-\d{2}-\d{2}$/.test(v) ? v + 'T12:00:00' : v);
@@ -116,8 +117,8 @@
   const where = i => i.mode === 'video' ? 'Link' : i.mode === 'in_person' ? 'Where' : 'Phone';
   function interviewBar(i) {
     const key = 'i' + i.id, isLink = i.mode === 'video' && /^https:\/\//i.test(i.location || '');
-    return `<div class="so-bar${open.has(key) ? ' open' : ''}" data-key="${key}"><button type="button" class="so-hd" aria-expanded="${open.has(key)}"><span class="so-tm">${e(fmtTime(i.scheduled_at))}</span><span class="so-av">${e(initials(i.company))}</span><span class="so-nm"><strong>Interview · ${e(i.company)}</strong><small>${e(MODE[i.mode])} · ${i.duration_min} min${i.mode === 'in_person' && i.location ? ' · ' + e(i.location) : ''}</small></span>${i.role_type ? `<span class="so-pill g">${ROLE[i.role_type]}</span>` : ''}<i class="fa-solid fa-chevron-down so-ch"></i></button>
-      <div class="so-dt"><div class="so-grid"><div><small>When</small><span>${e(fmtDay(i.scheduled_at) + ' · ' + fmtTime(i.scheduled_at))}</span></div><div><small>Interview for</small><span>${ROLE[i.role_type] || 'Not specified'}</span></div><div><small>Length</small><span>${i.duration_min} min</span></div><div><small>${where(i)}</small><span>${e(i.location || 'The company will share details')}</span></div></div>
+    return `<div class="so-bar${open.has(key) ? ' open' : ''}" data-key="${key}"><button type="button" class="so-hd" aria-expanded="${open.has(key)}"><span class="so-tm">${e(fmtTime(i.scheduled_at))}</span><span class="so-av">${e(initials(i.company))}</span><span class="so-nm"><strong>Interview · ${e(i.company)}</strong><small>${e(MODE[i.mode])} · ${i.duration_min} min${i.mode === 'in_person' && i.location ? ' · ' + e(i.location) : ''}</small></span>${i.role_type ? `<span class="so-pill g">${roleOf(i)}</span>` : ''}<i class="fa-solid fa-chevron-down so-ch"></i></button>
+      <div class="so-dt"><div class="so-grid"><div><small>When</small><span>${e(fmtDay(i.scheduled_at) + ' · ' + fmtTime(i.scheduled_at))}</span></div><div><small>Interview for</small><span>${roleOf(i) || 'Not specified'}</span></div><div><small>Length</small><span>${i.duration_min} min</span></div><div><small>${where(i)}</small><span>${e(i.location || 'The company will share details')}</span></div></div>
       <div class="so-acts">${isLink ? `<a class="btn btn-primary" target="_blank" rel="noopener noreferrer" href="${e(i.location)}">Join call</a>` : ''}<button class="btn btn-secondary" data-act="ics" data-i="${i.id}">Add to calendar</button><button class="btn btn-secondary" data-act="newtimes" data-i="${i.id}">Ask for a different time</button><button class="so-link" data-act="withdraw" data-c="${i.connection_id}" data-n="${e(i.company)}">Withdraw</button></div></div></div>`;
   }
   function offerBar(o) {
@@ -144,7 +145,7 @@
     if (!ints.length && !offs.length && !intr.length) { body.innerHTML = `<div class="so-empty so-start"><strong>Nothing here yet, and that's normal.</strong><p>This page fills in after you meet employers. When a company you connected with wants to interview you or sends an offer, it shows up here and you can answer in one tap.</p><button type="button" class="btn btn-primary" data-jump="career-fairs">See upcoming career fairs</button></div>`; return; }
     if (todo) {
       h += `<div class="so-sec" style="margin-top:4px"><h3>To do</h3><span>${todo}</span></div>`;
-      h += toPick.map(i => `<div class="so-bar need"><div class="so-row"><span class="so-av">${e(initials(i.company))}</span><span class="so-nm"><strong>${e(i.company)} wants to interview you</strong><small>${[ROLE[i.role_type], MODE[i.mode], i.duration_min + ' min'].filter(Boolean).join(' · ')}</small></span>${(i.slots || []).length ? `<button class="btn btn-primary" data-act="pick" data-i="${i.id}">Pick a time</button>` : `<button class="btn btn-secondary" data-act="newtimes" data-i="${i.id}">Ask for new times</button>`}</div></div>`).join('');
+      h += toPick.map(i => `<div class="so-bar need"><div class="so-row"><span class="so-av">${e(initials(i.company))}</span><span class="so-nm"><strong>${e(i.company)} wants to interview you</strong><small>${[roleOf(i), MODE[i.mode], i.duration_min + ' min'].filter(Boolean).join(' · ')}</small></span>${(i.slots || []).length ? `<button class="btn btn-primary" data-act="pick" data-i="${i.id}">Pick a time</button>` : `<button class="btn btn-secondary" data-act="newtimes" data-i="${i.id}">Ask for new times</button>`}</div></div>`).join('');
       h += openOffers.map(o => `<div class="so-bar need"><div class="so-row"><span class="so-av">${e(initials(o.company))}</span><span class="so-nm"><strong>Offer from ${e(o.company)}</strong><small>${e([o.title, ROLE[o.offer_type], money(o), o.deadline ? 'answer by ' + fmtShort(o.deadline) : ''].filter(Boolean).join(' · '))}</small></span><button class="btn btn-primary" data-act="offer" data-c="${o.connection_id}">View offer</button></div></div>`).join('');
     }
     h += `<div class="so-sec"><h3>Interviews</h3><span>${sched.length} coming up</span></div>`;
@@ -164,7 +165,7 @@
   function pickDialog(i) {
     if (!dlg) { dlg = document.createElement('dialog'); dlg.className = 'so-dlg'; document.body.appendChild(dlg); }
     const byDay = {}; (i.slots || []).forEach(s => (byDay[fmtDay(s)] = byDay[fmtDay(s)] || []).push(s));
-    dlg.innerHTML = `<h2>Pick a time with ${e(i.company)}</h2><p>${[ROLE[i.role_type], MODE[i.mode], i.duration_min + ' minutes'].filter(Boolean).join(' · ')}. Times are shown in your time zone.</p>
+    dlg.innerHTML = `<h2>Pick a time with ${e(i.company)}</h2><p>${[roleOf(i), MODE[i.mode], i.duration_min + ' minutes'].filter(Boolean).join(' · ')}. Times are shown in your time zone.</p>
       ${Object.entries(byDay).map(([d, list]) => `<div class="so-day">${e(d)}</div><div class="so-slots">${list.map(s => `<button type="button" data-slot="${e(s)}">${e(fmtTime(s))}</button>`).join('')}</div>`).join('')}
       <div class="so-err" role="alert" hidden></div><div style="display:flex;justify-content:space-between;gap:10px;margin-top:14px;flex-wrap:wrap"><button type="button" class="so-link" data-none>None of these work</button><button type="button" class="btn btn-secondary" style="width:auto" data-x>Cancel</button></div>
       <div class="so-none" hidden><label for="soAvail"><strong>When are you free?</strong></label><textarea id="soAvail" rows="3" maxlength="400" placeholder="For example: weekdays after 2 pm, or any time Friday."></textarea><div class="so-dlg-acts"><button type="button" class="btn btn-primary" data-send-none>Ask for new times</button><button type="button" class="so-link" data-wd>I'm no longer interested</button></div></div>`;
@@ -303,7 +304,7 @@
     const z = d => new Date(d).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
     const esc = s => String(s || '').replace(/([,;\\])/g, '\\$1').replace(/\n/g, '\\n');
     const end = new Date(new Date(i.scheduled_at).getTime() + i.duration_min * 6e4);
-    const txt = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//TapID//Interviews//EN', 'BEGIN:VEVENT', `UID:tapid-interview-${i.id}@tapidcard.com`, `DTSTAMP:${z(new Date())}`, `DTSTART:${z(i.scheduled_at)}`, `DTEND:${z(end)}`, `SUMMARY:${esc('Interview with ' + i.company)}`, `LOCATION:${esc(i.location || MODE[i.mode])}`, `DESCRIPTION:${esc([ROLE[i.role_type], MODE[i.mode], i.location].filter(Boolean).join(' · '))}`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    const txt = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//TapID//Interviews//EN', 'BEGIN:VEVENT', `UID:tapid-interview-${i.id}@tapidcard.com`, `DTSTAMP:${z(new Date())}`, `DTSTART:${z(i.scheduled_at)}`, `DTEND:${z(end)}`, `SUMMARY:${esc('Interview with ' + i.company)}`, `LOCATION:${esc(i.location || MODE[i.mode])}`, `DESCRIPTION:${esc([roleOf(i), MODE[i.mode], i.location].filter(Boolean).join(' · '))}`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/calendar' })); a.download = 'tapid-interview.ics'; document.body.appendChild(a); a.click(); a.remove();
   }
 
