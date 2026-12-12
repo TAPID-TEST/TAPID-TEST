@@ -1,149 +1,159 @@
-/* TapID UI — campus portal style (Dec 2026)
-   White header with the logo, a solid green navigation bar, square edges, tan-and-white rows,
-   solid green buttons, gold for what needs you. One font, Source Sans 3, hosted here. */
+/* TapID UI — refined (Dec 2026). Cosmetic only: layout, spacing and positions come from the page's own styles.
+   Neutral cool-grey foundation, Cal Poly green as the single accent, gold only on counts that need you.
+   Light comes from above: hairline edge + short soft shadow; raised elements get a faint top highlight. */
 
 @font-face{font-family:"Source Sans 3";src:url("assets/fonts/source-sans-400.woff2") format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"Source Sans 3";src:url("assets/fonts/source-sans-600.woff2") format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Source Sans 3";src:url("assets/fonts/source-sans-600.woff2") format("woff2");font-weight:500 600;font-display:swap}
 @font-face{font-family:"Source Sans 3";src:url("assets/fonts/source-sans-700.woff2") format("woff2");font-weight:700 900;font-display:swap}
 
 :root{
-  --t-green:#154734;--t-green-h:#0F3727;--t-gold:#F2C75C;--t-gold-ink:#3B2D05;
-  --t-tan:#E8E5D7;--t-tan-2:#F4F2EA;--t-ink:#1F2421;--t-ink-2:#3D4440;--t-muted:#5C645F;
-  --t-line:#D6D3C7;--t-line-2:#E6E3D9;--t-bg:#FFFFFF;--t-link:#154734;--t-danger:#9B2C1F;
-  --t-fast:120ms;
+  --c-bg:#F5F6F4;--c-surface:#FFFFFF;--c-sunk:#F1F3F0;--c-tint:#F6F4EE;--c-tint-2:#EEEBE2;
+  --c-ink:#18211C;--c-ink-2:#3B4540;--c-muted:#66716B;--c-faint:#98A29C;
+  --c-line:#E2E5E1;--c-line-2:#ECEEEB;--c-line-strong:#CDD3CE;
+  --c-accent:#154734;--c-accent-h:#10392A;--c-accent-soft:#E9F0EC;
+  --c-gold:#E9BE4E;--c-gold-ink:#3D2E06;--c-gold-soft:#FBF3DA;--c-danger:#9E3326;
+  --r-sm:8px;--r-md:10px;--r-lg:14px;--r-xl:18px;
+  --sh-1:0 1px 2px rgba(17,26,21,.05);
+  --sh-card:0 1px 2px rgba(17,26,21,.04),0 1px 3px rgba(17,26,21,.03);
+  --sh-raise:0 2px 4px rgba(17,26,21,.04),0 8px 20px -6px rgba(17,26,21,.10);
+  --sh-win:0 4px 10px rgba(17,26,21,.06),0 24px 56px -12px rgba(17,26,21,.24);
+  --hl:inset 0 1px 0 rgba(255,255,255,.12);
+  --ease:cubic-bezier(.2,.7,.2,1);--fast:140ms;
 }
 
-/* ---------- base ---------- */
-html body.employer-workspace-page{font-family:"Source Sans 3",Arial,Helvetica,sans-serif;background:var(--t-bg);color:var(--t-ink);font-size:16px;line-height:1.45;-webkit-font-smoothing:antialiased}
+/* ---------- foundation ---------- */
+html body.employer-workspace-page{font-family:"Source Sans 3",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:var(--c-bg);color:var(--c-ink);line-height:1.5;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
 body.employer-workspace-page :is(div,span,p,a,button,input,select,textarea,label,strong,small,b,h1,h2,h3,h4,li,summary,dialog,td,th){font-family:inherit}
-body.employer-workspace-page :is(h1,h2,h3,h4){color:var(--t-ink);letter-spacing:0}
-body.employer-workspace-page .subtle,body.employer-workspace-page small{color:var(--t-muted)}
-body.employer-workspace-page :focus-visible{outline:3px solid var(--t-gold)!important;outline-offset:1px!important}
-body.employer-workspace-page a{color:var(--t-link)}
+body.employer-workspace-page :is(h1,h2,h3,h4){color:var(--c-ink);font-weight:700;letter-spacing:-.012em}
+body.employer-workspace-page :is(.subtle,small){color:var(--c-muted)}
+body.employer-workspace-page a{color:var(--c-accent);text-underline-offset:2px}
+body.employer-workspace-page :focus-visible{outline:2px solid var(--c-accent)!important;outline-offset:2px!important}
+body.employer-workspace-page ::selection{background:var(--c-accent-soft);color:var(--c-ink)}
 
-/* ---------- controls: square, solid ---------- */
-body.employer-workspace-page .btn{border-radius:2px;font-weight:700;letter-spacing:0;transition:background-color var(--t-fast),border-color var(--t-fast),color var(--t-fast)}
-body.employer-workspace-page .btn-primary{background:var(--t-green)!important;border:1px solid var(--t-green)!important;color:#fff!important;box-shadow:none!important;background-image:none!important}
-body.employer-workspace-page .btn-primary:hover:not(:disabled){background:var(--t-green-h)!important}
-body.employer-workspace-page .btn-secondary{background:#fff!important;border:1px solid #9CA39E!important;color:var(--t-ink)!important;box-shadow:none!important}
-body.employer-workspace-page .btn-secondary:hover:not(:disabled){background:var(--t-tan-2)!important}
-body.employer-workspace-page :is(input,select,textarea):not([type=checkbox]):not([type=radio]):not([type=file]){border-radius:2px;border:1px solid #9CA39E;background:#fff;color:var(--t-ink);box-shadow:none}
-body.employer-workspace-page :is(input,select,textarea):not([type=checkbox]):not([type=radio]):focus{border-color:var(--t-green)!important;box-shadow:0 0 0 2px rgba(21,71,52,.25)!important;outline:0!important}
-body.employer-workspace-page input[type=checkbox]{accent-color:var(--t-green)}
+/* ---------- buttons ---------- */
+body.employer-workspace-page .btn{border-radius:var(--r-md);font-weight:600;transition:background-color var(--fast) var(--ease),border-color var(--fast) var(--ease),box-shadow var(--fast) var(--ease),color var(--fast) var(--ease)}
+body.employer-workspace-page .btn-primary{background:var(--c-accent)!important;background-image:none!important;border:1px solid var(--c-accent-h)!important;color:#fff!important;box-shadow:var(--hl),0 1px 2px rgba(15,53,39,.22)!important}
+body.employer-workspace-page .btn-primary:hover:not(:disabled){background:var(--c-accent-h)!important;box-shadow:var(--hl),0 2px 6px -1px rgba(15,53,39,.28)!important}
+body.employer-workspace-page .btn-primary:active:not(:disabled){box-shadow:inset 0 1px 2px rgba(0,0,0,.18)!important}
+body.employer-workspace-page .btn-secondary{background:var(--c-surface)!important;border:1px solid var(--c-line-strong)!important;color:var(--c-ink)!important;box-shadow:var(--sh-1)!important}
+body.employer-workspace-page .btn-secondary:hover:not(:disabled){background:var(--c-sunk)!important;border-color:#BCC4BE!important}
+body.employer-workspace-page .btn:disabled{opacity:.55}
 
-/* ---------- header (keeps its place) ---------- */
+/* ---------- fields ---------- */
+body.employer-workspace-page :is(input,select,textarea):not([type=checkbox]):not([type=radio]):not([type=file]){border-radius:var(--r-md);border:1px solid var(--c-line-strong);background-color:var(--c-surface);color:var(--c-ink);box-shadow:inset 0 1px 1px rgba(17,26,21,.03);transition:border-color var(--fast) var(--ease),box-shadow var(--fast) var(--ease)}
+body.employer-workspace-page :is(input,textarea)::placeholder{color:var(--c-faint)}
+body.employer-workspace-page :is(input,select,textarea):not([type=checkbox]):not([type=radio]):hover{border-color:#BCC4BE}
+body.employer-workspace-page :is(input,select,textarea):not([type=checkbox]):not([type=radio]):focus{border-color:var(--c-accent)!important;box-shadow:0 0 0 3px rgba(21,71,52,.12)!important;outline:0!important}
+body.employer-workspace-page input[type=checkbox]{accent-color:var(--c-accent)}
+
+/* ---------- header ---------- */
 @media (min-width:761px){
-  body.employer-workspace-page .workspace-topbar .brand{font-size:2.1rem;letter-spacing:-.03em;color:var(--t-green)!important;padding-right:22px;border-right:1px solid #9CA39E;line-height:1.25}
-  body.employer-workspace-page .workspace-topbar .brand span{color:#B88A13!important}
-  body.employer-workspace-page .workspace-identity h1{font-size:2rem!important;font-weight:400;margin:0;white-space:nowrap;color:var(--t-ink-2)}
-  body.employer-workspace-page .nav-actions .btn{background:none!important;border:0!important;color:var(--t-green)!important;font-weight:600;font-size:1rem}
-  body.employer-workspace-page .nav-actions .btn:hover{text-decoration:underline}
+  body.employer-workspace-page .workspace-topbar .brand{font-size:2.1rem;letter-spacing:-.03em;color:var(--c-accent)!important;padding-right:22px;border-right:1px solid var(--c-line-strong);line-height:1.25}
+  body.employer-workspace-page .workspace-topbar .brand span{color:#B8901F!important}
+  body.employer-workspace-page .workspace-identity h1{font-size:2rem!important;font-weight:400;margin:0;white-space:nowrap;color:var(--c-ink-2);letter-spacing:-.01em}
+  body.employer-workspace-page .nav-actions .btn{font-weight:600}
 }
-/* ---------- sidebar (same place, portal colours) ---------- */
-body.employer-workspace-page .dashboard-sidebar{background:#fff!important;border:1px solid var(--t-line)!important;border-radius:2px!important;box-shadow:none!important}
-body.employer-workspace-page .dashboard-sidebar .sidebar-label{color:var(--t-muted);font-weight:700;letter-spacing:.06em}
-body.employer-workspace-page .dashboard-nav-item{border-radius:0!important;color:var(--t-ink-2);font-weight:600;transition:background-color var(--t-fast),color var(--t-fast)}
-body.employer-workspace-page .dashboard-nav-item i{color:var(--t-green)}
-body.employer-workspace-page .dashboard-nav-item:hover{background:var(--t-tan-2);color:var(--t-ink)}
-body.employer-workspace-page .dashboard-nav-item.active{background:var(--t-green)!important;color:#fff!important;box-shadow:none!important;border-color:var(--t-green)!important}
-body.employer-workspace-page .dashboard-nav-item.active::before{display:none}
-body.employer-workspace-page .dashboard-nav-item.active i{color:var(--t-gold)!important}
-body.employer-workspace-page .dashboard-sidebar .nav-count{background:var(--t-gold)!important;color:var(--t-gold-ink)!important;font-weight:800}
+body.employer-workspace-page .workspace-topbar .brand span{color:#B8901F!important}
 
-/* ---------- sections: flat, square ---------- */
-body.employer-workspace-page :is(.dashboard-section.card,.card.home-panel,.home-panel.card){background:#fff!important;border:1px solid var(--t-line)!important;border-radius:2px!important;box-shadow:none!important}
-body.employer-workspace-page :is(.section-head h2,.hu-head h2){font-size:2rem!important;font-weight:700}
-body.employer-workspace-page .home-panel h2{font-size:1.6rem!important;font-weight:700}
-body.employer-workspace-page .section-head{border-bottom:0!important;padding-bottom:0!important;margin-bottom:18px!important}
-body.employer-workspace-page .section-head .badge{background:var(--t-tan);color:var(--t-ink);border-radius:2px;font-weight:700}
+/* ---------- sidebar ---------- */
+body.employer-workspace-page .dashboard-sidebar{background:var(--c-surface)!important;border:1px solid var(--c-line)!important;border-radius:var(--r-lg)!important;box-shadow:var(--sh-card)!important}
+body.employer-workspace-page .dashboard-sidebar .sidebar-label{color:var(--c-faint);font-weight:600;letter-spacing:.04em}
+body.employer-workspace-page .dashboard-nav-item{border-radius:var(--r-md)!important;color:var(--c-ink-2);font-weight:500;border:0!important;transition:background-color var(--fast) var(--ease),color var(--fast) var(--ease)}
+body.employer-workspace-page .dashboard-nav-item i{color:var(--c-faint);transition:color var(--fast) var(--ease)}
+body.employer-workspace-page .dashboard-nav-item:hover{background:var(--c-sunk);color:var(--c-ink)}
+body.employer-workspace-page .dashboard-nav-item:hover i{color:var(--c-ink-2)}
+body.employer-workspace-page .dashboard-nav-item.active{background:var(--c-accent)!important;color:#fff!important;font-weight:600;box-shadow:var(--hl),0 1px 2px rgba(15,53,39,.2)!important}
+body.employer-workspace-page .dashboard-nav-item.active::before{display:none}
+body.employer-workspace-page .dashboard-nav-item.active i{color:#CFE0D6!important}
+body.employer-workspace-page .nav-count{background:var(--c-gold)!important;color:var(--c-gold-ink)!important;font-weight:700;border-radius:999px;box-shadow:none}
+
+/* ---------- surfaces ---------- */
+body.employer-workspace-page :is(.dashboard-section.card,.card.home-panel,.home-panel.card,.dashboard-section[data-section=hiring]){background:var(--c-surface)!important;border:1px solid var(--c-line)!important;border-radius:var(--r-xl)!important;box-shadow:var(--sh-card)!important}
+body.employer-workspace-page .section-head .badge{background:var(--c-sunk);color:var(--c-ink-2);border-radius:var(--r-sm);font-weight:600;border:1px solid var(--c-line-2)}
 
 /* Home numbers */
+body.employer-workspace-page .attention-card{background:var(--c-surface)!important;border:1px solid var(--c-line)!important;border-radius:var(--r-lg)!important;box-shadow:var(--sh-card)!important;color:var(--c-ink)!important;transition:box-shadow var(--fast) var(--ease),border-color var(--fast) var(--ease)}
+body.employer-workspace-page .attention-card:hover{box-shadow:var(--sh-raise)!important;border-color:var(--c-line-strong)!important}
+body.employer-workspace-page .attention-card i{background:var(--c-accent-soft)!important;color:var(--c-accent)!important;border-radius:var(--r-md)}
+body.employer-workspace-page .attention-card strong{font-weight:700;letter-spacing:-.02em;color:var(--c-ink)!important;font-variant-numeric:tabular-nums}
+body.employer-workspace-page .attention-card small{color:var(--c-muted)!important}
+body.employer-workspace-page .attention-card:first-child{background:var(--c-accent)!important;border-color:var(--c-accent-h)!important;box-shadow:var(--hl),0 2px 6px -2px rgba(15,53,39,.3)!important}
+body.employer-workspace-page .attention-card:first-child strong{color:#fff!important}
+body.employer-workspace-page .attention-card:first-child small{color:#CFE0D6!important}
+body.employer-workspace-page .attention-card:first-child i{background:rgba(255,255,255,.12)!important;color:#fff!important}
 
-body.employer-workspace-page .attention-card{background:#fff!important;border:1px solid var(--t-line)!important;border-radius:2px!important;box-shadow:none!important;color:var(--t-ink)!important}
-body.employer-workspace-page .attention-card:hover{background:var(--t-tan-2)!important}
-body.employer-workspace-page .attention-card i{background:none!important;color:var(--t-green)!important;font-size:1.4rem}
-body.employer-workspace-page .attention-card strong{font-size:2.2rem;font-weight:700;color:var(--t-green)!important;font-variant-numeric:tabular-nums}
-body.employer-workspace-page .attention-card small{color:var(--t-ink-2)!important;font-size:1rem}
-body.employer-workspace-page .attention-card:first-child{background:var(--t-green)!important;border-color:var(--t-green)!important}
-body.employer-workspace-page .attention-card:first-child :is(strong,small,i){color:#fff!important}
-body.employer-workspace-page .attention-card:first-child i{color:var(--t-gold)!important}
-body.employer-workspace-page .hu-row{border-top:1px solid var(--t-line);border-radius:0;padding:16px 18px}
-body.employer-workspace-page .hu-row:nth-child(odd){background:var(--t-tan)}
-body.employer-workspace-page .hu-row:hover{background:#DCD8C6}
-body.employer-workspace-page .hu-when b{color:var(--t-ink)}
-body.employer-workspace-page .hu-head>span{background:var(--t-gold);color:var(--t-gold-ink);border-radius:999px}
+/* Upcoming interviews */
+body.employer-workspace-page .hu-row{border-top:1px solid var(--c-line-2);border-radius:var(--r-md);transition:background-color var(--fast) var(--ease)}
+body.employer-workspace-page .hu-row:hover{background:var(--c-sunk)}
+body.employer-workspace-page .hu-when b{color:var(--c-accent)}
+body.employer-workspace-page .hu-head>span{background:var(--c-gold);color:var(--c-gold-ink)}
 
 /* ---------- candidates ---------- */
-body.employer-workspace-page #cand .cand-searchrow .candidate-search-wrap{border-radius:0;border:1px solid #9CA39E!important;padding:0 0 0 16px;background:#fff;box-shadow:none;height:56px}
-body.employer-workspace-page #cand .cand-searchrow .candidate-search-wrap:focus-within{border-color:var(--t-green)!important;box-shadow:0 0 0 2px rgba(21,71,52,.25)}
-body.employer-workspace-page #cand .cand-searchrow #candQ{font-size:1.05rem}
-body.employer-workspace-page #cand .cand-searchrow .cand-ask{height:100%;border-radius:0;padding:0 26px;background:var(--t-green);font-size:1rem;box-shadow:none}
-body.employer-workspace-page #cand .cand-searchrow .cand-ask:hover{background:var(--t-green-h)}
-body.employer-workspace-page #cand .cand-searchrow .cand-ask i{color:var(--t-gold)}
-body.employer-workspace-page #cand .cand-basic select,body.employer-workspace-page #cand .cand-basic .cand-more-btn{border-radius:0;border:1px solid #9CA39E;height:46px;font-size:1rem;background-color:#fff}
-body.employer-workspace-page #cand .cand-basic .cand-more-btn{color:var(--t-green);font-weight:700}
-body.employer-workspace-page #cand .cand-stages{display:flex;gap:0;margin:22px 0 0;padding:0;border-bottom:2px solid var(--t-line-2);overflow-x:auto;scrollbar-width:none}
-body.employer-workspace-page #cand .cand-stages button{flex:0 0 auto;min-width:0;flex-direction:row;align-items:center;gap:8px;border:0;border-radius:0;background:none;padding:14px 24px;font-size:1.02rem;font-weight:700;color:var(--t-green)}
-body.employer-workspace-page #cand .cand-stages button:hover{background:var(--t-tan-2)}
-body.employer-workspace-page #cand .cand-stages button b{font-size:.85rem!important;display:inline!important;background:none!important;color:inherit!important;padding:0!important;min-width:0!important;height:auto!important;font-weight:700;opacity:.8}
-body.employer-workspace-page #cand .cand-stages button b.hot{display:inline-grid!important;place-items:center;min-width:22px!important;height:22px!important;padding:0 6px!important;border-radius:999px!important;background:var(--t-gold)!important;color:var(--t-gold-ink)!important;opacity:1}
-body.employer-workspace-page #cand .cand-stages button.zero{color:#8A918C}
-body.employer-workspace-page #cand .cand-stages button.on{background:var(--t-green);color:#fff}
+body.employer-workspace-page #cand .cand-searchrow .candidate-search-wrap{border-radius:var(--r-lg);border:1px solid var(--c-line-strong)!important;background:var(--c-surface);box-shadow:var(--sh-1)}
+body.employer-workspace-page #cand .cand-searchrow .candidate-search-wrap:focus-within{border-color:var(--c-accent)!important;box-shadow:0 0 0 3px rgba(21,71,52,.12)}
+body.employer-workspace-page #cand .cand-searchrow #candQ,body.employer-workspace-page #cand .cand-searchrow #candQ:focus{box-shadow:none!important;border:0!important}
+body.employer-workspace-page #cand .cand-searchrow .cand-ask{border-radius:var(--r-md);background:var(--c-accent);border:1px solid var(--c-accent-h);box-shadow:var(--hl),0 1px 2px rgba(15,53,39,.22);font-weight:600;transition:background-color var(--fast) var(--ease)}
+body.employer-workspace-page #cand .cand-searchrow .cand-ask:hover{background:var(--c-accent-h)}
+body.employer-workspace-page #cand .cand-searchrow .cand-ask i{color:var(--c-gold)}
+body.employer-workspace-page #cand .cand-basic select,body.employer-workspace-page #cand .cand-basic .cand-more-btn{border-radius:var(--r-md);border:1px solid var(--c-line-strong);background-color:var(--c-surface);box-shadow:var(--sh-1)}
+body.employer-workspace-page #cand .cand-basic .cand-more-btn{color:var(--c-accent);font-weight:600;border-style:solid}
+body.employer-workspace-page #cand .cand-basic .cand-more-btn:hover{background:var(--c-sunk)}
+body.employer-workspace-page #cand .cand-stages button{border:1px solid var(--c-line);border-radius:var(--r-lg);background:var(--c-surface);box-shadow:var(--sh-1);color:var(--c-ink-2);transition:background-color var(--fast) var(--ease),border-color var(--fast) var(--ease)}
+body.employer-workspace-page #cand .cand-stages button:hover{border-color:var(--c-line-strong);background:var(--c-sunk)}
+body.employer-workspace-page #cand .cand-stages button b{color:var(--c-ink)!important;font-variant-numeric:tabular-nums}
+body.employer-workspace-page #cand .cand-stages button.zero{color:var(--c-faint);box-shadow:none}
+body.employer-workspace-page #cand .cand-stages button.zero b{color:#C2C9C4!important}
+body.employer-workspace-page #cand .cand-stages button b.hot{color:#A8781A!important}
+body.employer-workspace-page #cand .cand-stages button.on{background:var(--c-accent);border-color:var(--c-accent-h);color:#DDEAE2;box-shadow:var(--hl),0 2px 6px -2px rgba(15,53,39,.3)}
 body.employer-workspace-page #cand .cand-stages button.on b{color:#fff!important}
-body.employer-workspace-page #cand .cand-list{gap:0;border-top:1px solid var(--t-line)}
-body.employer-workspace-page #cand .cand-row{border:0;border-bottom:1px solid #fff;border-radius:0;background:var(--t-tan);box-shadow:none}
-body.employer-workspace-page #cand .cand-row:nth-child(even){background:#fff;border-bottom-color:var(--t-line-2)}
-body.employer-workspace-page #cand .cand-row:hover{background:#DCD8C6}
-body.employer-workspace-page #cand .cand-row.sel{box-shadow:inset 4px 0 0 var(--t-green)}
-body.employer-workspace-page #cand .cand-main{padding-top:16px;padding-bottom:16px}
-body.employer-workspace-page #cand .cand-main .connection-avatar,body.employer-workspace-page .conversation-item .connection-avatar{border-radius:2px;background:var(--t-green);color:#fff;font-weight:700}
-body.employer-workspace-page #cand .cand-who strong{font-weight:700;font-size:1.05rem}
-body.employer-workspace-page #cand .cand-who small,body.employer-workspace-page #cand .cand-src small{font-size:.95rem;color:var(--t-ink-2)}
-body.employer-workspace-page #cand .cand-src small:first-child{color:var(--t-ink);font-weight:600}
-body.employer-workspace-page .cand-stage{border-radius:2px;font-weight:700;font-size:.85rem;padding:5px 10px;background:#fff;color:var(--t-ink);border:1px solid var(--t-line)}
-body.employer-workspace-page .cand-stage.s-connected{background:var(--t-gold);border-color:var(--t-gold);color:var(--t-gold-ink)}
-body.employer-workspace-page .cand-fav{color:#B88A13!important}
+body.employer-workspace-page #cand .cand-row{border:1px solid var(--c-line);border-radius:var(--r-lg);background:var(--c-surface);box-shadow:var(--sh-1);transition:border-color var(--fast) var(--ease),box-shadow var(--fast) var(--ease)}
+body.employer-workspace-page #cand .cand-row:hover{border-color:var(--c-line-strong);box-shadow:var(--sh-raise)}
+body.employer-workspace-page #cand .cand-row.sel{border-color:var(--c-accent);box-shadow:0 0 0 1px var(--c-accent)}
+body.employer-workspace-page :is(#cand .cand-main .connection-avatar,.conversation-item .connection-avatar){border-radius:var(--r-md);background:var(--c-accent-soft);color:var(--c-accent);font-weight:700;box-shadow:inset 0 0 0 1px rgba(21,71,52,.08)}
+body.employer-workspace-page #cand .cand-who strong{font-weight:600;color:var(--c-ink)}
+body.employer-workspace-page #cand .cand-src small:first-child{color:var(--c-ink-2);font-weight:500}
+body.employer-workspace-page .cand-stage{border-radius:var(--r-sm);font-weight:600;background:var(--c-sunk);color:var(--c-ink-2);box-shadow:inset 0 0 0 1px var(--c-line)}
+body.employer-workspace-page .cand-stage.s-connected{background:var(--c-gold-soft);color:#7A5A0E;box-shadow:inset 0 0 0 1px #F0DFAE}
+body.employer-workspace-page .cand-stage.s-interview{background:var(--c-accent-soft);color:var(--c-accent);box-shadow:inset 0 0 0 1px #D3E2D9}
+body.employer-workspace-page .cand-fav{color:#C9971F!important}
 
 /* ---------- windows ---------- */
-body.employer-workspace-page dialog::backdrop{background:rgba(20,28,24,.5)}
-body.employer-workspace-page :is(dialog#candidateDialog,dialog.hr-dlg){border:0!important;border-top:6px solid var(--t-green)!important;border-radius:2px!important;box-shadow:0 20px 50px rgba(0,0,0,.3)!important}
-body.employer-workspace-page #candidateDialog .candidate-portrait{border-radius:2px;background:var(--t-green)!important}
-body.employer-workspace-page #candidateDialog .icon-btn{border-radius:2px;border:1px solid #9CA39E;background:#fff;color:var(--t-ink)}
-body.employer-workspace-page #candidateDialog .hr-cbar .btn,body.employer-workspace-page .hr-dlg .btn,body.employer-workspace-page .hr-dlg :is(input,select,textarea){border-radius:2px!important}
-body.employer-workspace-page #candidateDialog .hr-fav.on{border-color:#C79A1E!important;background:#FBF0CF!important;color:var(--t-gold-ink)!important}
-body.employer-workspace-page .hr-dlg .hr-seg span{border-radius:2px}
-body.employer-workspace-page .hr-dlg .hr-seg input:checked+span{background:var(--t-green);border-color:var(--t-green)}
+body.employer-workspace-page dialog::backdrop{background:rgba(18,26,22,.38)}
+body.employer-workspace-page :is(dialog#candidateDialog,dialog.hr-dlg){border:1px solid var(--c-line)!important;border-radius:var(--r-xl)!important;box-shadow:var(--sh-win)!important;background:var(--c-surface)}
+body.employer-workspace-page #candidateDialog .candidate-portrait{border-radius:var(--r-lg);background:var(--c-accent-soft)!important;color:var(--c-accent)!important;box-shadow:inset 0 0 0 1px rgba(21,71,52,.08)}
+body.employer-workspace-page #candidateDialog .icon-btn{border-radius:var(--r-md);border:1px solid var(--c-line-strong);background:var(--c-surface);color:var(--c-ink-2);box-shadow:var(--sh-1)}
+body.employer-workspace-page #candidateDialog .icon-btn:hover{background:var(--c-sunk)}
+body.employer-workspace-page #candidateDialog .hr-cbar .hr-pass{color:var(--c-danger)!important;box-shadow:none!important;background:none!important;border-color:transparent!important}
+body.employer-workspace-page #candidateDialog .hr-cbar .hr-pass:hover{background:#FBEFEC!important}
+body.employer-workspace-page #candidateDialog .hr-fav.on{border-color:#EBD38C!important;background:var(--c-gold-soft)!important;color:#7A5A0E!important}
+body.employer-workspace-page .hr-dlg .hr-seg span{border-radius:var(--r-md);border-color:var(--c-line-strong);box-shadow:var(--sh-1)}
+body.employer-workspace-page .hr-dlg .hr-seg input:checked+span{background:var(--c-accent);border-color:var(--c-accent-h);box-shadow:var(--hl)}
 
 /* ---------- messages ---------- */
-body.employer-workspace-page .messaging-layout{border:1px solid var(--t-line);border-radius:0;box-shadow:none}
-body.employer-workspace-page .conversation-item{border-radius:0}
-body.employer-workspace-page .conversation-item.active{background:var(--t-tan)}
-body.employer-workspace-page .message-bubble{border-radius:4px;background:var(--t-tan-2);border:1px solid var(--t-line-2)}
-body.employer-workspace-page .message-bubble.mine{background:var(--t-green);border-color:var(--t-green)}
-body.employer-workspace-page .msg-filters button,body.employer-workspace-page #messageFilters button{border-radius:2px}
+body.employer-workspace-page .messaging-layout{border:1px solid var(--c-line);border-radius:var(--r-lg);box-shadow:none;overflow:hidden}
+body.employer-workspace-page .conversation-item{border-radius:var(--r-md);transition:background-color var(--fast) var(--ease)}
+body.employer-workspace-page .conversation-item:hover{background:var(--c-sunk)}
+body.employer-workspace-page .conversation-item.active{background:var(--c-accent-soft)}
+body.employer-workspace-page .message-thread{background:#FAFBFA}
+body.employer-workspace-page .message-bubble{border-radius:var(--r-lg);background:var(--c-surface);border:1px solid var(--c-line);box-shadow:var(--sh-1)}
+body.employer-workspace-page .message-bubble.mine{background:var(--c-accent);border-color:var(--c-accent-h);color:#fff;box-shadow:var(--hl)}
+body.employer-workspace-page .message-bubble.mine small{color:#BFD3C7}
+body.employer-workspace-page #messageFilters button{border-radius:var(--r-md)}
 
 /* ---------- hiring ---------- */
-body.employer-workspace-page .hr-bar{border:0!important;border-radius:0!important;box-shadow:none;background:var(--t-tan)!important}
-body.employer-workspace-page .hr-bar:nth-of-type(even){background:#fff!important;border:1px solid var(--t-line-2)!important}
-body.employer-workspace-page [data-section=hiring] .section-head{border-bottom:0!important}
-body.employer-workspace-page [data-section=hiring] .hr-sec span:not(:empty){background:var(--t-tan);color:var(--t-ink);border-radius:2px}
+body.employer-workspace-page .hr-bar{border:1px solid var(--c-line)!important;border-radius:var(--r-lg)!important;background:var(--c-surface)!important;box-shadow:var(--sh-1);transition:box-shadow var(--fast) var(--ease),border-color var(--fast) var(--ease)}
+body.employer-workspace-page .hr-bar:hover{box-shadow:var(--sh-raise);border-color:var(--c-line-strong)!important}
+body.employer-workspace-page [data-section=hiring] .hr-sec span:not(:empty){background:var(--c-sunk);color:var(--c-ink-2);border:1px solid var(--c-line-2);border-radius:var(--r-sm)}
+body.employer-workspace-page .hr-empty{border-radius:var(--r-lg);border-color:var(--c-line);background:#FAFBFA}
 
 /* ---------- phone ---------- */
 @media (max-width:760px){
-  body.employer-workspace-page .workspace-topbar .brand span{color:#B88A13!important}
-  body.employer-workspace-page #cand .cand-searchrow .candidate-search-wrap{flex-wrap:wrap!important;height:auto;padding:0 0 0 14px}
-  body.employer-workspace-page #cand .cand-searchrow #candQ{flex:1 1 calc(100% - 40px)!important;padding:14px 0!important}
-  body.employer-workspace-page #cand .cand-searchrow .cand-ask{flex:1 1 100%;justify-content:center;height:48px;margin:0 0 0 -14px}
+  body.employer-workspace-page #cand .cand-searchrow .candidate-search-wrap{flex-wrap:wrap!important}
+  body.employer-workspace-page #cand .cand-searchrow #candQ{flex:1 1 calc(100% - 40px)!important}
+  body.employer-workspace-page #cand .cand-searchrow .cand-ask{flex:1 1 100%;justify-content:center}
   body.employer-workspace-page #cand .cand-searchrow .cand-ask span{display:inline!important}
-  body.employer-workspace-page .em-tabs{background:var(--t-green);border-top:0}
-  body.employer-workspace-page .em-tabs button{color:#C9D9CF}
-  body.employer-workspace-page .em-tabs button.on,body.employer-workspace-page .em-tabs button[aria-current=page]{color:#fff}
-  body.employer-workspace-page .em-tabs button.on i,body.employer-workspace-page .em-tabs button[aria-current=page] i{color:var(--t-gold)}
+  body.employer-workspace-page .em-tabs{border-top:1px solid var(--c-line)}
+  body.employer-workspace-page .em-tabs button{color:var(--c-faint)}
+  body.employer-workspace-page .em-tabs button:is(.on,[aria-current=page]){color:var(--c-accent)}
 }
 @media (prefers-reduced-motion:reduce){body.employer-workspace-page *{transition:none!important;animation:none!important}}
-
-
-
-body.employer-workspace-page .dashboard-sidebar .dashboard-nav-item{font-size:1rem!important}
-body.employer-workspace-page .dashboard-sidebar .sidebar-label{font-size:.75rem!important}
-body.employer-workspace-page .dashboard-section[data-section=hiring]{background:#fff!important;border:1px solid var(--t-line)!important;border-radius:2px!important;box-shadow:none!important}
