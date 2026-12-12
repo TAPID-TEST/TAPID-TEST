@@ -31,7 +31,7 @@
   root.innerHTML = `
   <div id="candFilterUi">
     <div class="cand-fairs" id="candFairs" aria-label="Career fair"></div>
-    <div class="cand-searchrow"><label class="candidate-search-wrap"><i class="fa-solid fa-magnifying-glass"></i><input id="candQ" type="search" placeholder="Describe who you need, or type a name, major or skill"><button type="button" class="cand-ask" id="candAskBtn"><span>Find best fit</span></button></label><button type="button" class="cand-filter-toggle" id="candFilterToggle"><i class="fa-solid fa-sliders"></i> <span>Filters</span></button></div>
+    <div class="cand-searchrow"><label class="candidate-search-wrap"><i class="fa-solid fa-magnifying-glass"></i><textarea id="candQ" rows="1" aria-label="Search candidates" placeholder="Describe who you need, or type a name, major or skill"></textarea><button type="button" class="cand-ask" id="candAskBtn"><span>Find best fit</span></button></label><button type="button" class="cand-filter-toggle" id="candFilterToggle"><i class="fa-solid fa-sliders"></i> <span>Filters</span></button></div>
     <div class="cand-stages" id="candStages" role="tablist"></div>
     <div class="cand-filters cand-basic">
       <select data-f="fair" hidden style="display:none"><option value="">All fairs</option></select>
@@ -270,33 +270,41 @@
   $c('candClear').onclick = () => { const keep = st.f.stage, kf = st.f.fair; clearFilters(); st.f.stage = keep; st.f.fair = kf; render(); };
   /* ---------- best-fit search: answers appear where the list is; clearing the search brings the list back ---------- */
   let fitGen = 0;
-  const clearFit = () => { fitGen++; st.fit = null; root.classList.remove('fit-on'); const b = $c('candFit'); b.hidden = true; b.innerHTML = ''; $c('candQ').value = ''; setQ(''); render(); };
+  const clearFit = () => { fitGen++; st.fit = null; root.classList.remove('fit-on'); const b = $c('candFit'); b.hidden = true; b.innerHTML = ''; $c('candQ').value = ''; setQ(''); sizeQ(); render(); };
+  const sizeQ = () => { const q = $c('candQ'); if (!q) return; q.style.height = ''; if (q.value) { q.style.height = 'auto'; q.style.height = Math.min(q.scrollHeight, 132) + 'px'; } };
   function drawFit() {
     const f = st.fit, box = $c('candFit'); if (!f) return;
     root.classList.add('fit-on'); box.hidden = false;
-    const rows = (f.data && f.data.results) || [], n = rows.length;
-    const title = f.busy ? 'Searching the students you met…' : f.error ? 'The search could not finish' : f.data.clarification ? 'One more detail needed' : n ? `${n} ${n === 1 ? 'student matches' : 'students match'}` : 'No students match yet';
-    const note = f.error ? f.error : f.busy ? '' : (f.data.clarification || !n || f.data.full_matches < n) ? (f.data.assistant_message || '') : '';
+    const d = f.data || {}, rows = d.results || [], n = rows.length, labels = (d.criteria || []).map(c => c.label);
+    const full = labels.length && d.mode !== 'any' && Number.isInteger(d.full_matches) ? Math.min(d.full_matches, n) : n, partial = n > 0 && full < n;
+    const title = f.busy ? 'Searching the students you met…' : f.error ? 'The search could not finish' : d.clarification ? 'One more detail needed' : !n ? 'No students match yet' : partial ? (full ? `${full} ${full === 1 ? 'student meets' : 'students meet'} every requirement` : 'No one meets every requirement') : `${n} ${n === 1 ? 'student matches' : 'students match'}`;
+    const note = f.error ? f.error : f.busy ? '' : (d.clarification || !n) ? (d.assistant_message || '') : '';
     const card = r => {
       const c = connections.find(x => x.student_user_id === r.student_id), p = c ? P(c) : {}, nm = r.name || (c && nameOf(c)) || 'Student';
       const fallback = (r.matches || []).length ? 'Based on their profile, ' + nm.split(' ')[0] + ' shows: ' + r.matches.map(m => m.label).join(', ') + '.' : (r.explanation || '');
       const text = f.sum && f.sum[r.student_id] ? f.sum[r.student_id].replace(/\[NAME\]/g, nm.split(' ')[0]) : f.sumDone ? fallback : '';
-      const crit = (r.matches || []).map(m => `<li class="ok"><i class="fa-solid fa-check"></i>${e(m.label)}</li>`).join('') + (r.missing_criteria || []).map(l => `<li class="no"><i class="fa-solid fa-minus"></i>${e(l)}<small>not shown on the profile</small></li>`).join('');
-      return `<article class="fit-card"><div class="fit-top"><span class="fit-rank">${e(r.position)}</span><span class="connection-avatar">${e(nm[0])}</span><span class="fit-who"><strong>${e(nm)}</strong><small>${e([r.major || p.major, p.graduation_year ? 'Class of ' + p.graduation_year : r.year, c ? fairOf(c) : ''].filter(Boolean).join(' · '))}</small></span>${c ? `<button type="button" class="btn btn-secondary" data-fit-open="${c.id}">Open</button>` : ''}</div><p class="fit-why">${text ? e(text) : '<span class="fit-wait">Writing why this student matches…</span>'}</p>${crit ? `<ul class="fit-crit">${crit}</ul>` : ''}</article>`;
+      const crit = (r.matches || []).map(m => `<li class="ok"><i class="fa-solid fa-check"></i>${e(m.label)}</li>`).join('') + (r.missing_criteria || []).map(l => `<li class="no"><i class="fa-solid fa-xmark"></i>${e(l)}<small>not met</small></li>`).join('');
+      return `<article class="fit-card${(r.missing_criteria || []).length ? ' fit-partial' : ''}"><div class="fit-top"><span class="fit-rank">${e(r.position)}</span><span class="connection-avatar">${e(nm[0])}</span><span class="fit-who"><strong>${e(nm)}</strong><small>${e([r.major || p.major, p.graduation_year ? 'Class of ' + p.graduation_year : r.year, c ? fairOf(c) : ''].filter(Boolean).join(' · '))}</small></span>${c ? `<button type="button" class="btn btn-secondary" data-fit-open="${c.id}">Open</button>` : ''}</div><p class="fit-why">${text ? e(text) : '<span class="fit-wait">Writing why this student matches…</span>'}</p>${crit ? `<ul class="fit-crit">${crit}</ul>` : ''}</article>`;
     };
-    box.innerHTML = `<div class="fit-head"><div><h3>${e(title)}</h3><p class="subtle">For “${e(f.q)}”</p>${note ? `<p class="fit-note">${e(note)}</p>` : ''}</div><button type="button" class="btn btn-secondary" id="fitClear">Clear search</button></div>${f.busy ? '<div class="fit-busy"><i></i><i></i><i></i></div>' : ''}<div class="fit-list">${rows.map(card).join('')}</div>`;
+    const looked = !f.busy && !f.error && labels.length ? `<div class="fit-looked"><span>Looked for</span>${labels.map(l => `<b>${e(l)}</b>`).join('')}</div>` : '';
+    const list = partial ? rows.slice(0, full).map(card).join('') + `<div class="fit-divider"><strong>Next closest</strong><span>${n - full} ${n - full === 1 ? 'student who meets' : 'students who meet'} most of what you asked for</span></div>` + rows.slice(full).map(card).join('') : rows.map(card).join('');
+    box.innerHTML = `<div class="fit-head"><div><h3>${e(title)}</h3><p class="subtle">For “${e(f.q)}”</p>${note ? `<p class="fit-note">${e(note)}</p>` : ''}</div><button type="button" class="btn btn-secondary" id="fitClear">Clear search</button></div>${looked}${f.busy ? '<div class="fit-busy"><i></i><i></i><i></i></div>' : ''}<div class="fit-list">${list}</div>`;
   }
   $c('candFit').addEventListener('click', ev => {
     if (ev.target.closest('#fitClear')) { clearFit(); return; }
     const o = ev.target.closest('[data-fit-open]'); if (o) { const c = connections.find(x => x.id === Number(o.dataset.fitOpen)); if (c) openCandidate(c); }
   });
-  $c('candQ').addEventListener('input', ev => { if (st.fit && !ev.target.value.trim()) clearFit(); });
+  $c('candQ').addEventListener('input', ev => { sizeQ(); if (st.fit && !ev.target.value.trim()) clearFit(); });
+  window.addEventListener('resize', sizeQ);
   const runBestFit = async () => {
     const q = $c('candQ').value.trim();
     if (q.length < 8) { const h = root.querySelector('.cand-searchrow .candidate-search-wrap'); h.classList.add('flash'); setTimeout(() => h.classList.remove('flash'), 1600); $c('candQ').focus(); return; }
     const mine = ++fitGen; st.fit = { q, busy: true }; drawFit();
     try {
-      const r = await tapid.client.functions.invoke('search-student-experience', { body: { query: q, follow_up: false, filter_overrides: [], history: [], previous_ids: [] } });
+      const body = { query: q, follow_up: false, filter_overrides: [], history: [], previous_ids: [] };
+      let r = await tapid.client.functions.invoke('search-students', { body });
+      const st1 = r.error && r.error.context && r.error.context.status;
+      if (r.error && (!st1 || st1 === 404 || st1 >= 500)) { const r2 = await tapid.client.functions.invoke('search-student-experience', { body }); if (!r2.error) r = r2; }
       if (r.error) { let msg = 'Search is unavailable right now. Try again in a moment.'; try { const d = await r.error.context?.json(); if (d?.error && !/api key|openai|secret|deploy|supabase|function/i.test(d.error)) msg = d.error; } catch (_) {} throw new Error(msg); }
       if (mine !== fitGen) return;
       const data = r.data; if (!data || !Array.isArray(data.results)) throw new Error('Unexpected search response. Try again.');
