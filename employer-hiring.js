@@ -3,7 +3,7 @@
    All changes go through employer_hiring_action / employer_pipeline_action so the student and university stay in sync. */
 (function () {
   const ROLE = { internship: 'Internship', full_time: 'Full-time', part_time: 'Part-time', co_op: 'Co-op' };
-  const roleOf = i => i.role_type === 'other' ? (i.role_label || 'Other') : i.role_type === 'screening' ? 'Screening' : roleOf(i);
+  const roleOf = i => i.role_type === 'other' ? (i.role_label || 'Other') : i.role_type === 'screening' ? 'Screening' : ROLE[i.role_type];
   const MODE = { video: 'Video call', in_person: 'In person', phone: 'Phone' };
   const e = v => String(v ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
   const dOnly = v => new Date(/^\d{4}-\d{2}-\d{2}$/.test(v) ? v + 'T12:00:00' : v);
@@ -270,7 +270,7 @@
   async function load() {
     if (!section()) return;
     try { board = await rpc('employer_hiring_board') || board; loaded = true; render(); }
-    catch (x) { const b = document.getElementById('hrBody'); if (b && !loaded) b.innerHTML = `<div class="hr-empty">${e(x.message || 'Could not load hiring.')}</div>`; }
+    catch (x) { console.error('[hiring]', x); const b = document.getElementById('hrBody'); if (b && !loaded) b.innerHTML = `<div class="hr-empty">${e(x.message || 'Could not load hiring.')}</div>`; }
   }
 
   /* ---------- quick actions on candidates ---------- */

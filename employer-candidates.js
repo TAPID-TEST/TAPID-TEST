@@ -4,7 +4,7 @@
    Loaded after employer-dashboard.html's main script and employer-pipeline.js; reuses their globals. */
 (function () {
   'use strict';
-  const COLS = [['connected', 'New'], ['contacted', 'Interested'], ['interview', 'Interviewing'], ['offer', 'Offer'], ['hired', 'Hired'], ['passed', 'Closed']];
+  const COLS = [['connected', 'New'], ['contacted', 'Contacted'], ['interview', 'Interviewing'], ['offer', 'Offer'], ['hired', 'Hired'], ['passed', 'Closed']];
   const colOf = s => (['accepted_offer', 'job', 'internship'].includes(s) ? 'hired' : s === 'follow_up' ? 'connected' : s === 'screening' ? 'contacted' : s || 'connected');
   const STAGE_LABEL = Object.fromEntries(COLS);
   const RATING = { strong: 'Strong', maybe: 'Maybe', not_fit: 'Not a fit' };
@@ -113,7 +113,8 @@
   function matches(c) {
     const p = P(c), f = F(c), x = st.f;
     if (x.fair && fairOf(c) !== x.fair) return false;
-    if (x.stage && colOf(c.candidate_status) !== x.stage) return false;
+    if (x.stage === 'fav') { if (!favorites.has(c.student_user_id) || colOf(c.candidate_status) === 'passed') return false; }
+    else if (x.stage && colOf(c.candidate_status) !== x.stage) return false;
     if (!x.stage && !st.withClosed && colOf(c.candidate_status) === 'passed') return false;
     if (x.rating && (x.rating === 'none' ? c.rating : c.rating !== x.rating)) return false;
     if (x.type && !(f.opportunity_types || []).some(t => t.toLowerCase() === x.type.toLowerCase())) return false;
@@ -190,7 +191,8 @@
     const base = onePerStudent(connections.filter(matches)); st.f.stage = keep; st.withClosed = false;
     const n = k => base.filter(c => colOf(c.candidate_status) === k).length;
     st.closedCount = n('passed');
-    const tabs = [['', 'All', base.length - st.closedCount], ...COLS.map(([k, l]) => [k, l, n(k)])];
+    const favN = base.filter(c => favorites.has(c.student_user_id) && colOf(c.candidate_status) !== 'passed').length;
+    const tabs = [['', 'All', base.length - st.closedCount], ...COLS.map(([k, l]) => k === 'contacted' ? ['fav', 'Favorites', favN] : [k, l, n(k)])];
     $c('candStages').innerHTML = tabs.map(([k, l, v]) => `<button type="button" role="tab" data-stage="${k}" class="${(keep || '') === k ? 'on' : ''}${v ? '' : ' zero'}">${e(l)} <b class="${k === 'connected' && v ? 'hot' : ''}">${v}</b></button>`).join('');
   }
   // Where you met comes first: one tab per fair or event, newest first, then everyone.
