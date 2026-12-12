@@ -168,6 +168,7 @@
 #cand .cand-searchrow textarea#candQ{resize:none;overflow-y:auto;line-height:1.45;font-family:inherit;min-height:0;display:block;border-radius:0}
 #cand .cand-searchrow .candidate-search-wrap{align-items:center}
 /* Best-fit answer: what was looked for, and the two groups */
+#candFit .fit-scope{margin:4px 0 2px;font-size:.92rem;font-weight:600;color:#3B4A42}
 #candFit .fit-looked{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}
 #candFit .fit-looked span{font-size:.84rem;color:#5E6B64;margin-right:2px}
 #candFit .fit-looked b{font-weight:600;font-size:.84rem;padding:5px 11px;border-radius:8px;background:#F1F3F0;color:#18211C;border:1px solid #E3E7E3}
