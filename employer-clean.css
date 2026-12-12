@@ -38,7 +38,7 @@
 @media(max-width:1040px){#cand .cand-main{grid-template-columns:40px minmax(0,1fr) auto}}
 
 /* Candidate window: who they are, their profile, message, next step, team notes */
-.employer-workspace-page dialog#candidateDialog{width:min(620px,calc(100vw - 24px));max-width:620px;padding:26px 28px;border-radius:14px;border:1px solid #dfe5e1;box-shadow:0 24px 70px rgba(12,32,23,.22)}
+.employer-workspace-page dialog#candidateDialog{width:min(660px,calc(100vw - 24px));max-width:660px;padding:26px 28px;border-radius:14px;border:1px solid #dfe5e1;box-shadow:0 24px 70px rgba(12,32,23,.22)}
 #candidateDialog #candidateBio,#candidateDialog #candidatePublicEvidence,#candidateDialog #candidateSkills,#candidateDialog #candFacts,#candidateDialog .relationship-details,#candidateDialog .pipe-rating{display:none!important}
 #candidateDialog .candidate-identity{gap:14px;margin-bottom:16px;align-items:center}
 #candidateDialog .candidate-portrait{width:52px;height:52px;border-radius:10px;font-size:1.05rem}
@@ -82,3 +82,16 @@
 .employer-workspace-page .message-composer textarea{border-radius:10px;min-height:44px;resize:vertical}
 .employer-workspace-page .message-composer .btn{border-radius:10px;height:44px}
 .employer-workspace-page #threadPlaceholder{padding:48px 24px}
+
+/* Candidate window: no stage line or Next step heading; one row of actions */
+#candidateDialog .pipe-top,#candidateDialog .pipe-next h4,#candidateDialog .pipe-next>.subtle:first-child{display:none!important}
+#candidateDialog .pipe-panel{padding:14px 0}
+#candidateDialog .hr-cbar{display:flex;flex-wrap:nowrap;gap:8px;margin:0}
+#candidateDialog .hr-cbar .btn{flex:none;white-space:nowrap;padding:9px 14px;font-size:.88rem}
+#candidateDialog .hr-cbar .hr-pass{margin-left:auto;border-color:transparent;background:none;color:#8a3b30}
+#candidateDialog .hr-cbar .hr-pass:hover{background:#fbeeec}
+#candidateDialog .hr-fav i{color:#8a968f}
+#candidateDialog .hr-fav.on{border-color:#e6c766;background:#fff8e1;color:#7a5a00}
+#candidateDialog .hr-fav.on i{color:#c69214}
+@media(max-width:620px){#candidateDialog .hr-cbar{flex-wrap:wrap}#candidateDialog .hr-cbar .hr-pass{margin-left:0}}
+#candidateDialog .pipe-panel{border-top:0!important;padding-top:4px}

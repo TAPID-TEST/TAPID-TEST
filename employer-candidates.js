@@ -256,6 +256,7 @@
 
   /* ---------- events ---------- */
   const hayOf = c => { const p = P(c), f = F(c); return [nameOf(c), p.major, p.school, c.event_name, c.private_notes, (skills.get(c.student_user_id) || []).map(s => s.name || s).join(' '), (f.desired_roles || []).join(' '), (f.preferred_locations || []).join(' ')].join(' ').toLowerCase(); };
+  document.addEventListener('tapid:favorites', () => render());
   const syncAskW = () => { const b = $c('candAskBtn'), w = b && b.getBoundingClientRect().width; if (w) root.style.setProperty('--askw', Math.round(w) + 8 + 'px'); };
   addEventListener('resize', syncAskW); requestAnimationFrame(syncAskW); setTimeout(syncAskW, 400);
   const setQ = v => { st.q = v.trim().toLowerCase(); const w = st.q.split(/\s+/).filter(Boolean); st.qDesc = w.length >= 4 && !connections.some(c => { const h = hayOf(c); return w.every(x => h.includes(x)); }); };
