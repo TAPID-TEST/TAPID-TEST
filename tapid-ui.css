@@ -248,7 +248,7 @@ body.employer-workspace-page #cand .cand-searchrow .cand-ask{background:#0F5A3C!
 /* Sidebar as a panel; content starts right after it (no centred gap) */
 @media (min-width:761px){
 body.employer-workspace-page .dashboard-sidebar{left:16px!important;top:100px!important;bottom:16px!important;width:224px!important;height:auto!important;max-height:none!important;background:#fff!important;border:1px solid #E3E7E3!important;border-radius:14px!important;box-shadow:0 1px 2px rgba(17,26,21,.04)!important;padding:10px 10px 14px!important}
-body.employer-workspace-page .dashboard-shell{max-width:none!important;margin:0!important;padding:19px 24px 60px 256px!important}
+body.employer-workspace-page .dashboard-shell{width:auto!important;max-width:none!important;margin:0!important;padding:19px 24px 60px 256px!important}
 body.employer-workspace-page .dashboard-grid{display:block!important;padding-top:0!important;max-width:1360px}
 body.employer-workspace-page .dashboard-nav-item{width:100%}
 body.employer-workspace-page .dashboard-nav-item.active{background:#EAF1EC!important;box-shadow:none!important}
@@ -265,3 +265,9 @@ body.employer-workspace-page [data-section="messages"] .conversation-item.active
 body.employer-workspace-page [data-section="messages"] .message-bubble.theirs p{color:#123D2C}
 body.employer-workspace-page [data-section="messages"] .message-bubble.theirs small{color:#5C7267}
 body.employer-workspace-page [data-section="messages"] textarea{color:#123D2C}
+
+/* The top bar spans the full page width (it inherited a narrower .shell width) */
+body.employer-workspace-page .workspace-topbar{width:100%!important;max-width:none!important;box-sizing:border-box}
+/* Home: even spacing between the stacked panels (they were touching) */
+body.employer-workspace-page .employer-home>.employer-attention-grid{margin-bottom:0!important}
+body.employer-workspace-page .employer-home>:is(.home-panel,.home-grid){margin-top:16px!important}

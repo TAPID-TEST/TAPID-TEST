@@ -162,3 +162,24 @@
 #candFit .fit-busy i:nth-child(2){animation-delay:.15s}#candFit .fit-busy i:nth-child(3){animation-delay:.3s}
 @keyframes fitDot{50%{opacity:1}}
 @media (max-width:760px){#candFit .fit-head{flex-direction:column}#candFit .fit-top{flex-wrap:wrap}}
+
+/* Search box grows with a long description */
+#cand .cand-searchrow textarea#candQ{resize:none;overflow-y:auto;line-height:1.45;font-family:inherit;min-height:0;display:block;border-radius:0}
+#cand .cand-searchrow .candidate-search-wrap{align-items:center}
+/* Best-fit answer: what was looked for, and the two groups */
+#candFit .fit-looked{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}
+#candFit .fit-looked span{font-size:.84rem;color:#5E6B64;margin-right:2px}
+#candFit .fit-looked b{font-weight:600;font-size:.84rem;padding:5px 11px;border-radius:8px;background:#F1F3F0;color:#18211C;border:1px solid #E3E7E3}
+#candFit .fit-divider{display:flex;align-items:baseline;gap:10px;margin:10px 0 0;padding-top:14px;border-top:1px solid #E3E7E3}
+#candFit .fit-divider strong{font-size:1.05rem;letter-spacing:-.01em}
+#candFit .fit-divider span{color:#5E6B64;font-size:.9rem}
+#candFit .fit-card.fit-partial .fit-rank{background:#EEF1EC;color:#3B4540}
+#candFit .fit-crit li.no{background:#F6F1E4;color:#6B5310}
+#candFit .fit-crit li.no small{color:#8A7430}
+@media (max-width:760px){
+  #candFit .fit-top{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:10px 12px}
+  #candFit .fit-top .connection-avatar{display:none}
+  #candFit .fit-top .btn{grid-column:1/-1;justify-self:stretch;text-align:center;justify-content:center}
+  #candFit .fit-card{padding:16px}
+  #candFit .fit-divider{flex-direction:column;gap:2px}
+}
