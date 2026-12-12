@@ -271,7 +271,7 @@
   /* ---------- best-fit search: answers appear where the list is; clearing the search brings the list back ---------- */
   let fitGen = 0;
   const clearFit = () => { fitGen++; st.fit = null; root.classList.remove('fit-on'); const b = $c('candFit'); b.hidden = true; b.innerHTML = ''; $c('candQ').value = ''; setQ(''); sizeQ(); render(); };
-  const sizeQ = () => { const q = $c('candQ'); if (!q) return; q.style.height = ''; if (q.value) { q.style.height = 'auto'; q.style.height = Math.min(q.scrollHeight, 132) + 'px'; } };
+  const sizeQ = () => { const q = $c('candQ'); if (!q) return; q.style.height = ''; if (q.value) { q.style.height = 'auto'; q.style.height = Math.min(q.scrollHeight, 196) + 'px'; } };
   function drawFit() {
     const f = st.fit, box = $c('candFit'); if (!f) return;
     root.classList.add('fit-on'); box.hidden = false;

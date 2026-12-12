@@ -76,6 +76,7 @@
   #publicSkills.skill-grid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
   #publicSkills .skill-card{margin:0!important}#publicSkills .skill-card summary{padding:10px 12px!important}
   .public-profile-page .share-back-link{margin:10px 0 0;text-align:center}
+  .public-profile-page .pp-side .share-back-link .text-action{white-space:normal;font-size:.8rem;line-height:1.3;text-align:center}
   .public-profile-page .hero-connect-panel{border-top:0!important;padding-top:0!important}
   @media(min-width:960px){
     .pp-layout{grid-template-columns:340px minmax(0,1fr);align-items:start;gap:22px}
@@ -113,7 +114,7 @@
   .pp-line-txt strong{font-size:.95rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .pp-line-go{color:#a3b2a8;font-size:.8rem}
   .pp-socials{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;margin-top:10px}
-  .pp-soc{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;border-radius:14px;text-decoration:none;color:#1d2a23;font-size:.76rem;font-weight:700;transition:background .15s}
+  .pp-soc{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;border-radius:14px;text-decoration:none;color:#1d2a23;font-size:.76rem;font-weight:700;text-align:center;line-height:1.25;transition:background .15s}
   .pp-soc:hover{background:#f5f8f3}.pp-soc .social-icon{width:44px;height:44px;border-radius:13px;font-size:1.2rem}
   .pp-soc-resume{background:#1d2a23}
   @media(min-width:960px){.pp-side .pp-actions .action-tile{min-height:48px!important}.pp-side .pp-ic{width:34px;height:34px;border-radius:10px}.pp-side .pp-contact{margin-top:12px;padding-top:12px}.pp-side .pp-line{padding:6px 2px}.pp-side .pp-socials{grid-template-columns:repeat(4,1fr)}.pp-side .pp-soc .social-icon{width:40px;height:40px}}
@@ -734,6 +735,9 @@
       document.getElementById('ppStickyPortal').onclick=()=>document.getElementById('connectBtn').click();
       const sticky=document.getElementById('ppSticky'),grid=document.querySelector('.primary-action-grid');
       if('IntersectionObserver' in window){new IntersectionObserver(([e])=>{sticky.hidden=e.isIntersecting||e.boundingClientRect.top>0;}).observe(grid);}
+      // A side column taller than the window sticks by its bottom edge, so the links at the end stay reachable.
+      const side=document.querySelector('.pp-side');
+      if(side&&!side.dataset.fit){side.dataset.fit='1';const fit=()=>{side.style.top=Math.min(18,window.innerHeight-side.offsetHeight-18)+'px';};fit();window.addEventListener('resize',fit);if('ResizeObserver' in window)new ResizeObserver(fit).observe(side);}
     }
     enhance();
   })();
