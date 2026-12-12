@@ -134,3 +134,31 @@
 [data-section=hiring] .section-head h2{letter-spacing:-.02em}
 [data-section=hiring] #hrBody>.hr-sec:first-child{margin-top:22px}
 .employer-workspace-page .dashboard-section[data-section=hiring]{background:#fff!important;border:1px solid #e6ebe6!important}
+
+/* Best-fit answers shown in place of the candidate list */
+#cand.fit-on :is(.cand-stages,.cand-basic,.cand-more,#candFair,.cand-bar,#candList,#candBoardWrap,#candBulk){display:none!important}
+#candFit{margin-top:18px}
+#candFit .fit-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding-bottom:14px;border-bottom:1px solid #E3E7E3}
+#candFit .fit-head h3{margin:0;font-size:1.25rem;letter-spacing:-.02em}
+#candFit .fit-head .subtle{margin:4px 0 0}
+#candFit .fit-note{margin:8px 0 0;color:#3B4540;font-size:.92rem}
+#candFit .fit-list{display:grid;gap:12px;margin-top:16px}
+#candFit .fit-card{border:1px solid #E3E7E3;border-radius:14px;background:#fff;padding:18px 20px;box-shadow:0 1px 2px rgba(17,26,21,.04)}
+#candFit .fit-top{display:flex;align-items:center;gap:12px}
+#candFit .fit-rank{min-width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:#E9BE4E;color:#3D2E06;font-weight:700;font-size:.85rem}
+#candFit .fit-top .connection-avatar{width:38px;height:38px;border-radius:50%;background:#E8F0EA;color:#0F5A3C;display:grid;place-items:center;font-weight:600}
+#candFit .fit-who{display:grid;gap:2px;flex:1;min-width:0}
+#candFit .fit-who strong{font-size:1.02rem}
+#candFit .fit-who small{color:#5E6B64}
+#candFit .fit-why{margin:14px 0 0;font-size:1rem;line-height:1.55;color:#18211C;max-width:78ch}
+#candFit .fit-wait{color:#8a968f}
+#candFit .fit-crit{list-style:none;padding:0;margin:14px 0 0;display:flex;flex-wrap:wrap;gap:8px}
+#candFit .fit-crit li{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:8px;font-size:.86rem;font-weight:600}
+#candFit .fit-crit li.ok{background:#EAF1EC;color:#0F5A3C}
+#candFit .fit-crit li.no{background:#F1F3F0;color:#5E6B64}
+#candFit .fit-crit li small{font-weight:400;margin-left:2px}
+#candFit .fit-busy{display:flex;gap:6px;padding:22px 2px}
+#candFit .fit-busy i{width:8px;height:8px;border-radius:50%;background:#0F5A3C;opacity:.25;animation:fitDot 1s infinite}
+#candFit .fit-busy i:nth-child(2){animation-delay:.15s}#candFit .fit-busy i:nth-child(3){animation-delay:.3s}
+@keyframes fitDot{50%{opacity:1}}
+@media (max-width:760px){#candFit .fit-head{flex-direction:column}#candFit .fit-top{flex-wrap:wrap}}
