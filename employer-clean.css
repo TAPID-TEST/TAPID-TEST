@@ -130,3 +130,7 @@
 [data-section=hiring] .hr-sec span:not(:empty){min-width:24px;height:24px;padding:0 8px;border-radius:999px;background:#e8f0ea;color:#15533a;font-weight:800;font-size:.8rem;display:inline-grid;place-items:center}
 [data-section=hiring] .section-head{border-bottom:0!important;padding-bottom:0!important}
 [data-section=hiring] .section-head{margin:0!important;min-height:0!important}[data-section=hiring] .section-head h2{margin:0}[data-section=hiring] #hrBody>.hr-sec:first-child{margin-top:14px}
+[data-section=hiring] .section-head{border-bottom:1px solid #e3e8e3!important;padding-bottom:16px!important;margin-bottom:4px!important}
+[data-section=hiring] .section-head h2{letter-spacing:-.02em}
+[data-section=hiring] #hrBody>.hr-sec:first-child{margin-top:22px}
+.employer-workspace-page .dashboard-section[data-section=hiring]{background:#fff!important;border:1px solid #e6ebe6!important}
