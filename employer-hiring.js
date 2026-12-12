@@ -3,6 +3,7 @@
    All changes go through employer_hiring_action / employer_pipeline_action so the student and university stay in sync. */
 (function () {
   const ROLE = { internship: 'Internship', full_time: 'Full-time', part_time: 'Part-time', co_op: 'Co-op' };
+  const roleOf = i => i.role_type === 'other' ? (i.role_label || 'Other') : i.role_type === 'screening' ? 'Screening' : roleOf(i);
   const MODE = { video: 'Video call', in_person: 'In person', phone: 'Phone' };
   const e = v => String(v ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
   const dOnly = v => new Date(/^\d{4}-\d{2}-\d{2}$/.test(v) ? v + 'T12:00:00' : v);
@@ -100,8 +101,8 @@
     const start = new Date(); start.setDate(start.getDate() + 1);
     const end = new Date(start); end.setDate(end.getDate() + 6);
     const dows = [['1', 'Mon'], ['2', 'Tue'], ['3', 'Wed'], ['4', 'Thu'], ['5', 'Fri'], ['6', 'Sat'], ['0', 'Sun']];
-    const f = dialog(again ? `New interview times for ${c.first}` : `Request an interview with ${c.first}`, `Share when you're free. ${c.first} picks one time, and it shows up on your Hiring page.`,
-      `${roleSelect('role_type', 'What is the interview for?')}
+    const f = dialog(again ? `New time slots for ${c.first}` : `Share time slots with ${c.first}`, '',
+      `<div class="hr-two"><label>Interview for<select name="role_type" required><option value="">Choose…</option><option value="screening">Screening</option>${Object.entries(ROLE).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}<option value="other">Custom…</option></select></label><label data-custom hidden>Name it<input name="role_label" maxlength="60" placeholder="Site walk with the project manager"></label></div>
       <div data-window>
         <div class="hr-two"><label>From<input type="date" name="from" value="${ymd(start)}" min="${ymd(new Date())}"></label><label>To<input type="date" name="to" value="${ymd(end)}" min="${ymd(new Date())}"></label></div>
         <label>Days</label><div class="hr-seg">${dows.map(([v, l]) => `<label><input type="checkbox" name="dow" value="${v}"${'12345'.includes(v) ? ' checked' : ''}><span>${l}</span></label>`).join('')}</div>
@@ -112,14 +113,15 @@
       <div class="hr-two"><label>Length<select name="duration_min"><option value="20">20 minutes</option><option value="30" selected>30 minutes</option><option value="45">45 minutes</option><option value="60">1 hour</option></select></label><div><span class="hr-count" data-count></span></div></div>
       <label>Where</label><div class="hr-seg">${Object.entries(MODE).map(([k, v], i) => `<label><input type="radio" name="mode" value="${k}"${i ? '' : ' checked'}><span>${v}</span></label>`).join('')}</div>
       <label><span data-loclabel>Meeting link</span><input name="location" maxlength="500" placeholder="https://zoom.us/j/…"></label>
-      <label>Your message to ${c.first} <span class="hr-opt">(optional)</span><textarea name="note" maxlength="800" rows="3" placeholder="Write it the way you would in an email."></textarea></label><p class="hr-fine">TapID never writes a message for you. With no message, ${c.first} only sees that the step happened.</p>`,
+      <label>Message <span class="hr-opt">(optional)</span><textarea name="note" maxlength="800" rows="4" placeholder="Hi ${c.first}, it was great meeting you at the fair. Pick whichever time works best and I'll send a calendar invite."></textarea></label>`,
       'Send times', async form => {
+        if (form.role_type.value === 'other' && !form.role_label.value.trim()) { form.role_label.focus(); throw new Error('Name what the interview is for.'); }
         const slots = buildSlots(form);
         if (!slots.length) throw new Error('Add at least one time in the future.');
         if (slots.length > 300) throw new Error('That is too many time slots. Shorten the dates or hours.');
         let loc = form.location.value.trim();
         if (form.mode.value === 'video' && loc && !/^https?:\/\//i.test(loc)) loc = 'https://' + loc;
-        await hire(c.id, 'request_interview', { slots: slots.map(d => d.toISOString()), mode: form.mode.value, location: loc.replace(/^http:/i, 'https:'), duration_min: +form.duration_min.value, role_type: form.role_type.value, note: form.note.value.trim() });
+        await hire(c.id, 'request_interview', { slots: slots.map(d => d.toISOString()), mode: form.mode.value, location: loc.replace(/^http:/i, 'https:'), duration_min: +form.duration_min.value, role_type: form.role_type.value, role_label: form.role_type.value === 'other' ? form.role_label.value.trim() : '', note: form.note.value.trim() });
         await afterChange(`Times sent to ${c.first}.`);
       });
     const list = f.querySelector('[data-list]'), count = f.querySelector('[data-count]');
@@ -137,18 +139,18 @@
       lab.textContent = m === 'video' ? 'Meeting link' : m === 'in_person' ? 'Address or room' : 'Phone details';
       inp.placeholder = m === 'video' ? 'https://zoom.us/j/…' : m === 'in_person' ? 'Building 192, Room 104' : 'We will call you, or the number to call';
     });
+    f.role_type.onchange = () => { const cu = f.role_type.value === 'other', box = f.querySelector('[data-custom]'); box.hidden = !cu; f.role_label.required = cu; if (cu) f.role_label.focus(); };
     f.addEventListener('input', upd); upd();
   }
 
   function dOffer(c) {
-    dialog(`Send an offer to ${c.first}`, `${c.first} sees these details, your message and the letter, and answers here with their own message and the signed copy. Your university only sees pay as averages, never the letter or the messages.`,
-      `${roleSelect('type', 'Offer type')}
-      <label>Job title<input name="title" maxlength="120" placeholder="Project Engineer"></label>
+    dialog(`Send an offer to ${c.first}`, '',
+      `<div class="hr-two">${roleSelect('type', 'Offer type')}<label>Job title<input name="title" maxlength="120" placeholder="Project Engineer"></label></div>
       <div class="hr-two"><label>Pay<input name="salary" inputmode="decimal" placeholder="78,000"></label><label>Per<select name="salary_period"><option value="year">Year</option><option value="hour">Hour</option></select></label></div>
       <label>Location<input name="location" maxlength="120" placeholder="San Luis Obispo, CA"></label>
       <div class="hr-two"><label>Start date<input type="date" name="start_date"></label><label>Answer needed by<input type="date" name="deadline" min="${ymd(new Date())}"></label></div>
-      <label>Offer letter <span class="hr-opt">(optional, PDF or photo, up to 10 MB)</span><input type="file" name="letter" accept="application/pdf,image/png,image/jpeg,image/webp"></label>
-      <label>Your message to ${c.first}<textarea name="note" maxlength="800" rows="4" required placeholder="Write it the way you would in an email."></textarea></label><p class="hr-fine">An offer always goes with a message from you. TapID never writes one for you.</p>`,
+      <label>Offer letter <span class="hr-opt">(optional)</span><input type="file" name="letter" accept="application/pdf,image/png,image/jpeg,image/webp"></label>
+      <label>Message<textarea name="note" maxlength="800" rows="4" required placeholder="Hi ${c.first}, we're excited to offer you this role. The details are above. Let me know if you have any questions."></textarea></label>`,
       'Send offer', async f => {
         if (f.note.value.trim().length < 2) { f.note.focus(); throw new Error(`Write a message to ${c.first} to go with the offer.`); }
         const file = f.letter.files[0]; let path = null;
@@ -206,8 +208,8 @@
     const acts = sched
       ? `${isLink ? `<a class="btn btn-primary" target="_blank" rel="noopener noreferrer" href="${e(i.location)}">Join call</a>` : ''}${profileBtn(i)}<button class="btn btn-secondary" data-act="resched" data-c="${i.connection_id}" data-n="${e(i.name)}">Reschedule</button>${i.legacy ? '' : `<button class="btn btn-secondary" data-act="cancel" data-c="${i.connection_id}" data-i="${i.id}" data-n="${e(i.name)}">Cancel</button>`}`
       : `<button class="btn btn-primary" data-act="resched" data-c="${i.connection_id}" data-n="${e(i.name)}">${resch ? 'Send new times' : 'Change times'}</button>${profileBtn(i)}<button class="btn btn-secondary" data-act="cancel" data-c="${i.connection_id}" data-i="${i.id}" data-n="${e(i.name)}">Cancel</button>`;
-    return `<div class="hr-bar${open.has(key) ? ' open' : ''}${resch ? ' need' : ''}" data-key="${key}"><button type="button" class="hr-hd" aria-expanded="${open.has(key)}"><span class="hr-tm">${left}</span><span class="hr-av">${e(initials(i.name))}</span><span class="hr-nm"><strong>Interview · ${e(i.name || 'Student')}</strong><small>${stuLine(i)}</small></span>${i.role_type ? `<span class="hr-pill g">${ROLE[i.role_type]}</span>` : ''}${i.mode ? `<span class="hr-pill">${MODE[i.mode]}</span>` : ''}<i class="fa-solid fa-chevron-down hr-ch"></i></button>
-      <div class="hr-dt"><div class="hr-grid"><div><small>When</small><span>${sched ? e(fmtDay(i.scheduled_at) + ' · ' + fmtTime(i.scheduled_at)) : resch ? 'Student asked for different times' : `Student has not picked yet (${i.open_slots} time${i.open_slots === 1 ? '' : 's'} open)`}</span></div><div><small>Interview for</small><span>${ROLE[i.role_type] || 'Not set'}</span></div><div><small>Length</small><span>${i.duration_min ? i.duration_min + ' min' : 'Not added'}</span></div><div><small>${i.mode === 'video' ? 'Link' : i.mode === 'in_person' ? 'Where' : 'Phone'}</small><span>${e(i.location || 'Not added')}</span></div><div><small>How you met</small><span>${e(i.event_name || 'TapID')}</span></div></div>
+    return `<div class="hr-bar${open.has(key) ? ' open' : ''}${resch ? ' need' : ''}" data-key="${key}"><button type="button" class="hr-hd" aria-expanded="${open.has(key)}"><span class="hr-tm">${left}</span><span class="hr-av">${e(initials(i.name))}</span><span class="hr-nm"><strong>Interview · ${e(i.name || 'Student')}</strong><small>${stuLine(i)}</small></span>${i.role_type ? `<span class="hr-pill g">${roleOf(i)}</span>` : ''}${i.mode ? `<span class="hr-pill">${MODE[i.mode]}</span>` : ''}<i class="fa-solid fa-chevron-down hr-ch"></i></button>
+      <div class="hr-dt"><div class="hr-grid"><div><small>When</small><span>${sched ? e(fmtDay(i.scheduled_at) + ' · ' + fmtTime(i.scheduled_at)) : resch ? 'Student asked for different times' : `Student has not picked yet (${i.open_slots} time${i.open_slots === 1 ? '' : 's'} open)`}</span></div><div><small>Interview for</small><span>${roleOf(i) || 'Not set'}</span></div><div><small>Length</small><span>${i.duration_min ? i.duration_min + ' min' : 'Not added'}</span></div><div><small>${i.mode === 'video' ? 'Link' : i.mode === 'in_person' ? 'Where' : 'Phone'}</small><span>${e(i.location || 'Not added')}</span></div><div><small>How you met</small><span>${e(i.event_name || 'TapID')}</span></div></div>
       ${(i.skills || []).length ? `<div style="margin-bottom:12px"><small style="display:block;color:#778078;font-size:.74rem">Top skills</small>${i.skills.map(s => `<span class="hr-sk">${e(s)}</span>`).join('')}</div>` : ''}<div class="hr-acts">${acts}</div></div></div>`;
   }
 
