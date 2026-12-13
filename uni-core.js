@@ -99,6 +99,13 @@
     if (total) btn.insertAdjacentHTML('beforeend', `<span class="uw-badge" title="${total} waiting for you">${total}</span>`);
   }
 
+  /* Offers & pay tab in the main nav (added before Insights) */
+  (function addOffersTab() {
+    const nav = document.querySelector('.workspace-nav'); if (!nav || nav.querySelector('a[href="university-offers.html"]')) return;
+    const a = document.createElement('a'); a.href = 'university-offers.html'; a.textContent = 'Offers & pay';
+    if (/university-offers\.html/.test(location.pathname)) a.className = 'active';
+    nav.appendChild(a);
+  })();
   /* Insights tab in the main nav */
   (function addInsightsTab() {
     const nav = document.querySelector('.workspace-nav'); if (!nav || nav.querySelector('a[href="university-insights.html"]')) return;
