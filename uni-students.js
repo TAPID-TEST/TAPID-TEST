@@ -4,8 +4,24 @@
 (function () {
   'use strict';
   const { $, esc, pct, fmt, plural, day, inYear, yearText, range, stageKey, stageLabel } = UW;
+
+  const usCss = document.createElement('style');
+  usCss.textContent = `
+  .us-brk{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:16px;margin:0 0 16px;align-items:start}.us-brk>.uw-card{margin:0}
+  .us-t{width:100%;border-collapse:collapse;font-size:.9rem}.us-t th{text-align:left;font-size:.7rem;letter-spacing:.05em;text-transform:uppercase;color:var(--mut);font-weight:800;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+  .us-t td{padding:10px;border-bottom:1px solid #f0f3ef;vertical-align:middle}.us-t tr:last-child td{border-bottom:0}.us-t .n{text-align:right}
+  .us-m{display:grid;grid-template-columns:minmax(40px,1fr) 40px 66px;gap:8px;align-items:center}.us-m i{display:block;height:10px;border-radius:5px;background:#eef2ee;overflow:hidden}.us-m i b{display:block;height:100%;border-radius:5px;background:#1d6a4a}
+  .us-t.tight .us-m{grid-template-columns:minmax(40px,1fr) 40px}.us-t.tight .us-c{display:none}.us-t td:nth-child(3),.us-t td:nth-child(4){width:34%}.us-t.tight td:nth-child(3),.us-t.tight td:nth-child(4){width:30%}
+  .us-p{font-weight:800;text-align:right}.us-c{color:var(--mut);font-size:.76rem;white-space:nowrap}
+  .us-note{color:var(--mut);font-size:.78rem;margin:12px 0 0;line-height:1.45}
+  .us-pager{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px;color:var(--mut);font-size:.86rem}.us-pager>div{display:flex;align-items:center;gap:12px}.us-pager b{color:var(--ink)}
+  .us-pg{border:1px solid var(--line);background:#fff;border-radius:11px;padding:8px 14px;font-weight:800;color:var(--g);cursor:pointer}.us-pg:disabled{color:#b3beb6;cursor:default}
+  @media(max-width:1100px){.us-brk{grid-template-columns:minmax(0,1fr)}}
+  @media(max-width:560px){.us-m{grid-template-columns:40px 1fr}.us-m i{display:none}}
+  @media print{.us-pager>div,#fAllMajors{display:none}}`;
+  document.head.appendChild(usCss);
   const q = new URLSearchParams(location.search);
-  const st = { fair: q.get('fair') || '', major: q.get('major') || '', college: '', yr: '', status: q.get('status') || '', search: '', sort: q.get('sort') || 'name', shown: 50, open: null };
+  const st = { fair: q.get('fair') || '', major: q.get('major') || '', college: '', yr: '', status: q.get('status') || '', search: '', sort: q.get('sort') || 'name', page: 0, allMajors: false, open: null };
   const SORTS = [['name', 'Name A–Z'], ['newest', 'Newest'], ['connections', 'Most connections'], ['interviews', 'Most interviews'], ['hired', 'Hired'], ['profile', 'Profile completeness']];
   const STATUS = [['active', 'Active profile'], ['connected', 'Has connections'], ['none', 'Active · no connections'], ['Activate profile', 'Needs to activate profile'], ['Finish basics', 'Needs to finish basics'], ['Confirm email', 'Needs to confirm email'], ['Not on TapID yet', 'On roster · not on TapID yet']];
   const YEARS = ['Freshman', 'Sophomore', 'Junior', 'Senior', 'Graduate Student'];
@@ -63,7 +79,8 @@
     const z = v => v ? fmt(v) : '<span class="zero">0</span>';
     const shortDay = v => v ? new Date(v).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : '<span class="zero">—</span>';
     const statusChip = t => `<span class="uw-stage ${t === 'Active' ? 'contacted' : 'closed'}"${t === 'Not on TapID yet' ? ' style="background:#eef1ee;color:#5d6f65"' : ''}>${esc(({ 'Activate profile': 'Not activated yet', 'Finish basics': 'Profile not finished', 'Confirm email': 'Email not confirmed' })[t] || t)}</span>`;
-    const body = list.slice(0, st.shown).map(x => {
+    const PER = 20, pages = Math.max(1, Math.ceil(list.length / PER)); if (st.page >= pages) st.page = pages - 1; const from = st.page * PER;
+    const body = list.slice(from, from + PER).map(x => {
       const open = st.open === x.p.id;
       const detail = open ? `<tr class="uw-detail"><td colspan="7"><div class="uw-detail-in">
           ${x.cs.length ? `<div class="uw-chips">${x.cs.sort((a, b) => new Date(b.at) - new Date(a.at)).map(c => { const k = stageKey(c); return `<span class="uw-chip grey">${esc(coName(c.c))} · ${esc(fairName(c.f))} · ${esc(day(c.at))} <span class="uw-stage ${k}">${stageLabel(k)}</span></span>`; }).join('')}</div>` : `<span class="uw-note" style="margin:0">No employer connections in ${esc(yearText())}${st.fair ? ' at this fair' : ''}.</span>`}
@@ -73,24 +90,27 @@
         <td class="hide-sm">${statusChip(x.p.status || 'Active')}</td><td class="hide-sm"><small style="color:inherit">${esc(x.p.college || '—')}</small></td>
         <td class="n">${z(x.n)}</td><td class="n">${z(x.iv)}</td><td class="n">${z(x.hi)}</td><td class="hide-sm">${shortDay(x.last)}</td></tr>${detail}`;
     }).join('');
-    return `<div class="uw-card"><div class="uw-head"><h2>Student directory <span class="uw-count">${fmt(list.length)}</span></h2>
+    return `<div class="uw-card us-dir"><div class="uw-head"><h2>Student directory <span class="uw-count">${fmt(list.length)}</span></h2>
       <div class="uw-btns"><label class="uw-sort">Sort <select id="fSort">${SORTS.map(([k, l]) => `<option value="${k}" ${st.sort === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label><button type="button" class="btn btn-secondary" id="fCsv"><i class="fa-solid fa-file-arrow-down"></i> CSV</button></div></div>
       ${list.length ? `<div style="overflow-x:auto"><table class="uw-table"><thead><tr><th>Student</th><th class="hide-sm">Status</th><th class="hide-sm">College</th><th class="n">Connections</th><th class="n">Interviews</th><th class="n">Hired</th><th class="hide-sm">Last connection</th></tr></thead><tbody>${body}</tbody></table></div>
-        ${list.length > st.shown ? `<button type="button" class="uw-more" id="fMore">Show ${Math.min(50, list.length - st.shown)} more</button>` : ''}` : '<div class="uw-empty">No students match these filters.</div>'}</div>`;
+        ${pages > 1 ? `<div class="us-pager"><span>Showing ${fmt(from + 1)}–${fmt(Math.min(from + PER, list.length))} of ${fmt(list.length)}</span><div><button type="button" class="us-pg" id="fPrev" ${st.page ? '' : 'disabled'} aria-label="Previous page"><i class="fa-solid fa-chevron-left"></i> Previous</button><b>Page ${fmt(st.page + 1)} of ${fmt(pages)}</b><button type="button" class="us-pg" id="fNext" ${st.page < pages - 1 ? '' : 'disabled'} aria-label="Next page">Next <i class="fa-solid fa-chevron-right"></i></button></div></div>` : ''}` : '<div class="uw-empty">No students match these filters.</div>'}</div>`;
   }
 
   function breakdowns() {
     const conns = scopeConns(), sById = new Map(D.students.map(s => [s.id, s]));
     const group = (key, order) => {
       const m = new Map();
-      D.students.forEach(s => { if (key === 'major' && st.yr && s.year !== st.yr) return; if (key === 'year' && st.major && s.major !== st.major) return; const k = s[key] || 'Unknown'; const x = m.get(k) || { k, students: 0, connected: new Set(), n: 0, iv: 0 }; x.students++; m.set(k, x); });
-      conns.forEach(c => { const s = sById.get(c.s); if (!s) return; if (key === 'major' && st.yr && s.year !== st.yr) return; if (key === 'year' && st.major && s.major !== st.major) return; const x = m.get(s[key] || 'Unknown'); if (!x) return; x.connected.add(c.s); x.n++; if (c.iv) x.iv++; });
+      D.students.forEach(s => { if (key === 'major' && st.yr && s.year !== st.yr) return; if (key === 'year' && st.major && s.major !== st.major) return; const k = s[key] || 'Unknown'; const x = m.get(k) || { k, students: 0, connected: new Set(), ivs: new Set(), n: 0, iv: 0 }; x.students++; m.set(k, x); });
+      conns.forEach(c => { const s = sById.get(c.s); if (!s) return; if (key === 'major' && st.yr && s.year !== st.yr) return; if (key === 'year' && st.major && s.major !== st.major) return; const x = m.get(s[key] || 'Unknown'); if (!x) return; x.connected.add(c.s); x.n++; if (c.iv) { x.iv++; x.ivs.add(c.s); } });
       const arr = [...m.values()];
       return order ? arr.sort((a, b) => order.indexOf(a.k) - order.indexOf(b.k)) : arr.sort((a, b) => b.students - a.students);
     };
-    const bars = arr => arr.map(x => `<div class="uw-bar"><strong>${esc(x.k)}</strong><div class="uw-track"><div class="uw-fill" style="width:${pct(x.connected.size, x.students)}%"></div></div><span>${pct(x.connected.size, x.students)}% connected · ${x.n ? pct(x.iv, x.n) + '% interview' : 'no connections'}</span></div>`).join('');
-    return `<div class="uw-two"><div class="uw-card"><div class="uw-head"><h2>By major</h2></div><div class="uw-bars">${bars(group('major'))}</div></div>
-      <div class="uw-card"><div class="uw-head"><h2>By year in school</h2></div><div class="uw-bars">${bars(group('year', YEARS.concat(['Unknown', ''])))}</div></div></div>`;
+    const meter = (n, of) => of ? `<span class="us-m" title="${fmt(n)} of ${fmt(of)}"><i><b style="width:${pct(n, of)}%"></b></i><span class="us-p">${pct(n, of)}%</span><span class="us-c">${fmt(n)} of ${fmt(of)}</span></span>` : '<span class="us-c">—</span>';
+    const tbl = (first, arr, tight) => `<div style="overflow-x:auto"><table class="us-t${tight ? ' tight' : ''}"><thead><tr><th>${first}</th><th class="n">Students</th><th>Connected</th><th>Got an interview</th></tr></thead><tbody>${arr.map(x => `<tr><td><strong>${esc(x.k)}</strong></td><td class="n">${fmt(x.students)}</td><td>${meter(x.connected.size, x.students)}</td><td>${meter(x.ivs.size, x.connected.size)}</td></tr>`).join('')}</tbody></table></div>`;
+    const majors = group('major'), years = group('year', YEARS.concat(['Unknown', ''])), shown = st.allMajors ? majors : majors.slice(0, 6);
+    const note = '<p class="us-note">Connected: students with at least one employer connection. Got an interview: the share of those connected students. Hover a bar for the counts.</p>';
+    return `<div class="us-brk"><div class="uw-card"><div class="uw-head"><div><h2>By major</h2><p>${fmt(majors.length)} majors, largest first${st.yr ? ' · ' + esc(st.yr) + ' only' : ''}</p></div></div>${tbl('Major', shown)}${majors.length > 6 ? `<button type="button" class="uw-more" id="fAllMajors">${st.allMajors ? 'Show fewer majors' : `Show all ${fmt(majors.length)} majors`}</button>` : ''}</div>
+      <div class="uw-card"><div class="uw-head"><div><h2>By year in school</h2><p>${st.major ? esc(st.major) + ' only' : 'All majors'}</p></div></div>${tbl('Year', years, true)}${note}</div></div>`;
   }
 
   /* ---------- What gets students hired (for the selected major) ---------- */
@@ -146,9 +166,9 @@
 
   function draw(body) {
     const list = sorted(rows());
-    body.innerHTML = filters() + summary(list) + table(list) + `<a class="uw-inslink" href="university-insights.html"><i class="fa-solid fa-lightbulb"></i><span><strong>What gets students hired</strong><small>See what separates students who land interviews</small></span><i class="fa-solid fa-arrow-right"></i></a>` + breakdowns();
-    const re = () => { st.shown = 50; st.open = null; draw(body); syncUrl(); };
-    $('fSearch').oninput = ev => { st.search = ev.target.value; const pos = ev.target.selectionStart; draw(body); const i = $('fSearch'); i.focus(); i.setSelectionRange(pos, pos); };
+    body.innerHTML = filters() + summary(list) + breakdowns() + table(list) + `<a class="uw-inslink" href="university-insights.html"><i class="fa-solid fa-lightbulb"></i><span><strong>What gets students hired</strong><small>See what separates students who land interviews</small></span><i class="fa-solid fa-arrow-right"></i></a>`;
+    const re = () => { st.page = 0; st.open = null; draw(body); syncUrl(); };
+    $('fSearch').oninput = ev => { st.search = ev.target.value; st.page = 0; const pos = ev.target.selectionStart; draw(body); const i = $('fSearch'); i.focus(); i.setSelectionRange(pos, pos); };
     $('fFair').onchange = ev => { st.fair = ev.target.value; re(); };
     $('fMajor').onchange = ev => { st.major = ev.target.value; re(); };
     $('fYr').onchange = ev => { st.yr = ev.target.value; re(); };
@@ -157,7 +177,10 @@
     const fc = $('fCollege'); if (fc) fc.onchange = ev => { st.college = ev.target.value; st.major = ''; re(); };
     $('fClear').onclick = () => { st.fair = st.major = st.college = st.yr = st.status = st.search = ''; re(); };
     const so = $('fSort'); if (so) so.onchange = ev => { st.sort = ev.target.value; re(); };
-    const mo = $('fMore'); if (mo) mo.onclick = () => { st.shown += 50; draw(body); };
+    const turn = n => { st.page += n; st.open = null; draw(body); document.querySelector('.us-dir')?.scrollIntoView({ block: 'start' }); };
+    const pv = $('fPrev'); if (pv) pv.onclick = () => turn(-1);
+    const nx = $('fNext'); if (nx) nx.onclick = () => turn(1);
+    const am = $('fAllMajors'); if (am) am.onclick = () => { st.allMajors = !st.allMajors; draw(body); };
     const cv = $('fCsv'); if (cv) cv.onclick = () => csv(list);
     body.querySelectorAll('tr.row').forEach(tr => tr.onclick = () => { st.open = st.open === tr.dataset.id ? null : tr.dataset.id; draw(body); });
   }
@@ -165,12 +188,9 @@
 
   UW.start({
     title: 'Students',
-    actions: '<button type="button" class="btn btn-secondary" id="uwAdd"><i class="fa-solid fa-user-plus"></i> Add students</button><button type="button" class="btn btn-secondary" id="uwPrint"><i class="fa-solid fa-print"></i> Print / PDF</button>',
+    actions: '<button type="button" class="btn btn-secondary" id="uwPrint"><i class="fa-solid fa-print"></i> Print / PDF</button>',
     render(body, data) {
       D = data; insightsKey = ''; draw(body);
-      const add = $('uwAdd'); if (add) add.onclick = () => { $('studentSignupLink').value = tapid.siteUrl('signup.html'); $('copyMessage').textContent = ''; $('addStudentsDialog').showModal(); };
-      $('closeAddStudents').onclick = () => $('addStudentsDialog').close();
-      $('copySignupLink').onclick = async () => { try { await navigator.clipboard.writeText($('studentSignupLink').value); $('copyMessage').textContent = 'Signup link copied.'; } catch (_) { $('studentSignupLink').select(); $('copyMessage').textContent = 'Select the link and press Ctrl+C or Command+C.'; } };
     }
   });
 })();
