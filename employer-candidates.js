@@ -19,7 +19,7 @@
   const nameOf = c => [P(c).first_name, P(c).last_name].filter(Boolean).join(' ') || 'Student';
   const F = c => facts.get(c.student_user_id) || {};
   const monthYear = v => v ? new Date(v + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', year: 'numeric' }) : '';
-  const shortDay = v => v ? new Date(v).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : '';
+  const shortDay = v => v ? new Date(/^\d{4}-\d{2}-\d{2}$/.test(v) ? v + 'T12:00:00' : v).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : '';
   const fairOf = c => c.event_name && c.event_name !== 'Direct connection' ? c.event_name : 'Direct connection';
 
   /* ---------- shell ---------- */
