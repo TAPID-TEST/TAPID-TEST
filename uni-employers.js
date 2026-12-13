@@ -3,8 +3,12 @@
 (function () {
   'use strict';
   const { $, esc, pct, fmt, plural, day, inYear, yearText, totals, stageKey, stageLabel } = UW;
+  const ueCss = document.createElement('style');
+  ueCss.textContent = `.ue-pager{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px;color:var(--mut);font-size:.86rem}.ue-pager>div{display:flex;align-items:center;gap:12px}.ue-pager b{color:var(--ink)}
+  .ue-pg{border:1px solid var(--line);background:#fff;border-radius:11px;padding:8px 14px;font-weight:800;color:var(--g);cursor:pointer}.ue-pg:disabled{color:#b3beb6;cursor:default}@media print{.ue-pager>div{display:none}}`;
+  document.head.appendChild(ueCss);
   const q = new URLSearchParams(location.search);
-  const st = { view: q.get('view') === 'approvals' ? 'approvals' : 'list', fair: q.get('fair') || '', major: '', search: '', sort: 'students', open: null, shown: 50 };
+  const st = { view: q.get('view') === 'approvals' ? 'approvals' : 'list', fair: q.get('fair') || '', major: '', search: '', sort: 'students', open: null, page: 0 };
   const SORTS = [['students', 'Most students connected'], ['interviews', 'Most interviews'], ['hires', 'Most hires'], ['follow', 'Follow-through'], ['speed', 'Fastest to contact'], ['name', 'Name A–Z']];
   let D = null;
 
@@ -56,7 +60,9 @@
   function table(list) {
     let rank = 0; const ranked = st.sort !== 'name';
     const z = v => v ? fmt(v) : '<span class="zero">0</span>';
-    const body = list.slice(0, st.shown).map(x => {
+    const PER = 20, pages = Math.max(1, Math.ceil(list.length / PER)); if (st.page >= pages) st.page = pages - 1; const from = st.page * PER;
+    list.slice(0, from).forEach(x => { if (ranked && x.cs.length) rank++; });
+    const body = list.slice(from, from + PER).map(x => {
       const show = ranked && x.cs.length; if (show) rank++;
       const open = st.open === x.co.id;
       return `<tr class="row ${open ? 'open' : ''}" data-id="${x.co.id}"><td style="width:46px">${show ? `<span class="uw-rank">${rank}</span>` : ''}</td>
@@ -65,10 +71,10 @@
         <td class="n">${z(x.t.interviews)}</td><td class="n hide-sm">${z(x.t.offers)}</td><td class="n">${z(x.t.accepted)}</td>
         <td class="n hide-sm">${x.t.medianDays == null ? '<span class="zero">—</span>' : x.t.medianDays + (x.t.medianDays === 1 ? ' day' : ' days')}</td></tr>${open ? detail(x) : ''}`;
     }).join('');
-    return `<div class="uw-card"><div class="uw-head"><h2>Employers <span class="uw-count">${fmt(list.length)}</span></h2>
+    return `<div class="uw-card ue-list"><div class="uw-head"><h2>Employers <span class="uw-count">${fmt(list.length)}</span></h2>
       <div class="uw-btns"><label class="uw-sort">Sort <select id="eSort">${SORTS.map(([k, l]) => `<option value="${k}" ${st.sort === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label><button type="button" class="btn btn-secondary" id="eCsv"><i class="fa-solid fa-file-arrow-down"></i> CSV</button></div></div>
       ${list.length ? `<div style="overflow-x:auto"><table class="uw-table"><thead><tr><th></th><th>Employer</th><th class="n">Students</th><th class="n hide-sm">Contacted</th><th class="n">Interviews</th><th class="n hide-sm">Offers</th><th class="n">Hires</th><th class="n hide-sm">Time to contact</th></tr></thead><tbody>${body}</tbody></table></div>
-      ${list.length > st.shown ? `<button type="button" class="uw-more" id="eMore">Show more</button>` : ''}` : '<div class="uw-empty">No employers match these filters.</div>'}</div>`;
+      ${pages > 1 ? `<div class="ue-pager"><span>Showing ${fmt(from + 1)}–${fmt(Math.min(from + PER, list.length))} of ${fmt(list.length)}</span><div><button type="button" class="ue-pg" id="ePrev" ${st.page ? '' : 'disabled'}><i class="fa-solid fa-chevron-left"></i> Previous</button><b>Page ${fmt(st.page + 1)} of ${fmt(pages)}</b><button type="button" class="ue-pg" id="eNext" ${st.page < pages - 1 ? '' : 'disabled'}>Next <i class="fa-solid fa-chevron-right"></i></button></div></div>` : ''}` : '<div class="uw-empty">No employers match these filters.</div>'}</div>`;
   }
   function csv(list) {
     const cols = ['Employer', 'Approved account', 'Students connected', 'Connections', '% contacted', 'Interviews', 'Offers', 'Hires', 'Median days to contact', 'Contacted within 7 days %'];
@@ -89,13 +95,15 @@
     if (st.view === 'approvals') return;
     const list = sorted(rows());
     $('eBody').innerHTML = filters() + summary(list) + table(list);
-    const re = () => { st.shown = 50; st.open = null; draw(body); };
-    $('eSearch').oninput = ev => { st.search = ev.target.value; const p = ev.target.selectionStart; draw(body); const i = $('eSearch'); i.focus(); i.setSelectionRange(p, p); };
+    const re = () => { st.page = 0; st.open = null; draw(body); };
+    $('eSearch').oninput = ev => { st.search = ev.target.value; st.page = 0; const p = ev.target.selectionStart; draw(body); const i = $('eSearch'); i.focus(); i.setSelectionRange(p, p); };
     $('eFair').onchange = ev => { st.fair = ev.target.value; re(); };
     $('eMajor').onchange = ev => { st.major = ev.target.value; re(); };
     $('eClear').onclick = () => { st.fair = st.major = st.search = ''; re(); };
     const so = $('eSort'); if (so) so.onchange = ev => { st.sort = ev.target.value; re(); };
-    const mo = $('eMore'); if (mo) mo.onclick = () => { st.shown += 50; draw(body); };
+    const turn = n => { st.page += n; st.open = null; draw(body); document.querySelector('.ue-list')?.scrollIntoView({ block: 'start' }); };
+    const pv = $('ePrev'); if (pv) pv.onclick = () => turn(-1);
+    const nx = $('eNext'); if (nx) nx.onclick = () => turn(1);
     const cv = $('eCsv'); if (cv) cv.onclick = () => csv(list);
     body.querySelectorAll('tr.row').forEach(tr => tr.onclick = () => { const id = Number(tr.dataset.id); st.open = st.open === id ? null : id; draw(body); });
   }
