@@ -1100,7 +1100,7 @@ textarea{field-sizing:content}
       grouped.forEach((rows,fairId) => {
         const fair=currentCareerFairs.find(item=>item.id===fairId),eventName=fair.name;
         const block=document.createElement('div'); block.className='career-event-block';
-        const fairWhen=fair?.starts_at?new Date(fair.starts_at).toLocaleString(undefined,{month:'long',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'}):'Date to be announced';
+        const fairWhen=fair?.starts_at?new Date(fair.starts_at).toLocaleString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'})+(fair.ends_at&&new Date(fair.ends_at).toDateString()===new Date(fair.starts_at).toDateString()?' – '+new Date(fair.ends_at).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}):''):'Date to be announced';
         block.innerHTML=`<div class="career-event-heading"><div><span class="eyebrow">Career fair</span><h3>${escapeHtml(eventName)}</h3><p class="career-event-meta"><i class="fa-regular fa-calendar"></i> ${escapeHtml(fairWhen)}${fair?.location?` <span>·</span> <i class="fa-solid fa-location-dot"></i> ${escapeHtml(fair.location)}`:''}</p>${fair?.description?`<p class="subtle">${escapeHtml(fair.description)}</p>`:''}</div><span class="badge">${rows.length} ${rows.length===1?'employer':'employers'}</span></div>`;
         const list=document.createElement('div'); list.className='career-employer-list';
         rows.sort((a,b)=>{const favoriteA=currentCareerFairPlans.some(p=>p.career_fair_id===fair?.id&&p.company_id===a.company_id),favoriteB=currentCareerFairPlans.some(p=>p.career_fair_id===fair?.id&&p.company_id===b.company_id);return Number(favoriteB)-Number(favoriteA)||a.company_name.localeCompare(b.company_name);});
