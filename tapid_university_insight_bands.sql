@@ -1,0 +1,2 @@
+-- University Insights: interview rate by number of internships and by number of projects (applied 2026-12-14 as migration university_insight_bands).
+-- See the Supabase migration for the full text; functions: tapid_insight_bands_for(school, from, to) and university_insight_bands(from, to).
