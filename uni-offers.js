@@ -67,11 +67,11 @@
         ${card('fa-briefcase', 'Internship or full time', 'The offer type the employer chose', table(['Type', 'Offers', 'Accepted', 'Avg hourly pay', 'Avg salary'], (d.types || []).map(r => [esc(r.label), fmt(r.sent), fmt(r.accepted), payH(r, min), payY(r, min)])))}
       </div>
       <div class="uo-two">
-        ${card('fa-handshake', 'Employers making offers', 'Up to 12, most accepted first', countTable('Employer', d.employers || []))}
-        ${card('fa-calendar-check', 'Where the offer started', 'The career fair or event of the first connection', countTable('Event', d.fairs || []))}
+        ${card('fa-handshake', 'Employers making offers', 'Top 8, most accepted first', countTable('Employer', (d.employers || []).slice(0, 8)))}
+        ${card('fa-location-dot', 'Where students are going', 'Location on accepted offers', table(['Location', 'Accepted'], (d.locations || []).map(r => [esc(r.label), fmt(r.accepted)])))}
       </div>
       <div class="uo-two">
-        ${card('fa-location-dot', 'Where students are going', 'Location on accepted offers', table(['Location', 'Accepted'], (d.locations || []).map(r => [esc(r.label), fmt(r.accepted)])))}
+        ${card('fa-calendar-check', 'Where the offer started', 'The career fair or event of the first connection', countTable('Event', d.fairs || []))}
         ${card('fa-file-signature', 'Offer letters', 'Counts only. Letters stay between the employer and the student', table(['', 'Offers'], [['Sent with an offer letter attached', fmt(d.letters)], ['Signed letter returned by the student', fmt(d.signed)]]))}
       </div>
       <p class="uo-foot">Everything here is a total. You never see an individual offer, an offer letter or a message. An average appears once ${min} accepted offers in that group include that kind of pay. Pay comes from what the employer entered when sending the offer.</p>`;
