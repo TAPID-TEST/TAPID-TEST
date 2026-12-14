@@ -84,6 +84,15 @@
     a.download = `TapID-employers-${new Date().toLocaleDateString('en-CA')}.csv`; document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 300);
   }
 
+  /* After an approval or decline, refresh the waiting counts (the Approvals tab and the Administration tab) without reloading. */
+  window.addEventListener('tapid-employer-approval-updated', async () => {
+    const r = await tapid.client.rpc('university_notice_counts'); if (r.error || !r.data || !D) return;
+    D.notices = Object.assign({}, D.notices, { employer_approvals: r.data.employer_approvals || 0 });
+    const tab = document.querySelector('.uw-tabs [data-v="approvals"]');
+    if (tab) { tab.querySelector('.uw-badge')?.remove(); if (D.notices.employer_approvals) tab.insertAdjacentHTML('beforeend', `<span class="uw-badge">${D.notices.employer_approvals}</span>`); }
+    UW.adminBadge();
+  });
+
   function draw(body) {
     const pending = (D.notices || {}).employer_approvals || 0;
     body.innerHTML = `<div class="uw-tabs" role="tablist"><button type="button" data-v="list" class="${st.view === 'list' ? 'on' : ''}">Employers</button><button type="button" data-v="approvals" class="${st.view === 'approvals' ? 'on' : ''}">Approvals${pending ? `<span class="uw-badge">${pending}</span>` : ''}</button></div><div id="eBody"></div>`;
