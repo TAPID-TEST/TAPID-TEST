@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head>
+<head><meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Log In — TapID</title>
@@ -46,7 +46,7 @@
 
   <footer class="auth-footer auth-shell"><span>Choose the account type above to enter the correct TapID workspace.</span></footer>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="vendor/supabase-js-2.120.0.js"></script>
   <script src="config.js"></script>
   <script src="app.js?v=20261006-reports"></script>
   <script>

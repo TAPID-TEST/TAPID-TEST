@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head>
+<head><meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Employer Log In — TapID</title>
@@ -46,7 +46,7 @@
 
   <footer class="auth-footer auth-shell"><span>Employer accounts require company verification before full access.</span></footer>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="app.js?v=20261006-reports"></script>
+<script src="vendor/supabase-js-2.120.0.js"></script><script src="config.js"></script><script src="app.js?v=20261006-reports"></script>
 <script src="employer-access.js?v=20261006-employerflow"></script><script>
 const form=document.getElementById('form'),message=document.getElementById('message'),button=document.getElementById('button');
 async function ensureRecruiter(user){

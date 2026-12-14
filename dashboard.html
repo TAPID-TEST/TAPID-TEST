@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 
 <html lang="en">
-<head>
+<head><meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta charset="utf-8"/>
 <meta content="width=device-width,initial-scale=1" name="viewport"/>
 <title>Dashboard — TapID</title>
@@ -387,7 +387,7 @@ textarea{field-sizing:content}
         if (sections.some(section => section.dataset.section === value)) showSection(value, false);
       });
     })();
-</script><script src="workspace-review.js?v=20261008-grouped-v14"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</script><script src="workspace-review.js?v=20261008-grouped-v14"></script><script src="vendor/supabase-js-2.120.0.js"></script>
 <script src="config.js"></script>
 <script src="fair-dashboard.js?v=20261007-fairalerts"></script><script src="app.js"></script>
 <script src="calpoly-programs.js?v=20261011-v25"></script><script src="major-selector-v25.js?v=20261009-v21"></script>

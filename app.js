@@ -1,3 +1,36 @@
+// Security guard (2026-12-14). Runs on every page that loads app.js.
+// 1) Never let a link run code: an <a href="javascript:..."> (or vbscript:, or a data: link that is not a plain
+//    image) has its href removed, whether it was in the page or added later. Links people type are also checked
+//    when they are saved, so this is a second line of defence.
+// 2) Refuse to be shown inside another site's frame (stops "clickjacking" tricks on the sign-in pages).
+(function () {
+  'use strict';
+  try {
+    if (window.top !== window.self) window.top.location = window.self.location.href;
+  } catch (_) {
+    document.documentElement.style.display = 'none';
+  }
+  const BAD = /^(javascript|vbscript):|^data:(?!image\/(png|jpe?g|gif|webp);)/i;
+  const isBad = v => v != null && BAD.test(String(v).replace(/[\u0000- \u007f]+/g, ''));
+  const clean = el => { if (el && el.getAttribute && isBad(el.getAttribute('href'))) el.removeAttribute('href'); };
+  const sweep = node => {
+    if (!node || node.nodeType !== 1) return;
+    if (node.matches('a[href],area[href]')) clean(node);
+    node.querySelectorAll('a[href],area[href]').forEach(clean);
+  };
+  sweep(document.documentElement);
+  new MutationObserver(list => {
+    for (const m of list) {
+      if (m.type === 'attributes') clean(m.target);
+      else m.addedNodes.forEach(sweep);
+    }
+  }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['href'] });
+  document.addEventListener('click', ev => {
+    const a = ev.target && ev.target.closest ? ev.target.closest('a[href],area[href]') : null;
+    if (a && isBad(a.getAttribute('href'))) { ev.preventDefault(); ev.stopImmediatePropagation(); a.removeAttribute('href'); }
+  }, true);
+})();
+
 (function () {
   'use strict';
 
