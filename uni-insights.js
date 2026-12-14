@@ -30,7 +30,7 @@
     { key: 'years', name: 'Over four years', sub: 'Building experience', icon: 'fa-road', program: 'Four-year career guide · Freshman Focus', keys: ['intern', 'early', 'leader'] }
   ];
   const ALL_DEFS = [['Experience', ['intern', 'leader', 'projects', 'cert', 'work']], ['Follow-up', ['reply', 'request']], ['Career fair', ['four', 'twofairs', 'hour']], ['Timing', ['early']], ['Profile', ['resume', 'profile', 'photo', 'links']]];
-  let F = null, X = null, loadedFor = null, loadErr = null, allMajors = false;
+  let F = null, X = null, loadedFor = null, loadErr = null;
   // [finding, with interview, with total, without interview, without total, confidence, tell]; null when a group is too small to show
   const mk = k => { const v = F && F.factors ? F.factors[k] : null; if (!v) return null; const p1 = v[0] / v[1], p2 = v[2] / v[3], pp = (v[0] + v[2]) / (v[1] + v[3]), se = Math.sqrt(pp * (1 - pp) * (1 / v[1] + 1 / v[3])), z = se ? Math.abs(p1 - p2) / se : 0; /* two-proportion z-test */ const c = z >= 2.58 ? 's' : z >= 1.96 ? 'l' : z >= 1.44 ? 'e' : 'n'; return [DEFS[k][0], v[0], v[1], v[2], v[3], c, DEFS[k][1]]; };
   const CONF = { s: 'Strong evidence', l: 'Likely', e: 'Early signal', n: 'No clear difference' };
@@ -93,74 +93,94 @@
   const tbl = (heads, rows) => `<div style="overflow-x:auto"><table class="uw-table" style="width:100%;border-collapse:collapse;font-size:.9rem"><thead><tr>${heads.map((h, i) => `<th style="text-align:${i ? 'right' : 'left'};padding:10px 16px;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);border-bottom:1px solid #eef1ee">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((c, i) => `<td style="text-align:${i ? 'right' : 'left'};padding:10px 16px;border-bottom:1px solid #f0f3ef;${i ? '' : 'font-weight:700'}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   const sec = (id, title, sub) => `<div class="ui-sec" id="${id}"><h2>${title}</h2><p>${sub}</p></div>`;
   const share = (a, b) => b ? `${pc(a, b)}% <span class="ui-sub">${a}</span>` : '—';
+  /* ---------- clean table layout (same look as Offers & pay) ---------- */
+  const tcss = document.createElement('style');
+  tcss.textContent = `
+  .in-intro{margin:-6px 0 16px;color:var(--mut);font-size:.95rem}
+  .in-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0 0 16px}
+  .in-kpi{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px 18px}.in-kpi strong{display:block;font-size:1.9rem;font-weight:900;letter-spacing:-.02em;color:var(--ink);line-height:1.1}.in-kpi.lead{background:var(--g);border-color:var(--g)}.in-kpi.lead strong,.in-kpi.lead span{color:#fff}.in-kpi.lead small{color:#cfe3d5}
+  .in-kpi span{display:block;font-weight:800;margin-top:4px}.in-kpi small{display:block;color:var(--mut);font-size:.8rem;margin-top:2px}
+  .in-card{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;margin:0 0 16px;min-width:0}
+  .in-head{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid #eef1ee}.in-head>i{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:#e8f1e6;color:var(--g);flex:none}
+  .in-head strong{display:block;font-size:1.05rem}.in-head small{color:var(--mut);font-size:.8rem}
+  .in-scroll{overflow-x:auto}.in-t{width:100%;border-collapse:collapse;font-size:.9rem}
+  .in-t th{text-align:right;padding:10px 16px;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);border-bottom:1px solid #eef1ee;white-space:nowrap;font-weight:800}
+  .in-t td{text-align:right;padding:11px 16px;border-bottom:1px solid #f0f3ef;white-space:nowrap}.in-t th:first-child,.in-t td:first-child{text-align:left;white-space:normal}.in-t td:first-child{font-weight:700}.in-t tr:last-child td{border-bottom:0}
+  .in-t th.l,.in-t td.l{text-align:left}
+  .in-m{display:inline-grid;grid-template-columns:minmax(60px,120px) 42px;gap:8px;align-items:center;vertical-align:middle}.in-m i{display:block;height:8px;border-radius:4px;background:#eef2ee;overflow:hidden}.in-m i b{display:block;height:100%;background:#1d6a4a;border-radius:4px}.in-m.base i b{background:#b9c6bd}.in-m span{font-weight:800;text-align:right}.in-m.base span{font-weight:600;color:#4d5f56}
+  .in-x{font-weight:900;color:var(--g)}.in-x.down{color:#8a5a00}.in-x.flat{color:#93a199;font-weight:700}
+  .in-ev{display:inline-block;font-size:.7rem;font-weight:800;border-radius:999px;padding:3px 9px;background:#e8f1e6;color:#154734;margin-left:8px}.in-ev.e{background:#fff6e0;color:#5c4400}.in-ev.n{background:#f1f1ee;color:#6b7b72}
+  .in-sub{color:var(--mut);font-size:.8rem;font-weight:600}.in-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.in-two>.in-card{margin:0 0 16px}
+  .in-more{display:block;width:100%;border:0;border-top:1px solid #eef1ee;background:#fafcf9;padding:11px;font-weight:800;color:var(--g);cursor:pointer;font-size:.86rem}
+  .in-foot{color:var(--mut);font-size:.8rem;margin:4px 2px 0;line-height:1.5;max-width:900px}
+  @media(max-width:900px){.in-two,.in-kpis{grid-template-columns:minmax(0,1fr)}.in-m{grid-template-columns:42px}.in-m i{display:none}}
+  @media print{.in-more{display:none}.in-card{break-inside:avoid}}`;
+  document.head.appendChild(tcss);
+  const fmtN = n => Number(n || 0).toLocaleString();
+  let B = null, allMajors = false;
+  const MAIN = ['intern', 'work', 'leader', 'projects', 'cert', 'reply'], OTHER = ['resume', 'profile', 'photo', 'links', 'request', 'note', 'four', 'twofairs', 'hour', 'early'];
+  const tcard = (icon, title, sub, body) => `<section class="in-card"><div class="in-head"><i class="fa-solid ${icon}"></i><span><strong>${title}</strong>${sub ? `<small>${sub}</small>` : ''}</span></div>${body}</section>`;
+  const ttable = (heads, rows) => `<div class="in-scroll"><table class="in-t"><thead><tr>${heads.map(h => `<th${h[0] === '<' ? ' class="l"' : ''}>${h.replace(/^</, '')}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  const meter = (a, b, base) => b ? `<span class="in-m${base ? ' base' : ''}" title="${fmtN(a)} of ${fmtN(b)}"><i><b style="width:${pc(a, b)}%"></b></i><span>${pc(a, b)}%</span></span>` : '<span class="in-sub">—</span>';
+  const diff = r => r[5] === 'n' ? '<span class="in-x flat">No clear difference</span>' : `<span class="in-x${less(r) ? ' down' : ''}">${fmtLift(r)} ${less(r) ? 'less' : 'more'} likely</span><span class="in-ev ${r[5]}" title="${CONF_TIP[r[5]]}">${CONF[r[5]]}</span>`;
+  function factorsCard() {
+    const order = { s: 0, l: 1, e: 2, n: 3 };
+    const rowsOf = keys => keys.map(k => mk(k)).filter(Boolean).sort((a, b) => order[a[5]] - order[b[5]] || Math.abs(Math.log(lift(b))) - Math.abs(Math.log(lift(a))))
+      .map(r => [`<span title="${esc(r[6])}">${esc(r[0])}</span>`, fmtN(r[2]), meter(r[1], r[2]), meter(r[3], r[4], true), diff(r)]);
+    const rows = rowsOf(MAIN).concat(showAll ? rowsOf(OTHER) : []);
+    return tcard('fa-lightbulb', 'What goes with getting an interview', 'Share who got an interview, with and without each',
+      ttable(['<What the student has', 'Students', 'With it', 'Without it', '<Difference'], rows)
+      + `<button type="button" class="in-more" id="uiAll">${showAll ? 'Show fewer' : 'Show everything we measure'}</button>`);
+  }
+  const bandCard = (icon, title, first, list, min) => (list || []).length ? tcard(icon, title, '', ttable(['<' + first, 'Students', 'Got an interview'],
+    list.map(b => [esc(b.band), b.n == null ? `<span class="in-sub">Fewer than ${min}</span>` : fmtN(b.n), b.n == null ? '<span class="in-sub">—</span>' : meter(b.iv, b.n)]))) : '';
+  function followCard() {
+    if (!X || !X.followup) return '';
+    const rows = X.followup.filter(b => !/never/i.test(b.band));
+    return tcard('fa-stopwatch', 'How fast the employer followed up', '', ttable(['<First contact', 'Connections', 'Led to an interview'],
+      rows.map(b => [esc(b.band), b.n == null ? `<span class="in-sub">Fewer than ${X.min_group}</span>` : fmtN(b.n), b.n == null ? '<span class="in-sub">—</span>' : meter(b.iv, b.n)])));
+  }
   function participationCard() {
     if (!X || !(X.participation || []).length) return '';
     const R = X.has_roster;
-    const rows = X.participation.map(p => [esc(p.college), R ? fmtN(p.roster) : null, R ? share(p.joined, p.total) : fmtN(p.joined), share(p.card, R ? p.total : p.joined), share(p.connected, R ? p.total : p.joined)].filter(c => c !== null));
-    return card('fa-building-columns', 'Participation by college', R ? 'Of the students on your roster, how many joined, activated a card and connected with an employer' : 'Students on TapID, and how many activated a card and connected with an employer', '',
-      tbl(R ? ['College', 'On roster', 'Joined TapID', 'Card activated', 'Connected'] : ['College', 'On TapID', 'Card activated', 'Connected'], rows),
-      R ? null : ['To see reach', 'Import your student roster under Administration. Each college will then show what share of its students joined.']);
-  }
-  const fmtN = n => Number(n || 0).toLocaleString();
-  function boothCard() { return X && X.booths ? card('fa-people-group', 'Employers talked to at one fair', 'Counted at each student’s busiest fair', 'Got an interview', bandRows(X.booths, X.min_group, 'students'), ['How Career Services can help', 'Fair prep workshop: plan which booths to visit']) : ''; }
-  function followCard() {
-    if (!X || !X.followup) return '';
-    const never = X.followup.find(b => /never/i.test(b.band)), rows = X.followup.filter(b => b !== never);
-    return card('fa-stopwatch', 'How fast the employer followed up', 'Connections at least a week old, by when the employer first made contact', 'Led to an interview', bandRows(rows, X.min_group, 'connections'),
-      ['What this is for', `Shows whether quick follow-up goes with more interviews.${never && never.n ? ` ${fmtN(never.n)} more connections were never contacted by the employer.` : ''} See follow-through by employer on the Employers page.`]);
+    return tcard('fa-building-columns', 'Participation by college', R ? 'Share of the students on your roster' : 'Students on TapID',
+      ttable(R ? ['<College', 'On roster', 'Joined TapID', 'Card activated', 'Connected with an employer'] : ['<College', 'On TapID', 'Card activated', 'Connected with an employer'],
+        X.participation.map(p => { const d = R ? p.total : p.joined; return [esc(p.college), R ? fmtN(p.roster) : fmtN(p.joined)].concat(R ? [meter(p.joined, d)] : [], [meter(p.card, d), meter(p.connected, d)]); })));
   }
   function majorsCard() {
     if (!X || !(X.majors || []).length) return '';
     const per = m => m.employers ? m.students / m.employers : Infinity;
     const list = [...X.majors].sort((a, b) => per(b) - per(a) || b.students - a.students), shown = allMajors ? list : list.slice(0, 8);
-    return card('fa-scale-balanced', 'Students and employers by major', 'Most students per recruiting employer first: where students have the fewest employers to talk to', '',
-      tbl(['Major', 'Students', 'Connected', 'Employers recruiting', 'Students per employer'], shown.map(m => [esc(m.major), fmtN(m.students), share(m.connected, m.students), m.employers ? fmtN(m.employers) : '<span style="color:#b4442f;font-weight:700">None</span>', m.employers ? `<b>${(m.students / m.employers).toFixed(1)}</b>` : '<span class="ui-sub">—</span>']))
-      + (list.length > 8 ? `<button type="button" class="ui-allbtn" id="uiMajors" style="border-top:1px solid #eef1ee">${allMajors ? 'Show fewer majors' : `Show all ${list.length} majors`}</button>` : ''),
-      ['How to read this', 'Employers recruiting comes from the majors each employer lists on its company profile.']);
-  }
-  function payCard() {
-    if (!X || !(X.pay || []).length) return '';
-    return card('fa-dollar-sign', 'Offered salary by college', 'Average yearly salary on offers sent through TapID', '',
-      tbl(['College', 'Offers with salary', 'Average'], X.pay.map(p => [esc(p.college), p.offers == null ? '<span class="ui-sub">Fewer than ' + X.min_group + '</span>' : fmtN(p.offers), p.avg == null ? '<span class="ui-sub">Shown at ' + X.min_group + ' offers</span>' : '$' + fmtN(p.avg)])), null);
-  }
-  function gpaCard() {
-    const g = F.gpa || [], rep = F.gpa_reported || 0, min = F.min_group || 5;
-    const rows = g.map(b => b.n == null
-      ? `<div class="ui-r" style="cursor:default;grid-template-columns:118px minmax(0,1fr) auto"><span class="nm">${esc(b.band)}</span><span class="ui-sub">Shown once ${min} students are in this range.</span><span></span></div>`
-      : `<div class="ui-r" style="cursor:default;grid-template-columns:118px minmax(0,1fr) auto"><span class="nm">${esc(b.band)}</span><span class="ui-tr" style="height:10px"><i style="width:${pc(b.iv, b.n)}%"></i></span><span style="text-align:right"><b style="color:var(--g);font-size:1.05rem">${pc(b.iv, b.n)}%</b> <span class="ui-sub">${b.iv} of ${b.n}</span></span></div>`).join('');
-    return `<section class="ui-stage"><div class="ui-sh"><i class="fa-solid fa-graduation-cap"></i><span><strong>GPA</strong><small>Share of students in each range who got an interview</small></span><span class="ui-key">Got an interview</span></div>
-      ${rows}
-      <div class="ui-prog"><span>How to read this</span><strong>${rep} of ${F.students} students entered a GPA. It is self-reported and optional, so students with a lower GPA are more likely to leave it blank. No individual GPA is ever shown here.</strong></div></section>`;
+    return tcard('fa-scale-balanced', 'Students and employers by major', 'Fewest employers per student first',
+      ttable(['<Major', 'Students', 'Connected with an employer', 'Employers recruiting', 'Students per employer'], shown.map(m => [esc(m.major), fmtN(m.students), meter(m.connected, m.students), m.employers ? fmtN(m.employers) : '<span style="color:#b4442f;font-weight:700">None</span>', m.employers ? `<b>${(m.students / m.employers).toFixed(1)}</b>` : '<span class="in-sub">—</span>']))
+      + (list.length > 8 ? `<button type="button" class="in-more" id="uiMajors">${allMajors ? 'Show fewer majors' : `Show all ${list.length} majors`}</button>` : ''));
   }
   async function load() {
-    const all = UW.year === 'all', [a, b] = all ? [null, null] : UW.range();
-    const { data, error } = await tapid.client.rpc('university_insight_factors', { p_from: a ? a.toISOString() : null, p_to: b ? b.toISOString() : null });
+    const all = UW.year === 'all', [a, b] = all ? [null, null] : UW.range(), args = { p_from: a ? a.toISOString() : null, p_to: b ? b.toISOString() : null };
+    const { data, error } = await tapid.client.rpc('university_insight_factors', args);
     loadErr = error ? (error.message || 'Insights could not be loaded.') : null; F = error ? null : data;
-    X = null;
-    if (!error) { try { const x = await tapid.client.rpc('university_insight_extras', { p_from: a ? a.toISOString() : null, p_to: b ? b.toISOString() : null }); if (!x.error) X = x.data; } catch (_) { } }
+    X = null; B = null;
+    if (!error) {
+      const [x, bd] = await Promise.all([tapid.client.rpc('university_insight_extras', args).then(r => r, () => ({})), tapid.client.rpc('university_insight_bands', args).then(r => r, () => ({}))]);
+      if (x && !x.error) X = x.data || null; if (bd && !bd.error) B = bd.data || null;
+    }
     loadedFor = UW.year;
   }
   function render(body) {
     if (loadedFor !== UW.year) { body.innerHTML = '<div class="uw-empty">Working out the findings…</div>'; load().then(() => render(body)); return; }
     if (loadErr || !F) { body.innerHTML = `<div class="uw-empty">${esc(loadErr || 'Insights could not be loaded.')}</div>`; return; }
-    const STAGES = STAGE_DEFS.map(s => ({ ...s, items: s.keys.map(k => ({ k, r: mk(k) })) }));
-    const shown = STAGES.flatMap(s => s.items.filter(x => x.r).map(x => ({ r: x.r, s })));
-    const top = shown.filter(x => (x.r[5] === 's' || x.r[5] === 'l') && isFinite(lift(x.r)) && lift(x.r) > 1).sort((a, b) => lift(b.r) - lift(a.r)).slice(0, 3);
-    body.innerHTML = `<p class="ui-intro">What students who got <b>interviews</b> had in common. Each finding compares students who did something with students who didn't, and shows what share of each group got an interview.</p>`
-      + `<div class="ui-sample" style="background:#eef5ef;color:#1d5c37"><i class="fa-solid fa-circle-info"></i><span>Based on ${F.students} ${F.students === 1 ? 'student' : 'students'} with at least one employer connection ${UW.year === 'all' ? 'so far' : 'in ' + esc(UW.yearText())}; ${F.interviewed} got an interview. A finding appears once at least ${F.min_group} students are in each group. These show what goes together, not what causes it.</span></div>`
-      + `<nav class="ui-jump" aria-label="On this page"><a href="#ui-a">What goes with interviews</a><a href="#ui-b">A closer look</a><a href="#ui-c">Who is taking part</a></nav>`
-      + sec('ui-a', 'What goes with getting an interview', top.length ? 'The clearest findings first, then every finding by stage. Click a row to see the students behind it and what to tell students.' : 'Every finding by stage. Click a row to see the students behind it and what to tell students.')
-      + (top.length ? `<div class="ui-top">${top.map(({ r, s }) => `<div class="ui-tc"><span class="cat">${esc(s.name)}</span><div class="ui-lift">${fmtLift(r)}</div><strong>Students who ${esc(verb(r[0]))} were ${fmtLift(r)} more likely to get an interview</strong><span class="ui-sub">${pc(r[1], r[2])}% got one, vs ${pc(r[3], r[4])}% of students who didn't</span></div>`).join('')}</div>` : '')
-      + `<div class="ui-stages">${STAGES.map(s => `<section class="ui-stage"><div class="ui-sh"><i class="fa-solid ${s.icon}"></i><span><strong>${esc(s.name)}</strong><small>${esc(s.sub)}</small></span><span class="ui-key">Got an interview</span></div>
-        ${s.items.map(({ k, r }) => { if (!r) return missing(k); const id = `${s.key}-${k}`; return row(r, id, true) + (open === id ? `<div class="ui-det"><div class="ui-pp"><span>Did this</span><span class="p">${people(r[1], r[2])}</span><span>${r[1]} of ${r[2]} got an interview</span></div><div class="ui-pp"><span>Didn't</span><span class="p">${people(r[3], r[4])}</span><span>${r[3]} of ${r[4]} got an interview</span></div><div class="ui-tell"><b>What to tell students:</b> ${esc(r[6])}</div></div>` : ''); }).join('')}
-        <div class="ui-prog"><span>How Career Services can help</span><strong>${esc(s.program)}</strong></div></section>`).join('')}</div>`
-      + sec('ui-b', 'A closer look', 'Three questions broken into ranges: how many employers a student talked to, how fast employers followed up, and GPA.')
-      + `<div class="ui-three">${boothCard()}${followCard()}${gpaCard()}</div>`
-      + sec('ui-c', 'Who is taking part', 'How far TapID has reached in each college, and which majors have the fewest employers recruiting them.')
-      + `<div class="ui-stack">${participationCard()}${majorsCard()}</div>`
-      + `<div class="ui-all"><button type="button" class="ui-allbtn" id="uiAll">${showAll ? 'Hide' : 'See'} everything we measure <i class="fa-solid fa-chevron-${showAll ? 'up' : 'down'}"></i></button>
-        ${showAll ? ALL_DEFS.map(([cat, keys]) => { const have = keys.map(k => ({ k, r: mk(k) })); return `<div class="ui-cat"><h3>${esc(cat)}</h3>${have.filter(x => x.r).sort((a, b) => (a.r[5] === 'n') - (b.r[5] === 'n') || lift(b.r) - lift(a.r)).map(x => row(x.r, '', false)).join('')}${have.filter(x => !x.r).map(x => missing(x.k)).join('')}</div>`; }).join('') : ''}</div>`;
-    body.querySelectorAll('[data-k]').forEach(el => el.onclick = () => { open = open === el.dataset.k ? null : el.dataset.k; render(body); });
+    const min = F.min_group || 5, clear = MAIN.map(k => mk(k)).filter(r => r && (r[5] === 's' || r[5] === 'l') && lift(r) > 1).sort((a, b) => lift(b) - lift(a)), best = clear[0], second = clear[1];
+    const kpi = (r, empty) => `<div class="in-kpi"><strong>${r ? fmtLift(r) : '—'}</strong><span>${r ? esc(r[0]) : empty}</span><small>${r ? `${pc(r[1], r[2])}% got an interview, vs ${pc(r[3], r[4])}% without` : 'Shown once a finding is clear'}</small></div>`;
+    body.innerHTML = `<p class="in-intro">What students who got interviews have in common.</p>
+      <div class="in-kpis">
+        <div class="in-kpi lead"><strong>${pc(F.interviewed, F.students || 1)}%</strong><span>Got an interview</span><small>${fmtN(F.interviewed)} of ${fmtN(F.students)} students who connected with an employer</small></div>
+        ${kpi(best, 'Clearest finding')}${kpi(second, 'Second clearest finding')}
+      </div>
+      ${factorsCard()}
+      <div class="in-two">${bandCard('fa-graduation-cap', 'By GPA', 'GPA', F.gpa, min)}${bandCard('fa-briefcase', 'By number of internships', 'Internships', B && B.internships, min)}</div>
+      <div class="in-two">${bandCard('fa-diagram-project', 'By number of projects', 'Projects', B && B.projects, min)}${followCard()}</div>
+      ${participationCard()}${majorsCard()}
+      <p class="in-foot">Based on ${fmtN(F.students)} students with at least one employer connection ${UW.year === 'all' ? 'so far' : 'in ' + esc(UW.yearText())}. Groups under ${min} students are hidden. These show what goes together, not what causes it. GPA is self-reported and optional (${fmtN(F.gpa_reported || 0)} entered one). Hover a bar for the counts, or a label for what it means.</p>`;
     $('uiAll').onclick = () => { showAll = !showAll; render(body); };
     const mj = $('uiMajors'); if (mj) mj.onclick = () => { allMajors = !allMajors; render(body); };
   }
