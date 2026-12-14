@@ -42,13 +42,13 @@
     const funnel = `<div class="uw-card"><div class="uw-head"><h2>Recruiting outcomes</h2></div>
       ${t.connections ? `<div class="uw-funnel">${steps.map(([l, n], i) => `${i ? `<div class="uw-conv">${pct(n, steps[i - 1][1])}% moved on</div>` : ''}<div class="uw-step"><b>${l}</b><div class="uw-track"><div class="uw-fill" style="width:${Math.max(pct(n, t.connections), n ? 2 : 0)}%"></div></div><em>${fmt(n)}</em></div>`).join('')}</div>`
         : `<div class="uw-empty">${UW.year === 'all' ? 'No employer connections yet. They appear here as soon as students and employers connect.' : 'No employer connections in this year yet.'}</div>`}</div>`;
-    const follow = `<div class="uw-card"><div class="uw-head"><h2>Employer follow-through</h2></div>
+    const follow = `<div class="uw-card"><div class="uw-head"><h2>Employer follow-through</h2></div><div class="uw-stats2">
       <div class="uw-stat" title="${t.eligible ? `${t.onTime} of ${t.eligible} connections at least a week old` : ''}"><strong>${t.followRate == null ? '—' : t.followRate + '%'}</strong><span>Contacted within 7 days</span></div>
       <div class="uw-stat"><strong>${t.medianDays == null ? '—' : t.medianDays + (t.medianDays === 1 ? ' day' : ' days')}</strong><span>Typical time to contact</span></div>
       <div class="uw-stat" title="${t.offers ? `${t.accepted} accepted, ${t.declined} declined, ${Math.max(t.offers - t.accepted - t.declined, 0)} not answered yet` : ''}"><strong>${t.accepted + t.declined ? pct(t.accepted, t.accepted + t.declined) + '%' : '—'}</strong><span>Offers accepted${t.offers ? ` · ${t.accepted} of ${t.accepted + t.declined} answered, ${Math.max(t.offers - t.accepted - t.declined, 0)} waiting` : ''}</span></div>
       <div class="uw-stat" id="uwIvWait" title="Employers sent interview times and the student has not picked one yet"><strong>—</strong><span>Interviews waiting on students</span></div>
       <div class="uw-stat" id="uwPayYear" title="Average of salaried offers sent in this period. Shown once there are at least 3."><strong>—</strong><span>Average salary offered</span></div>
-      <div class="uw-stat" id="uwPayHour" title="Average of hourly offers sent in this period. Shown once there are at least 3."><strong>—</strong><span>Average hourly pay offered</span></div></div>`;
+      <div class="uw-stat" id="uwPayHour" title="Average of hourly offers sent in this period. Shown once there are at least 3."><strong>—</strong><span>Average hourly pay offered</span></div></div></div>`;
     setTimeout(loadPay, 0);
 
     /* 3. last career fair */
@@ -72,13 +72,15 @@
     const topCo = [...byCo.values()].sort((a, b) => b.hired - a.hired || b.iv - a.iv || b.n - a.n).slice(0, 5);
     const sMajor = new Map(d.students.map(s => [s.id, s.major]));
     const byMajor = new Map();
-    conns.forEach(c => { const m = sMajor.get(c.s) || 'Undeclared'; const x = byMajor.get(m) || { m, n: 0, iv: 0, st: new Set() }; x.n++; x.st.add(c.s); if (c.iv) x.iv++; byMajor.set(m, x); });
-    const topMajor = [...byMajor.values()].filter(x => x.st.size >= 2).sort((a, b) => (b.iv / b.n) - (a.iv / a.n) || b.n - a.n).slice(0, 5);
+    conns.forEach(c => { const m = sMajor.get(c.s) || 'Undeclared'; const x = byMajor.get(m) || { m, n: 0, st: new Set(), ivs: new Set() }; x.n++; x.st.add(c.s); if (c.iv) x.ivs.add(c.s); byMajor.set(m, x); });
+    /* share of connected students who got an interview; small majors are left out so two students cannot top the list */
+    const majorsAll = [...byMajor.values()], bigMajors = majorsAll.filter(x => x.st.size >= 10);
+    const topMajor = (bigMajors.length >= 3 ? bigMajors : majorsAll.filter(x => x.st.size >= 2)).sort((a, b) => (b.ivs.size / b.st.size) - (a.ivs.size / a.st.size) || b.st.size - a.st.size).slice(0, 5);
     const leaders = `<div class="uw-two">
       <div class="uw-card"><div class="uw-head"><h2>Top employers</h2><a class="uw-link" href="university-employers.html">All employers →</a></div>
         ${topCo.length ? `<ol class="uw-lead">${topCo.map((x, i) => `<li><span class="uw-rank">${i + 1}</span><span><strong>${esc(coName(x.id))}</strong><small>${plural(x.n, 'student')} · ${plural(x.iv, 'interview')}</small></span><em>${x.hired}<small>${x.hired === 1 ? 'hire' : 'hires'}</small></em></li>`).join('')}</ol>` : '<div class="uw-empty">No employer activity yet.</div>'}</div>
       <div class="uw-card"><div class="uw-head"><h2>Top majors by interview rate</h2><a class="uw-link" href="university-students.html">All students →</a></div>
-        ${topMajor.length ? `<ol class="uw-lead">${topMajor.map((x, i) => `<li><span class="uw-rank">${i + 1}</span><span><strong>${esc(x.m)}</strong><small>${plural(x.st.size, 'student')} · ${plural(x.n, 'connection')}</small></span><em>${pct(x.iv, x.n)}%<small>${x.iv} of ${x.n}</small></em></li>`).join('')}</ol>` : '<div class="uw-empty">Not enough activity yet.</div>'}</div>
+        ${topMajor.length ? `<ol class="uw-lead">${topMajor.map((x, i) => `<li><span class="uw-rank">${i + 1}</span><span><strong>${esc(x.m)}</strong><small>${plural(x.st.size, 'connected student')} · ${plural(x.n, 'connection')}</small></span><em>${pct(x.ivs.size, x.st.size)}%<small>${x.ivs.size} of ${x.st.size}</small></em></li>`).join('')}</ol>` : '<div class="uw-empty">Not enough activity yet.</div>'}</div>
     </div>`;
 
     body.innerHTML = kpis + `<div class="uw-two uw-row-gap">${funnel}${follow}</div>` + fairCard + leaders;

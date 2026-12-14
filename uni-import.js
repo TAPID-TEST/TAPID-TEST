@@ -224,7 +224,7 @@
       const cell = v => esc(Array.isArray(v) ? v.join(', ') : v);
       $('Prev').innerHTML = col(cfg.needs) < 0
         ? `<p class="ri-bad" style="padding:12px">${cfg.needsMsg}</p>`
-        : `<table><thead><tr>${cfg.preview.map(p => `<th>${p[0]}</th>`).join('')}<th>Private notes</th></tr></thead><tbody>${out.slice(0, 8).map(p => `<tr>${cfg.preview.map(c => `<td>${cell(p[c[1]])}</td>`).join('')}<td>${Object.keys(p.extra).length ? Object.keys(p.extra).length + ' fields' : ''}</td></tr>`).join('')}${bad.slice(0, 3).map(([r, why]) => `<tr><td colspan="${cfg.preview.length + 1}" class="ri-bad">Skipped: ${esc(why)} (${esc(r.filter(Boolean).slice(0, 3).join(', '))})</td></tr>`).join('')}</tbody></table>${out.length > 8 ? `<p class="subtle" style="padding:8px 10px;margin:0">Showing 8 of ${out.length.toLocaleString()}.</p>` : ''}`;
+        : `<table><thead><tr>${cfg.preview.map(p => `<th>${p[0]}</th>`).join('')}<th>Private notes</th></tr></thead><tbody>${out.slice(0, 8).map(p => `<tr>${cfg.preview.map(c => `<td>${cell(p[c[1]])}</td>`).join('')}<td>${Object.keys(p.extra).length ? Object.keys(p.extra).length + (Object.keys(p.extra).length === 1 ? ' field' : ' fields') : ''}</td></tr>`).join('')}${bad.slice(0, 3).map(([r, why]) => `<tr><td colspan="${cfg.preview.length + 1}" class="ri-bad">Skipped: ${esc(why)} (${esc(r.filter(Boolean).slice(0, 3).join(', '))})</td></tr>`).join('')}</tbody></table>${out.length > 8 ? `<p class="subtle" style="padding:8px 10px;margin:0">Showing 8 of ${out.length.toLocaleString()}.</p>` : ''}`;
       const b = $('Import');
       b.disabled = !out.length; b.textContent = out.length ? `Import ${out.length.toLocaleString()} ${cfg.noun}${out.length === 1 ? '' : 's'}` : 'Import';
     }
