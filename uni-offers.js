@@ -45,14 +45,14 @@
   function draw(body, d) {
     const t = d.totals || {}, min = d.min_offers || 3;
     if (!t.sent) {
-      body.innerHTML = `<p class="uo-intro">What employers offered your students through TapID, and what students accepted.</p><div class="uo-empty"><strong>No offers in this period yet</strong>Offers appear here as soon as an employer sends one through TapID, and update when the student answers.</div>`;
+      body.innerHTML = `<div class="uo-empty"><strong>No offers in this period yet</strong>Offers appear here as soon as an employer sends one through TapID, and update when the student answers.</div>`;
       return;
     }
     const answered = t.accepted + t.declined;
     const majors = d.majors || [], shown = showMajors ? majors : majors.slice(0, 8);
     const years = [...(d.years || [])].sort((a, b) => (YEAR_ORDER.indexOf(a.label) + 1 || 99) - (YEAR_ORDER.indexOf(b.label) + 1 || 99));
     const days = v => { if (v == null) return '—'; const n = Number(v); if (n < 1) return 'Under 1 day'; const r = n < 10 ? Math.round(n * 10) / 10 : Math.round(n); return `${r} ${r === 1 ? 'day' : 'days'}`; };
-    body.innerHTML = `<p class="uo-intro">What employers offered your students through TapID, and what students accepted. Numbers update when an employer sends an offer and again when the student answers.</p>
+    body.innerHTML = `
       <div class="uw-kpis">
         <div class="uw-kpi lead"><strong>${fmt(t.accepted)}</strong><span>Offers accepted</span><small>${answered ? `${pct(t.accepted, answered)}% of the ${fmt(answered)} answered` : 'None answered yet'}</small></div>
         <div class="uw-kpi"><strong>${fmt(t.sent)}</strong><span>Offers sent</span><small>${fmt(t.declined)} declined · ${fmt(t.pending)} waiting on the student</small></div>
