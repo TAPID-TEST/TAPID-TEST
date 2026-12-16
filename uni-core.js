@@ -113,6 +113,13 @@
     if (/university-insights\.html/.test(location.pathname)) a.className = 'active';
     nav.appendChild(a);
   })();
+  /* Reports tab in the main nav */
+  (function addReportsTab() {
+    const nav = document.querySelector('.workspace-nav'); if (!nav || nav.querySelector('a[href="university-reports.html"]')) return;
+    const a = document.createElement('a'); a.href = 'university-reports.html'; a.textContent = 'Reports';
+    if (/university-reports\.html/.test(location.pathname)) a.className = 'active';
+    nav.appendChild(a);
+  })();
   /* Administration is a tab like the others (it used to be a separate header button). */
   (function addAdminTab() {
     const nav = document.querySelector('.workspace-nav'); if (!nav || nav.querySelector('a[href="university-admin.html"]')) return;
