@@ -232,6 +232,7 @@
       if (r.error) throw r.error;
       data = r.data || {}; data.majorList = majorList || [];
       syncUrl();
+      if ($('urDocLink')) $('urDocLink').href = 'university-report-document.html' + location.search;
       body.innerHTML = controls(data) + doc(data);
       body.querySelectorAll('.ur-tabs button').forEach(b => b.onclick = () => { if (b.dataset.k === kind) return; kind = b.dataset.k; key = ''; render(body); });
       if ($('urYear')) $('urYear').onchange = e => { year = Number(e.target.value); majorList = null; render(body); };
@@ -255,7 +256,7 @@
 
   UW.start({
     title: 'Reports', noYear: true, render,
-    actions: '<button type="button" class="btn btn-secondary" id="urCsv"><i class="fa-solid fa-file-csv"></i> Download CSV</button><button type="button" class="btn btn-primary" id="uwPrint"><i class="fa-solid fa-print"></i> Print / Save as PDF</button>'
+    actions: '<button type="button" class="btn btn-secondary" id="urCsv"><i class="fa-solid fa-file-csv"></i> Download CSV</button><a class="btn btn-primary" id="urDocLink" href="university-report-document.html"><i class="fa-solid fa-file-pdf"></i> Formal report (PDF)</a>'
   });
   document.addEventListener('click', e => { if (e.target.closest('#urCsv')) downloadCsv(); });
 })();
