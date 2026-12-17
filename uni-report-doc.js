@@ -85,7 +85,7 @@
       table(title, ['Measure', curLabel, prevLabel, 'Change'], METRICS.map(([k, l, f, u]) => [esc(l), val(cur, k, f), val(prev, k, f), change(cur?.[k], prev[k], u)]));
     } else {
       table(title, ['Measure', curLabel, prevLabel], METRICS.map(([k, l, f]) => [esc(l), val(cur, k, f), '<span class="na">—</span>']),
-        { note: `— ${esc(firstNote)} n/a: not enough data to show (see Notes).` });
+        { note: `— ${esc(firstNote)} n/a: too few offers or students in the group to show.` });
     }
   }
   function funnel(m, title) {
@@ -121,25 +121,6 @@
     if (!list || !list.length) return;
     table(title, ['Employer', 'Students connected', 'Offers accepted'], list.map(e => [esc(e.label), fmt(e.students), fmt(e.accepted)]), { note });
   }
-  function notes(extra) {
-    pageBreak();
-    add(`<h2>Notes and definitions</h2>
-      <dl class="defs">
-        <dt>Connection</dt><dd>A student and an employer linked in TapID, for example when a recruiter taps a student’s card or saves the student’s profile at a career fair. One student can connect with several employers.</dd>
-        <dt>Followed up</dt><dd>The employer recorded contact with the student after connecting. “Within 7 days” counts follow-ups made no later than seven days after the connection.</dd>
-        <dt>Interview, offer, accepted</dt><dd>Recorded by the employer in TapID. An offer counts as accepted once the student accepts it in TapID.</dd>
-        <dt>Pay</dt><dd>The average of accepted offers as entered by the employer when sending the offer. Hourly and salaried offers are averaged separately.</dd>
-        <dt>Median days to offer</dt><dd>The middle value of the days between a connection and the offer that followed it.</dd>
-        <dt>Class year</dt><dd>The year the student was in when the connection was made, worked out from the student’s expected graduation year. Graduate students are counted from their profile.</dd>
-        <dt>College</dt><dd>The college of the student’s major, using the university’s program list.</dd>
-        <dt>Academic year</dt><dd>July 1 to June 30. Connections are counted in the academic year they were made, together with everything that has followed from them since.</dd>
-        ${extra || ''}
-      </dl>
-      <h3>Privacy</h3>
-      <p>This report contains totals only. It shows no individual student, offer, offer letter or message. Pay averages are shown only when at least three accepted offers include that kind of pay, and percentages only when a group has at least five students or connections; otherwise the table shows “n/a”.</p>
-      <h3>Source</h3>
-      <p>All figures come from activity recorded in TapID by students, employers and the university. They do not include hiring that happened outside TapID.</p>`);
-  }
   function periodText(d) {
     const now = new Date(), cy = now.getMonth() >= 6 ? now.getFullYear() : now.getFullYear() - 1;
     return d.year === cy ? `July 1, ${d.year} through ${longDate(d.generated_at)}` : `July 1, ${d.year} to June 30, ${d.year + 1}`;
@@ -170,7 +151,6 @@
       outcomeTable(`Outcomes by class year, ${yl}`, 'Class year', cls.groups, pl, { pre: '<h2>By class year</h2>', name: g => plural(g.label), note: 'Class year at the time of the connection.' });
       outcomeTable(`Outcomes by major, ${yl}`, 'Major', maj.groups, pl, { pre: '<h2>By major</h2>', groupBy: 'college', note: 'Majors with at least one connection, grouped by college.' });
       employerTable(`Employers with the most accepted offers, ${yl}`, d.employers, 'Top 10 employers by offers accepted, then by students connected.');
-      notes();
     } else if (kind === 'fair') {
       if (!key) { const l = await rpc('fair', null, null); if (l.fairs && l.fairs.length) key = String(l.fairs[0].id); }
       const d = await rpc('fair', null, key || null);
@@ -188,7 +168,6 @@
       outcomeTable(`Outcomes by college, ${f.name}`, 'College', d.groups, same ? same.name : '', { pre: '<h2>By college</h2>' });
       outcomeTable(`Outcomes by class year, ${f.name}`, 'Class year', d.classes, '', { pre: '<h2>By class year</h2>', name: g => plural(g.label), note: 'Class year at the time of the fair.' });
       employerTable(`Employers with the most student connections, ${f.name}`, d.employers, 'Top 10 employers by students connected at this fair.');
-      notes('<dt>Fair connections</dt><dd>Connections recorded at this career fair, with everything that has followed from them up to the date of this report.</dd>');
     } else if (kind === 'class') {
       const d = await rpc('class', year, key || null);
       const yl = ayLabel(d.year), pl = ayLabel(d.year - 1), list = outcomeRows(d.groups), anyPrev = list.some(g => g.previous);
@@ -200,7 +179,6 @@
       figure(`Offers accepted by class year, ${yl}`, bars(list.map(g => [plural(g.label), g.current.accepted, fmt(g.current.accepted)]), { label: 'Offers accepted by class year' }));
       outcomeTable(`Outcomes by class year, ${yl}`, 'Class year', d.groups, pl, { name: g => plural(g.label), note: 'Class year at the time of the connection.' });
       list.forEach(g => summaryTable(`${plural(g.label)}, ${yl}${g.previous ? ' compared with ' + pl : ''}`, g.current, g.previous, yl, pl, 'First year on TapID; no prior-year figures.'));
-      notes();
     } else {
       const d = await rpc('major', year, key || null), yl = ayLabel(d.year), pl = ayLabel(d.year - 1);
       if (d.major) {
@@ -222,7 +200,6 @@
           ${anyPrev ? '' : `<div class="callout"><b>First year on TapID.</b> ${yl} is the first academic year recorded in TapID, so there are no ${pl} figures to compare with.</div>`}`);
         outcomeTable(`Outcomes by major, ${yl}`, 'Major', d.groups, pl, { groupBy: 'college', note: 'Majors grouped by college.' });
       }
-      notes();
     }
   }
 
