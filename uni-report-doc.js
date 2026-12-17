@@ -262,15 +262,7 @@
   async function run() {
     const status = $('docStatus');
     try {
-      try { await requireUniversityCardAccess(); }
-      catch (e) {
-        // The sign-in mark is kept per browser tab, so a report opened in another tab lacks it.
-        // Fall back to checking the signed-in account; university_report itself only answers verified university admins.
-        const u = await tapid.getUser();
-        if (!u) throw e;
-        const r = await tapid.client.from('university_admins').select('verification_status').eq('user_id', u.id).maybeSingle();
-        if (r.error || !r.data || r.data.verification_status !== 'verified') throw e;
-      }
+      await requireUniversityCardAccess();
       await build();
       document.title = `${meta.short} — ${meta.school}`;
       if (document.fonts && document.fonts.ready) await document.fonts.ready;
