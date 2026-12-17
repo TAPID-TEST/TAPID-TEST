@@ -1,0 +1,52 @@
+<!doctype html><html lang="en"><head><meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Report — TapID University</title><link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+:root{--ink:#18211c;--mut:#5b6760;--rule:#cfd6d0;--hair:#e4e8e4;--g:#0f4d38;--gold:#b08a2e;--serif:Georgia,"Iowan Old Style","Times New Roman",serif;--sans:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#e9ece9;color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+.bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:10px 18px;background:#fff;border-bottom:1px solid var(--rule);font-size:14px}
+.bar a,.bar button{font:600 14px var(--sans);border-radius:8px;padding:9px 14px;text-decoration:none;cursor:pointer}
+.bar a{color:var(--g);border:1px solid var(--rule);background:#fff}
+.bar button{background:var(--g);color:#fff;border:1px solid var(--g)}.bar button:disabled{opacity:.5;cursor:wait}
+.bar .s{margin-left:auto;color:var(--mut)}
+#pages{padding:28px 0 60px;display:grid;justify-content:center;gap:24px}
+.pg{width:8.5in;height:11in;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12),0 8px 28px rgba(0,0,0,.08);padding:.6in .8in .55in;display:flex;flex-direction:column;overflow:hidden;font-size:10pt;line-height:1.45}
+.ph,.pf{display:flex;justify-content:space-between;gap:20px;font-size:7.5pt;color:var(--mut);letter-spacing:.01em}
+.ph{border-bottom:.75pt solid var(--rule);padding-bottom:6pt;margin-bottom:20pt}
+.pf{border-top:.75pt solid var(--rule);padding-top:6pt;margin-top:14pt}
+.pb{flex:1;min-height:0;overflow:hidden}
+.blk{margin:0 0 16pt}
+h2{font:400 17pt/1.2 var(--serif);color:var(--g);margin:0 0 9pt}
+h3{font:700 10pt var(--sans);margin:14pt 0 4pt}
+p{margin:0 0 8pt}.lead{font-size:10.5pt;line-height:1.6;max-width:6.4in}
+.figs{display:grid;grid-template-columns:repeat(3,1fr);border-top:1.5pt solid var(--g);border-bottom:.75pt solid var(--rule);margin:14pt 0 12pt}
+.figs div{padding:11pt 10pt 10pt 0;border-bottom:.75pt solid var(--hair)}.figs div:nth-last-child(-n+3){border-bottom:0}
+.figs strong{display:block;font:400 22pt/1.1 var(--serif);color:var(--ink);margin-bottom:3pt}.figs span{font-size:8pt;color:var(--mut)}
+.callout{border-left:2.5pt solid var(--gold);background:#faf7ee;padding:8pt 11pt;font-size:9pt;line-height:1.5}
+figure{margin:0}figcaption,.tcap{font-size:9pt;margin:0 0 6pt}figcaption b,.tcap b{color:var(--g)}.tcap i{color:var(--mut);font-style:normal}
+.chart{display:block;margin:4pt 0 2pt}.chart .cl{font:8pt var(--sans);fill:#36433b}.chart .cv{font:600 8pt var(--sans);fill:var(--ink)}.chart .b{fill:#7fa391}.chart .b1{fill:var(--g)}
+.dt{width:100%;border-collapse:collapse;font-size:8.5pt;font-variant-numeric:tabular-nums}
+.dt thead th{font-weight:700;font-size:7.5pt;color:var(--ink);text-align:right;padding:5pt 6pt;border-top:1.5pt solid var(--g);border-bottom:.75pt solid var(--ink);vertical-align:bottom;line-height:1.25}
+.dt td{text-align:right;padding:4.2pt 6pt;border-bottom:.5pt solid var(--hair);vertical-align:top}
+.dt tbody tr:last-child td{border-bottom:.75pt solid var(--ink)}
+.dt tr.grp td{font-weight:700;color:var(--g);padding-top:8pt;border-bottom:.75pt solid var(--rule)}
+.dt .l{text-align:left}.dt td.l{padding-right:12pt}
+.na{color:#8b958f}
+.tnote{font-size:7.5pt;color:var(--mut);margin:4pt 0 0;line-height:1.45}
+.defs{display:grid;grid-template-columns:1.45in 1fr;gap:6pt 14pt;margin:0 0 6pt;font-size:9pt}.defs dt{font-weight:700}.defs dd{margin:0;color:#2e3a33}
+.cover{padding:.9in .95in .8in;justify-content:space-between}
+.cover .wm,.bar .wm{font:800 15pt var(--sans);color:var(--ink);letter-spacing:-.01em}.wm span{color:var(--gold)}
+.cv-top{border-bottom:1.5pt solid var(--g);padding-bottom:12pt}
+.cv-main{margin-top:-.6in}.cv-kicker{font-size:10pt;color:var(--mut);margin:0 0 14pt;letter-spacing:.02em}
+.cover h1{font:400 38pt/1.08 var(--serif);color:var(--g);margin:0 0 12pt;max-width:6in}
+.cv-sub{font:400 16pt var(--serif);color:var(--ink);margin:0;padding-top:12pt;border-top:.75pt solid var(--gold);display:inline-block}
+.cv-foot{display:flex;justify-content:space-between;align-items:flex-end;font-size:9.5pt;color:var(--mut);border-top:.75pt solid var(--rule);padding-top:12pt}.cv-foot p{margin:0}.cv-foot b{color:var(--ink);font-weight:600}
+.err{background:#fff;padding:30px;width:min(600px,92vw);border-radius:10px}
+@media screen and (max-width:880px){#pages{justify-content:start;overflow-x:auto;padding:16px}}
+@page{size:letter;margin:0}
+@media print{body{background:#fff}.bar{display:none}#pages{display:block;padding:0}.pg{box-shadow:none;break-after:page;page-break-after:always}.pg:last-child{break-after:auto}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style></head><body>
+<div class="bar"><a id="docBack" href="university-reports.html">Back to Reports</a><button id="docPrint" type="button" disabled>Save as PDF / Print</button><span class="s" id="docStatus">Building report…</span></div>
+<main id="pages"></main>
+<script src="vendor/supabase-js-2.120.0.js"></script><script src="config.js"></script><script src="app.js?v=20261007-engagement"></script><script src="university-card-access.js?v=20261007-engagement"></script><script src="uni-report-doc.js?v=20261216-d1"></script>
+</body></html>
